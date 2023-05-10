@@ -8,7 +8,8 @@ const searchForm = reactive({})
 
 const multipleTableRef = ref(null)
 const tableData = ref([])
-const protocolListData = ref([])
+const lockProtocolList= ref([])
+const preSaleProtocolList = ref([])
 const multipleSelection = ref([])
 
 const EditRef = ref(null)
@@ -41,22 +42,23 @@ const getProtocolList = async () => {
   const {data} = await protocolList({})
   console.log('协议列表数据', data)
   const data2 = []
+  const data3 = []
   for (const p of data) {
     // 0: '用户隐私协议',
     // 1: '锁单协议',
     // 2: '预售协议'
     if (p.type === 0) {
-      p.name = p.name|| "用户隐私协议"
-      data2.push(p)
+
     } else if (p.type === 1) {
       p.name = p.name|| "锁单协议"
       data2.push(p)
     } else if (p.type === 2) {
       p.name = p.name|| "预售协议"
-      data2.push(p)
+      data3.push(p)
     }
   }
-  protocolListData.value = data2 || []
+  lockProtocolList.value = data2 || []
+  preSaleProtocolList.value = data3 || []
 }
 
 const search = () => {
@@ -190,4 +192,4 @@ onMounted(() => {
     </div>
 
 <!-- 新增/编辑 -->
-<Edit ref="EditRef" v-model:showDialog="showDialog" v-model:protocolList="protocolListData"  @refresh="getList" /></template>
+<Edit ref="EditRef" v-model:showDialog="showDialog" v-model:lockProtocolList="lockProtocolList"  v-model:preSaleProtocolList="preSaleProtocolList"  @refresh="getList" /></template>

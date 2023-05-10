@@ -3,7 +3,7 @@ import { ref, reactive } from 'vue'
 import { add, edit, detail } from '@/api/manage'
 import Editors from '@/components/Editors/index.vue'
 export default {
-    props: ['showDialog' , 'protocolList'],
+    props: ['showDialog' , 'lockProtocolList', 'preSaleProtocolList'],
     emits: ['update:showDialog', 'refresh'],
     setup(props, { emit }) {
         const title = ref('预售配置')
@@ -222,12 +222,12 @@ export default {
 
               <el-form-item label="预售协议" prop="preProtocolId">
                 <el-select v-model="ruleForm.preProtocolId" placeholder="请选择">
-                  <el-option v-for="item in protocolList" v-if="item && item.type === 2 " :key="item.id" :label="item.name" :value="item.id" />
+                  <el-option v-for="item in preSaleProtocolList"  :key="item.id" :label="item.name" :value="item.id" />
                 </el-select>
               </el-form-item>
               <el-form-item label="锁单协议" prop="lockProtocolId">
                 <el-select v-model="ruleForm.lockProtocolId" placeholder="请选择">
-                  <el-option v-for="item in protocolList" v-if="item && item.type === 1 "  :key="item.id" :label="item.name" :value="item.id" />
+                  <el-option v-for="item in lockProtocolList" :key="item.id" :label="item.name" :value="item.id" />
                 </el-select>
               </el-form-item>
 
