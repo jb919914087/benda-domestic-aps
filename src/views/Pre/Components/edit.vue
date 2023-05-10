@@ -154,10 +154,15 @@ export default {
             <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" label-position="left">
                 <el-form-item label="预售车型" prop="motorcycleSeries">
                     <el-select v-model="ruleForm.motorcycleSeries" placeholder="请选择车型">
-                        <el-option value="黑旗" label="黑旗500"/>
-                        <el-option value="金吉拉" label="金吉拉450"/>
+                        <el-option value="黑旗" label="黑旗"/>
+                        <el-option value="金吉拉" label="金吉拉"/>
                     </el-select>
                 </el-form-item>
+
+              <el-form-item label="车型名称" prop="motorcycleSeriesName">
+                <el-input v-model="ruleForm.motorcycleSeriesName"  />
+              </el-form-item>
+
                 <el-form-item label="预售开始" prop="startTime">
                     <el-date-picker
                         v-model="ruleForm.startTime"
