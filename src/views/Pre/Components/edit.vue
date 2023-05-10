@@ -1,5 +1,5 @@
 <script>
-import { ref, reactive } from 'vue'
+import {ref, reactive, nextTick} from 'vue'
 import { add, edit, detail } from '@/api/manage'
 import Editors from '@/components/Editors/index.vue'
 export default {
@@ -7,10 +7,14 @@ export default {
     emits: ['update:showDialog', 'refresh'],
     setup(props, { emit }) {
         const title = ref('预售配置')
+        const preCopywritingEditorsRef = ref(null)
+        const delCopywritingEditorsRef = ref(null)
 
         const ruleFormRef = ref(null)
         const ruleForm = ref({
-            motorcycleSeries: '黑旗'
+            motorcycleSeries: '黑旗',
+            preCopywriting: '',
+            delCopywriting: ''
         })
 
         const validateLockStart = (rule, value, callback) => {
@@ -65,9 +69,6 @@ export default {
             ],
             quantity: [
                 { required: true, message: '请填写数量', trigger: 'blur' },
-            ],
-            lockTime: [
-                { required: true, message: '请填写小时', trigger: 'blur' },
             ],
             lockEndTime: [
                 { required: false, message: '请选择锁单截止时间', trigger: 'change' },
@@ -124,12 +125,20 @@ export default {
             const { data } = await detail(id)
             console.log('详情数据', data)
             ruleForm.value = data
+            nextTick(() => {
+              data.preCopywriting  = data.preCopywriting || ""
+              data.delCopywriting  = data.delCopywriting || ""
+              preCopywritingEditorsRef.value.valueHtml = data.preCopywriting
+              delCopywritingEditorsRef.value.valueHtml = data.delCopywriting
+            })
         }
 
         return {
             handleClose,
             title,
             ruleFormRef,
+            preCopywritingEditorsRef,
+            delCopywritingEditorsRef,
             ruleForm,
             submitForm,
             resetForm,
@@ -159,10 +168,10 @@ export default {
                 </el-form-item>
 
               <el-form-item label="预售文案" prop="preCopywriting">
-                <Editors ref="EditorsRef" v-model="ruleForm.preCopywriting" />
+                <Editors ref="preCopywritingEditorsRef" v-model="ruleForm.preCopywriting" />
               </el-form-item>
               <el-form-item label="交付文案" prop="delCopywriting">
-                <Editors ref="EditorsRef" v-model="ruleForm.delCopywriting" />
+                <Editors ref="delCopywritingEditorsRef" v-model="ruleForm.delCopywriting" />
               </el-form-item>
 
               <el-form-item label="锁单方式" prop="lockType">
