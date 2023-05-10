@@ -106,7 +106,7 @@ const operDel = (id) => {
 }
 
 const operEdit = (row) => {
-    EditRef.value.getDetail(row.id,protocolListData)
+    EditRef.value.getDetail(row.id)
 }
 
 const handleCommand = (command) => {
@@ -164,6 +164,11 @@ onMounted(() => {
             <el-table-column label="预售编号" prop="code" />
             <el-table-column label="预售车型" prop="motorcycleSeries" />
             <el-table-column label="开始时间" prop="startTime" />
+            <el-table-column label="锁单方式" >
+              <template #default="scope">
+                {{ scope.row.lockType === "0" ? '方式A' : '方式B' }}
+              </template>
+            </el-table-column>
             <el-table-column label="锁单开始时间" prop="lockStartTime" />
             <el-table-column label="锁单截止时间" prop="lockEndTime" />
             <el-table-column label="订金" prop="deposit" />
