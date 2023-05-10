@@ -167,14 +167,15 @@ export default {
 
               <el-form-item label="锁单方式" prop="lockType">
                 <el-radio-group v-model="ruleForm.lockType">
+                  <div class="lockType">
                     <el-radio :label="0" >方式A</el-radio>
-                  <div>
                     <el-form-item label="锁单开始" prop="lockStartTime">
                       <el-date-picker
                           v-model="ruleForm.lockStartTime"
                           type="datetime"
                           value-format="YYYY-MM-DD HH:mm:ss"
                           placeholder="请选择锁单开始时间"
+                          :disabled="ruleForm.lockType!==0"
                       />
                     </el-form-item>
                     <el-form-item label="锁单截止" prop="lockEndTime">
@@ -183,13 +184,19 @@ export default {
                           type="datetime"
                           value-format="YYYY-MM-DD HH:mm:ss"
                           placeholder="请选择锁单开始时间"
+                          :disabled="ruleForm.lockType!==0"
                       />
                     </el-form-item>
                   </div>
-                  <div>
+                  <div class="lockType">
                     <el-radio :label="1">方式B</el-radio>
                     <el-form-item label="下单后" prop="lockTime">
-                      <el-input-number v-model="ruleForm.lockTime" :min="1" controls-position="right" placeholder="请输入"/>小时
+                      <el-input-number v-model="ruleForm.lockTime"
+                                       :min="1"
+                                       controls-position="right"
+                                       placeholder="请输入"
+                                       :disabled="ruleForm.lockType!==1"
+                      />小时
                     </el-form-item>
                   </div>
                 </el-radio-group>
@@ -265,5 +272,8 @@ export default {
 <style lang="less" scoped>
 .elForm {
     padding: 0px 30px;
+}
+.lockType{
+  margin-right: 20px; border: #cccccc solid 1px;padding: 10px; border-radius: 15px; height: 150px
 }
 </style>
