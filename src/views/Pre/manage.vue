@@ -1,4 +1,5 @@
 <script setup>
+import { list as protocolList } from '@/api/protocol'
 import { list, del } from '@/api/manage'
 import Edit from './Components/edit.vue'
 import { ref, reactive, onMounted } from 'vue'
@@ -7,6 +8,7 @@ const searchForm = reactive({})
 
 const multipleTableRef = ref(null)
 const tableData = ref([])
+const protocolListData = ref([])
 const multipleSelection = ref([])
 
 const EditRef = ref(null)
@@ -31,6 +33,30 @@ const getList = async () => {
     console.log('列表数据', data.list)
     tableData.value = data.list || []
     paging.total = +data.total || 0
+}
+
+// 列表请求
+const getProtocolList = async () => {
+  // 接口请求
+  const {data} = await protocolList({})
+  console.log('协议列表数据', data)
+  const data2 = []
+  for (const p of data) {
+    // 0: '用户隐私协议',
+    // 1: '锁单协议',
+    // 2: '预售协议'
+    if (p.type === 0) {
+      p.name = "用户隐私协议"
+      data2.push(p)
+    } else if (p.type === 1) {
+      p.name = "锁单协议"
+      data2.push(p)
+    } else if (p.type === 2) {
+      p.name = "预售协议"
+      data2.push(p)
+    }
+  }
+  protocolListData.value = data2 || []
 }
 
 const search = () => {
@@ -78,7 +104,7 @@ const operDel = (id) => {
 }
 
 const operEdit = (row) => {
-    EditRef.value.getDetail(row.id)
+    EditRef.value.getDetail(row.id,protocolListData)
 }
 
 const handleCommand = (command) => {
@@ -96,6 +122,7 @@ const handleCommand = (command) => {
 
 onMounted(() => {
     getList()
+    getProtocolList()
 })
 </script>
 <template>
@@ -163,4 +190,4 @@ onMounted(() => {
     </div>
 
 <!-- 新增/编辑 -->
-<Edit ref="EditRef" v-model:showDialog="showDialog" @refresh="getList" /></template>
+<Edit ref="EditRef" v-model:showDialog="showDialog" v-model:protocolList="protocolListData"  @refresh="getList" /></template>

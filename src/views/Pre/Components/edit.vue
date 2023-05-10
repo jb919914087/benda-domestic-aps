@@ -2,7 +2,7 @@
 import { ref, reactive } from 'vue'
 import { add, edit, detail } from '@/api/manage'
 export default {
-    props: ['showDialog'],
+    props: ['showDialog' , 'protocolList'],
     emits: ['update:showDialog', 'refresh'],
     setup(props, { emit }) {
         const title = ref('预售配置')
@@ -65,6 +65,9 @@ export default {
             quantity: [
                 { required: true, message: '请填写数量', trigger: 'blur' },
             ],
+            lockTime: [
+                { required: true, message: '请填写小时', trigger: 'blur' },
+            ],
             lockEndTime: [
                 { required: false, message: '请选择锁单截止时间', trigger: 'change' },
                 { validator: validateLockEnd, trigger: 'change' },
@@ -79,7 +82,10 @@ export default {
             if (!formEl) return
             formEl.validate(async (valid) => {
                 if (valid) {
-                    if (!ruleForm.value.proAmount) {
+                    if (!ruleForm.value.staAmount) {
+                        ruleForm.value.staAmount = ''
+                    }
+                     if (!ruleForm.value.proAmount) {
                         ruleForm.value.proAmount = ''
                     }
                     if (!ruleForm.value.ultraAmount) {
@@ -138,7 +144,8 @@ export default {
             <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" label-position="left">
                 <el-form-item label="预售车型" prop="motorcycleSeries">
                     <el-select v-model="ruleForm.motorcycleSeries" placeholder="请选择车型">
-                        <el-option label="黑旗" value="黑旗"/>
+                        <el-option value="黑旗" label="黑旗500"/>
+                        <el-option value="金吉拉" label="金吉拉450"/>
                     </el-select>
                 </el-form-item>
                 <el-form-item label="预售开始" prop="startTime">
@@ -149,22 +156,41 @@ export default {
                         placeholder="请选择开始时间"
                     />
                 </el-form-item>
-                <el-form-item label="锁单开始" prop="lockStartTime">
-                    <el-date-picker
-                        v-model="ruleForm.lockStartTime"
-                        type="datetime"
-                        value-format="YYYY-MM-DD HH:mm:ss"
-                        placeholder="请选择锁单开始时间"
-                    />
+
+              <el-form-item label="预售文案" prop="preCopywriting">
+                <el-input v-model="ruleForm.preCopywriting"  />
+              </el-form-item>
+              <el-form-item label="交付文案" prop="delCopywriting">
+                <el-input v-model="ruleForm.delCopywriting"  />
+              </el-form-item>
+                <el-form-item label="锁单方式" prop="lockType">
+                  <div>
+                    <el-radio v-model="lockType" label="A" aria-selected="true">方式A</el-radio>
+                    <el-form-item label="锁单开始" prop="lockStartTime">
+                      <el-date-picker
+                          v-model="ruleForm.lockStartTime"
+                          type="datetime"
+                          value-format="YYYY-MM-DD HH:mm:ss"
+                          placeholder="请选择锁单开始时间"
+                      />
+                    </el-form-item>
+                    <el-form-item label="锁单截止" prop="lockEndTime">
+                      <el-date-picker
+                          v-model="ruleForm.lockEndTime"
+                          type="datetime"
+                          value-format="YYYY-MM-DD HH:mm:ss"
+                          placeholder="请选择锁单开始时间"
+                      />
+                    </el-form-item>
+                  </div>
+                  <div>
+                    <el-radio v-model="lockType" label="B">方式B</el-radio>
+                    <el-form-item label="下单后" prop="lockTime">
+                      <el-input-number v-model="ruleForm.lockTime" :min="1" controls-position="right" placeholder="请输入" />小时
+                    </el-form-item>
+                  </div>
                 </el-form-item>
-                <el-form-item label="锁单截止" prop="lockEndTime">
-                    <el-date-picker
-                        v-model="ruleForm.lockEndTime"
-                        type="datetime"
-                        value-format="YYYY-MM-DD HH:mm:ss"
-                        placeholder="请选择锁单开始时间"
-                    />
-                </el-form-item>
+
                 <el-form-item label="订金" prop="deposit">
                     <el-input-number v-model="ruleForm.deposit" :min="0.01" controls-position="right" placeholder="请输入" />
                 </el-form-item>
@@ -178,15 +204,29 @@ export default {
                 </el-form-item>
                 <el-form-item label="总价">
                     <el-row style="width: 100%">
-                        <el-col :span="2">Pro</el-col>
-                        <el-col :span="10"><el-input-number v-model="ruleForm.proAmount" controls-position="right" placeholder="请输入" /></el-col>
-                        <el-col :span="2">Ultra</el-col>
-                        <el-col :span="10"><el-input-number v-model="ruleForm.ultraAmount" controls-position="right" placeholder="请输入" /></el-col>
+                        <el-col :span="2" v-if="ruleForm.motorcycleSeries==='金吉拉'">Sta</el-col>
+                        <el-col :span="10" v-if="ruleForm.motorcycleSeries==='金吉拉'"><el-input-number v-model="ruleForm.staAmount" controls-position="right" placeholder="请输入" /></el-col>
+                        <el-col :span="2" v-if="ruleForm.motorcycleSeries==='黑旗'">Pro</el-col>
+                        <el-col :span="10" v-if="ruleForm.motorcycleSeries==='黑旗'"><el-input-number v-model="ruleForm.proAmount" controls-position="right" placeholder="请输入" /></el-col>
+                        <el-col :span="2" v-if="ruleForm.motorcycleSeries==='黑旗'">Ultra</el-col>
+                        <el-col :span="10" v-if="ruleForm.motorcycleSeries==='黑旗'"><el-input-number v-model="ruleForm.ultraAmount" controls-position="right" placeholder="请输入" /></el-col>
                     </el-row>
                 </el-form-item>
                 <el-form-item label="数量" prop="quantity">
                     <el-input-number v-model="ruleForm.quantity" :min="1" controls-position="right" placeholder="请输入" />
                 </el-form-item>
+
+              <el-form-item label="预售协议" prop="preProtocolId">
+                <el-select v-model="ruleForm.preProtocolId" placeholder="请选择">
+                  <el-option v-for="item in protocolList" :key="item.id" :label="item.name" :value="item.id" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="锁单协议" prop="lockProtocolId">
+                <el-select v-model="ruleForm.lockProtocolId" placeholder="请选择">
+                  <el-option v-for="item in protocolList" :key="item.id" :label="item.name" :value="item.id" />
+                </el-select>
+              </el-form-item>
+
                 <el-form-item label="预售权益" prop="rights">
                     <el-input v-model="ruleForm.rights" type="textarea" placeholder="请输入" />
                 </el-form-item>
@@ -198,6 +238,12 @@ export default {
                 </el-form-item>
                 <el-form-item label="是否开启" prop="status">
                     <el-radio-group v-model="ruleForm.status">
+                        <el-radio :label="1">开启</el-radio>
+                        <el-radio :label="0">关闭</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+              <el-form-item label="预约试驾" prop="appTestDriver">
+                    <el-radio-group v-model="ruleForm.appTestDriver">
                         <el-radio :label="1">开启</el-radio>
                         <el-radio :label="0">关闭</el-radio>
                     </el-radio-group>
