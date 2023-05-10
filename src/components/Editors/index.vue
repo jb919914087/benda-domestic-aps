@@ -6,6 +6,10 @@ import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 
 export default {
   props: {
+    height: {
+      type: String,
+      default: 'height: 400px'
+    },
     mode: {
       type: String,
       default: 'default'

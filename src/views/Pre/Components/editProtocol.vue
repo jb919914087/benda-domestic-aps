@@ -77,7 +77,10 @@ export default {
                         <el-radio :label="2">预售协议</el-radio>
                     </el-radio-group>
                 </el-form-item>
-                <el-form-item label="协议内容" prop="content">
+                <el-form-item label="协议名称" prop="name">
+                    <el-input v-model="ruleForm.name"  />
+                </el-form-item>
+                 <el-form-item label="协议内容" prop="content">
                     <Editors ref="EditorsRef" v-model="ruleForm.content" />
                 </el-form-item>
             </el-form>

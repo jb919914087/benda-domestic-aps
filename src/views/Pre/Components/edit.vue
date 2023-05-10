@@ -1,6 +1,7 @@
 <script>
 import { ref, reactive } from 'vue'
 import { add, edit, detail } from '@/api/manage'
+import Editors from '@/components/Editors/index.vue'
 export default {
     props: ['showDialog' , 'protocolList'],
     emits: ['update:showDialog', 'refresh'],
@@ -139,7 +140,7 @@ export default {
 }
 </script>
 <template>
-    <el-dialog v-model="showDialog" :title="title" width="600px" :before-close="handleClose" :fullscreen="false">
+    <el-dialog v-model="showDialog" :title="title" width="900px" :before-close="handleClose" :fullscreen="false">
         <div class="elForm">
             <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" label-position="left">
                 <el-form-item label="预售车型" prop="motorcycleSeries">
@@ -158,14 +159,16 @@ export default {
                 </el-form-item>
 
               <el-form-item label="预售文案" prop="preCopywriting">
-                <el-input v-model="ruleForm.preCopywriting"  />
+                <Editors ref="EditorsRef" v-model="ruleForm.preCopywriting" />
               </el-form-item>
               <el-form-item label="交付文案" prop="delCopywriting">
-                <el-input v-model="ruleForm.delCopywriting"  />
+                <Editors ref="EditorsRef" v-model="ruleForm.delCopywriting" />
               </el-form-item>
-                <el-form-item label="锁单方式" prop="lockType">
+
+              <el-form-item label="锁单方式" prop="lockType">
+                <el-radio-group v-model="ruleForm.lockType">
+                    <el-radio :label="0" >方式A</el-radio>
                   <div>
-                    <el-radio v-model="lockType" label="A" aria-selected="true">方式A</el-radio>
                     <el-form-item label="锁单开始" prop="lockStartTime">
                       <el-date-picker
                           v-model="ruleForm.lockStartTime"
@@ -184,12 +187,13 @@ export default {
                     </el-form-item>
                   </div>
                   <div>
-                    <el-radio v-model="lockType" label="B">方式B</el-radio>
+                    <el-radio :label="1">方式B</el-radio>
                     <el-form-item label="下单后" prop="lockTime">
-                      <el-input-number v-model="ruleForm.lockTime" :min="1" controls-position="right" placeholder="请输入" />小时
+                      <el-input-number v-model="ruleForm.lockTime" :min="1" controls-position="right" placeholder="请输入"/>小时
                     </el-form-item>
                   </div>
-                </el-form-item>
+                </el-radio-group>
+              </el-form-item>
 
                 <el-form-item label="订金" prop="deposit">
                     <el-input-number v-model="ruleForm.deposit" :min="0.01" controls-position="right" placeholder="请输入" />
@@ -218,12 +222,12 @@ export default {
 
               <el-form-item label="预售协议" prop="preProtocolId">
                 <el-select v-model="ruleForm.preProtocolId" placeholder="请选择">
-                  <el-option v-for="item in protocolList" :key="item.id" :label="item.name" :value="item.id" />
+                  <el-option v-for="item in protocolList" v-if="item && item.type === 2 " :key="item.id" :label="item.name" :value="item.id" />
                 </el-select>
               </el-form-item>
               <el-form-item label="锁单协议" prop="lockProtocolId">
                 <el-select v-model="ruleForm.lockProtocolId" placeholder="请选择">
-                  <el-option v-for="item in protocolList" :key="item.id" :label="item.name" :value="item.id" />
+                  <el-option v-for="item in protocolList" v-if="item && item.type === 1 "  :key="item.id" :label="item.name" :value="item.id" />
                 </el-select>
               </el-form-item>
 

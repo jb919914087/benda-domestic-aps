@@ -46,13 +46,13 @@ const getProtocolList = async () => {
     // 1: '锁单协议',
     // 2: '预售协议'
     if (p.type === 0) {
-      p.name = "用户隐私协议"
+      p.name = p.name|| "用户隐私协议"
       data2.push(p)
     } else if (p.type === 1) {
-      p.name = "锁单协议"
+      p.name = p.name|| "锁单协议"
       data2.push(p)
     } else if (p.type === 2) {
-      p.name = "预售协议"
+      p.name = p.name|| "预售协议"
       data2.push(p)
     }
   }
