@@ -204,7 +204,7 @@ export default {
                   </div>
                   <div class="lockType">
                     <el-radio :label="1">方式B</el-radio>
-                    <el-form-item label="下单后" prop="lockTime">
+                    <el-form-item label="支付后" prop="lockTime">
                       <el-input-number v-model="ruleForm.lockTime"
                                        :min="1"
                                        controls-position="right"
