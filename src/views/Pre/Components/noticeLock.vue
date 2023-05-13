@@ -35,14 +35,24 @@ export default {
             if (!formEl) return
             formEl.validate(async (valid) => {
                 if (valid) {
-                    const ids = props.multipleSelection.map(m => m.id).join(',')
-                    const { message } = await lockNotify({
-                        ...ruleForm.value,
-                        id: ids
-                    })
-                    ElMessage.success(message)
-                    handleClose()
-                    emit('refresh')
+                      const orders = []
+                    for (const order of props.multipleSelection) {
+                       if(order.lockType === 0){//A 锁方式
+                         orders.push[order]
+                       }
+                    }
+                    if(orders.length> 0){
+                      const ids = orders.map(m => m.id).join(',')
+                      const { message } = await lockNotify({
+                          ...ruleForm.value,
+                          id: ids
+                      })
+                      ElMessage.success(message)
+                      handleClose()
+                      emit('refresh')
+                    }else{
+                      ElMessage.warn("选择为空，或者有A锁方式的订单")
+                    }
                 }
             })
         }

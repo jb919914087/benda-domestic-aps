@@ -17,7 +17,9 @@ const searchRef = ref(null)
     '0': '待支付',
     '1': '待锁单',
     '2': '已锁单',
-    '3': '已取消'
+    '3': '已取消',
+    '4': '待交付',
+    '5': '已交付'
   }
   const payTypeMap = {
     1: '微信',
@@ -154,9 +156,43 @@ const searchRef = ref(null)
   //     operExport()
   //   }
   // }
-  
 
-  onMounted(() => {
+const operWaitDelivery = (row) => {
+  ElMessageBox.confirm(
+      '待交付',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    const {message} = await waitDelivery({id: row.id})
+    ElMessage.success(message)
+    getList()
+  }).catch(() => {
+  })
+
+}
+const operDoDelivery = (row) => {
+  ElMessageBox.confirm(
+      '已交付',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    const {message} = await doDelivery({id: row.id})
+    ElMessage.success(message)
+    getList()
+  }).catch(() => {
+  })
+}
+
+
+onMounted(() => {
     getList()
     getShop()
   })
@@ -183,6 +219,8 @@ const searchRef = ref(null)
                     <el-option label="待锁单" value="1" />
                     <el-option label="已锁单" value="2" />
                     <el-option label="已退款" value="3" />
+                    <el-option label="待交付" value="4" />
+                    <el-option label="已交付" value="5" />
                 </el-select>
             </el-form-item>
             <el-form-item label="可否锁单" prop="lock">
@@ -284,6 +322,7 @@ const searchRef = ref(null)
               <template #default="scope">
                 <div>{{ scope.row.lockStartTime }}</div>
                 <div>{{ scope.row.lockEndTime }}</div>
+                <div>{{ scope.row.lockType === 0 ?"A锁":"B锁" }}</div>
               </template>
             </el-table-column>
             <el-table-column label="锁单时间" prop="lockTime" />
@@ -297,6 +336,8 @@ const searchRef = ref(null)
                 <template #default="scope">
                     <el-button-group size="small">
                         <el-button type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
+                        <el-button v-if="scope.row.status === 1" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
+                        <el-button v-if="scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
                     </el-button-group>
                 </template>
             </el-table-column>
