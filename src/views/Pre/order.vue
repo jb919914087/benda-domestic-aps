@@ -1,166 +1,184 @@
 <script setup>
-import { list, cancel, orderExport, shopList } from '@/api/order'
-import { parseTime } from '@/utils'
-import { reactive, ref, onMounted } from 'vue';
+import {list, cancel, orderExport, shopList} from '@/api/order'
+import {parseTime} from '@/utils'
+import {reactive, ref, onMounted} from 'vue';
 import noticeLock from './Components/noticeLock.vue'
 
 const searchRef = ref(null)
-  const searchForm = reactive({})
-  const showDialog = ref(false)
-  const lockRef = ref(null)
+const searchForm = reactive({})
+const showDialog = ref(false)
+const lockRef = ref(null)
 
-  const multipleTableRef = ref(null)
-  const tableData = ref([])
-  const multipleSelection = ref([])
-  const statusMap = {
-    '-1': '全部',
-    '0': '待支付',
-    '1': '待锁单',
-    '2': '已锁单',
-    '3': '已取消',
-    '4': '待交付',
-    '5': '已交付'
-  }
-  const payTypeMap = {
-    1: '微信',
-    2: '支付宝',
-    3: '门店支付'
-  }
-  const shops = ref([])
+const multipleTableRef = ref(null)
+const tableData = ref([])
+const multipleSelection = ref([])
+const statusMap = {
+  '-1': '全部',
+  '0': '待支付',
+  '1': '待锁单',
+  '2': '已锁单',
+  '3': '已取消',
+  '4': '待交付',
+  '5': '已交付'
+}
+const payTypeMap = {
+  1: '微信',
+  2: '支付宝',
+  3: '门店支付'
+}
+const shops = ref([])
 
-  const paging = reactive({
-    curPage: 1,
-    pageSize: 10,
-    total: 0
+const paging = reactive({
+  curPage: 1,
+  pageSize: 10,
+  total: 0
+})
+
+// 列表请求
+const getList = async () => {
+  const params = {...searchForm}
+  if (params.datetime && params.datetime.length > 1) {
+    params.payStartTime = parseTime(params.datetime[0])
+    params.payEndTime = parseTime(params.datetime[1])
+    params.datetime = undefined
+  }
+  if (params.locktime && params.locktime.length > 1) {
+    params.lockStartTime = parseTime(params.locktime[0])
+    params.lockEndTime = parseTime(params.locktime[1])
+    params.locktime = undefined
+  }
+  // 接口请求
+  const {curPage, pageSize} = paging
+  const {data} = await list({
+    ...params,
+    curPage,
+    pageSize
   })
+  console.log('列表数据', data.list)
+  tableData.value = data.list || []
+  paging.total = +data.total || 0
+}
 
-  // 列表请求
-  const getList = async () => {
-    const params = { ...searchForm }
-    if (params.datetime && params.datetime.length > 1) {
-      params.payStartTime = parseTime(params.datetime[0])
-      params.payEndTime = parseTime(params.datetime[1])
-      params.datetime = undefined
-    }
-    if (params.locktime && params.locktime.length > 1) {
-      params.lockStartTime = parseTime(params.locktime[0])
-      params.lockEndTime = parseTime(params.locktime[1])
-      params.locktime = undefined
-    }
-    // 接口请求
-    const { curPage, pageSize } = paging
-    const { data } = await list({
-      ...params,
-      curPage,
-      pageSize
-    })
-    console.log('列表数据', data.list)
-    tableData.value = data.list || []
-    paging.total = +data.total || 0
-  }
+const getShop = async () => {
+  const {data} = await shopList()
+  console.log('data', data)
+  shops.value = data
+}
 
-  const getShop = async () => {
-    const { data } = await shopList()
-    console.log('data', data)
-    shops.value = data
-  }
+const search = () => {
+  paging.curPage = 1
+  // 发起搜索
+  getList()
+}
+const reset = () => {
+  // 重置表单
+  searchRef.value.resetFields()
+  search()
+}
 
-  const search = () => {
-    paging.curPage = 1
-    // 发起搜索
+const selectionChange = (val) => {
+  multipleSelection.value = val
+}
+
+// 当前页变化
+const currentChange = () => {
+  getList()
+}
+
+// 每页显示条数变化
+const sizeChange = () => {
+  getList()
+}
+
+const operCancel = (id) => {
+  ElMessageBox.confirm(
+      '确定要取消该订单吗？此操作将不可恢复',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    const ids = id || multipleSelection.value.map(m => m.id).join(',')
+    const {message} = await cancel(ids)
+    ElMessage.success(message)
+    multipleSelection.value = []
     getList()
-  }
-  const reset = () => {
-    // 重置表单
-    searchRef.value.resetFields()
-    search()
-  }
+  }).catch(() => {
+  })
+}
 
-  const selectionChange = (val) => {
-    multipleSelection.value = val
+const operExport = async () => {
+  const params = {...searchForm}
+  if (params.datetime && params.datetime.length > 1) {
+    params.payStartTime = parseTime(params.datetime[0])
+    params.payEndTime = parseTime(params.datetime[1])
+    params.datetime = undefined
   }
-
-  // 当前页变化
-  const currentChange = () => {
-    getList()
+  if (params.locktime && params.locktime.length > 1) {
+    params.lockStartTime = parseTime(params.locktime[0])
+    params.lockEndTime = parseTime(params.locktime[1])
+    params.locktime = undefined
   }
+  const res = await orderExport(params)
+  const link = document.createElement('a')
+  //定义文件名
+  const fileName = "订单数据.xlsx";  //后面必须加.xlsx，否则文件导出打开会提示文损坏之类的....
+  // const fileName = '自定义命名的表格名' + new Date().getTime()+'.xlsx';  //返回时间戳
+  //  blob(size,type) Blob构造函数，接受两个参数。第一个参数是一个包含实际数据的数组，第二个参数是数据的类型(注：有的需要res.data看后台返回的实际数据参数了)
+  let blob = new Blob([res], {type: 'application/vnd.ms-excel'})
+  //如果您设置 display:none，将隐藏整个元素，如果您设置 visibility:hidden，元素的内容将不可见，但元素保持原来的位置和大小。
+  link.style.display = 'none'
+  //URL.createObjectURL() 静态方法会创建一个 DOMString，其中包含一个表示参数中给出的对象的URL。这个 URL 的生命周期和创建它的窗口中的 document 绑定。这个新的URL 对象表示指定的 File 对象或 Blob 对象。该URL可用于指定源 object(blob)的内容。
+  link.href = URL.createObjectURL(blob)
+  //download="filename" 属性规定被下载的超链接目标。filename规定作为文件名来使用的文本。
+  link.download = fileName //下载的文件名
+  //link(a)是一个dom元素（一个标签），向body中插入了一个dom(a)元素。
+  document.body.appendChild(link)
+  //创建一个a链接 使用a.click()模拟点击
+  link.click()
+  //removeChild() 方法指定元素的某个指定的子节点。以 Node 对象返回被删除的节点，如果节点不存在则返回 null。
+  document.body.removeChild(link)
+}
 
-  // 每页显示条数变化
-  const sizeChange = () => {
-    getList()
+const setLockOrder = () => {
+  showDialog.value = true
+}
+
+// const handleCommand = (command) => {
+//   if (multipleSelection.value.length === 0) {
+//     ElMessage.warning('请选择订单')
+//     return
+//   }
+//   if (command === 'export') {
+//     // 执行导出
+//     operExport()
+//   }
+// }
+const getMessage = (row) => {
+  let v = ""
+  if (row.motorcycleType === "黑旗") {
+    v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
   }
-
-  const operCancel = (id) => {
-    ElMessageBox.confirm(
-        '确定要取消该订单吗？此操作将不可恢复',
-        '提示',
-        {
-            confirmButtonText: '确定',
-            cancelButtonText: '取消',
-            type: 'warning',
-        }
-    ).then(async () => {
-        const ids = id || multipleSelection.value.map(m => m.id).join(',')
-        const { message } = await cancel(ids)
-        ElMessage.success(message)
-        multipleSelection.value = []
-        getList()
-    }).catch(() => {
-    })
+  if (row.motorcycleType === "金吉拉") {
+    v = row.motorcycleSeries + " - " + row.motorcycleColor
   }
-
-  const operExport = async () => {
-    const params = { ...searchForm }
-    if (params.datetime && params.datetime.length > 1) {
-      params.payStartTime = parseTime(params.datetime[0])
-      params.payEndTime = parseTime(params.datetime[1])
-      params.datetime = undefined
-    }
-    if (params.locktime && params.locktime.length > 1) {
-      params.lockStartTime = parseTime(params.locktime[0])
-      params.lockEndTime = parseTime(params.locktime[1])
-      params.locktime = undefined
-    }
-    const res = await orderExport(params)
-    const link = document.createElement('a')
-    //定义文件名
-    const fileName ="订单数据.xlsx";  //后面必须加.xlsx，否则文件导出打开会提示文损坏之类的....
-    // const fileName = '自定义命名的表格名' + new Date().getTime()+'.xlsx';  //返回时间戳
-    //  blob(size,type) Blob构造函数，接受两个参数。第一个参数是一个包含实际数据的数组，第二个参数是数据的类型(注：有的需要res.data看后台返回的实际数据参数了)
-    let blob = new Blob([res], {type: 'application/vnd.ms-excel'})
-    //如果您设置 display:none，将隐藏整个元素，如果您设置 visibility:hidden，元素的内容将不可见，但元素保持原来的位置和大小。
-    link.style.display = 'none'
-    //URL.createObjectURL() 静态方法会创建一个 DOMString，其中包含一个表示参数中给出的对象的URL。这个 URL 的生命周期和创建它的窗口中的 document 绑定。这个新的URL 对象表示指定的 File 对象或 Blob 对象。该URL可用于指定源 object(blob)的内容。
-    link.href = URL.createObjectURL(blob)
-    //download="filename" 属性规定被下载的超链接目标。filename规定作为文件名来使用的文本。
-    link.download = fileName //下载的文件名
-    //link(a)是一个dom元素（一个标签），向body中插入了一个dom(a)元素。
-    document.body.appendChild(link)
-    //创建一个a链接 使用a.click()模拟点击
-    link.click()
-    //removeChild() 方法指定元素的某个指定的子节点。以 Node 对象返回被删除的节点，如果节点不存在则返回 null。
-    document.body.removeChild(link)
-  }
-
-  const setLockOrder = () => {
-    showDialog.value = true
-  }
-
-  // const handleCommand = (command) => {
-  //   if (multipleSelection.value.length === 0) {
-  //     ElMessage.warning('请选择订单')
-  //     return
-  //   }
-  //   if (command === 'export') {
-  //     // 执行导出
-  //     operExport()
-  //   }
-  // }
+  const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName
+  const u = row.username + row.phone
+  const message = `
+  是否将订单: ${row.orderNum}<br>
+  车型:${v}<br>
+  门店:${s}<br>
+  订车人:${u}<br>
+  `
+  return message
+}
 
 const operWaitDelivery = (row) => {
   ElMessageBox.confirm(
-      '待交付',
-      '提示',
+      getMessage(row) + "设置为出厂待交付状态",
+      '出厂',
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -176,8 +194,8 @@ const operWaitDelivery = (row) => {
 }
 const operDoDelivery = (row) => {
   ElMessageBox.confirm(
-      '已交付',
-      '提示',
+      getMessage(row) + "设置为已交付状态",
+      '交付',
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -193,162 +211,162 @@ const operDoDelivery = (row) => {
 
 
 onMounted(() => {
-    getList()
-    getShop()
-  })
+  getList()
+  getShop()
+})
 
 </script>
 <template>
-    <div class="searchbar">
-        <el-form ref="searchRef" :inline="true" :model="searchForm">
-            <el-form-item label="搜索" prop="searchKey">
-                <el-input v-model="searchForm.searchKey" placeholder="订单编号/用户姓名/手机号/身份证号" style="width: 270px;" />
-            </el-form-item>
-            <el-form-item label="交付门店" prop="shopId">
-                <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
-                    <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id" />
-                </el-select>
-            </el-form-item>
-            <el-form-item label="预售编号" prop="code">
-                <el-input v-model="searchForm.code" placeholder="请输入" />
-                <!-- <el-select v-model="searchForm.code" placeholder="请选择" clearable filterable></el-select> -->
-            </el-form-item>
-            <el-form-item label="状态" prop="status">
-                <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
-                    <el-option label="全部" value="-1" />
-                    <el-option label="待锁单" value="1" />
-                    <el-option label="已锁单" value="2" />
-                    <el-option label="已退款" value="3" />
-                    <el-option label="待交付" value="4" />
-                    <el-option label="已交付" value="5" />
-                </el-select>
-            </el-form-item>
-            <el-form-item label="可否锁单" prop="lock">
-                <el-select v-model="searchForm.lock" placeholder="请选择" clearable filterable>
-                    <el-option label="全部" value="-1" />
-                    <el-option label="是" value="1" />
-                    <el-option label="否" value="0" />
-                </el-select>
-            </el-form-item>
-            <el-form-item label="openid" prop="openid">
-                <el-select v-model="searchForm.openid" placeholder="请选择" clearable filterable>
-                    <el-option label="全部" value="-1" />
-                    <el-option label="已绑定" value="1" />
-                    <el-option label="未绑定" value="0" />
-                </el-select>
-            </el-form-item>
-            <el-form-item label="支付时间" prop="datetime">
-              <el-date-picker
-                v-model="searchForm.datetime"
-                type="datetimerange"
-                range-separator="-"
-                start-placeholder="开始时间"
-                end-placeholder="结束时间"
-              />
-            </el-form-item>
-            <el-form-item label="锁单开始" prop="locktime">
-              <el-date-picker
-                v-model="searchForm.locktime"
-                type="datetimerange"
-                range-separator="-"
-                start-placeholder="开始时间"
-                end-placeholder="结束时间"
-              />
-            </el-form-item>
-            <el-form-item>
-                <el-button type="primary" icon="search" @click="search">筛选</el-button>
-                <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-            </el-form-item>
-        </el-form>
-    </div>
+  <div class="searchbar">
+    <el-form ref="searchRef" :inline="true" :model="searchForm">
+      <el-form-item label="搜索" prop="searchKey">
+        <el-input v-model="searchForm.searchKey" placeholder="订单编号/用户姓名/手机号/身份证号" style="width: 270px;"/>
+      </el-form-item>
+      <el-form-item label="交付门店" prop="shopId">
+        <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
+          <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="预售编号" prop="code">
+        <el-input v-model="searchForm.code" placeholder="请输入"/>
+        <!-- <el-select v-model="searchForm.code" placeholder="请选择" clearable filterable></el-select> -->
+      </el-form-item>
+      <el-form-item label="状态" prop="status">
+        <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
+          <el-option label="全部" value="-1"/>
+          <el-option label="待锁单" value="1"/>
+          <el-option label="已锁单" value="2"/>
+          <el-option label="已退款" value="3"/>
+          <el-option label="待交付" value="4"/>
+          <el-option label="已交付" value="5"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="可否锁单" prop="lock">
+        <el-select v-model="searchForm.lock" placeholder="请选择" clearable filterable>
+          <el-option label="全部" value="-1"/>
+          <el-option label="是" value="1"/>
+          <el-option label="否" value="0"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="openid" prop="openid">
+        <el-select v-model="searchForm.openid" placeholder="请选择" clearable filterable>
+          <el-option label="全部" value="-1"/>
+          <el-option label="已绑定" value="1"/>
+          <el-option label="未绑定" value="0"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="支付时间" prop="datetime">
+        <el-date-picker
+            v-model="searchForm.datetime"
+            type="datetimerange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+        />
+      </el-form-item>
+      <el-form-item label="锁单开始" prop="locktime">
+        <el-date-picker
+            v-model="searchForm.locktime"
+            type="datetimerange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="search" @click="search">筛选</el-button>
+        <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
+      </el-form-item>
+    </el-form>
+  </div>
 
-    <div class="toolbar">
-        <el-button type="primary" icon="Top" @click="operExport">导出</el-button>
-        <el-button type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
-        <!-- <el-dropdown @command="handleCommand">
-            <el-button>
-                批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
-            </el-button>
-            <template #dropdown>
-                <el-dropdown-menu>
-                    <el-dropdown-item command="export">导出</el-dropdown-item>
-                </el-dropdown-menu>
-            </template>
-        </el-dropdown> -->
-    </div>
+  <div class="toolbar">
+    <el-button type="primary" icon="Top" @click="operExport">导出</el-button>
+    <el-button type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
+    <!-- <el-dropdown @command="handleCommand">
+        <el-button>
+            批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
+        </el-button>
+        <template #dropdown>
+            <el-dropdown-menu>
+                <el-dropdown-item command="export">导出</el-dropdown-item>
+            </el-dropdown-menu>
+        </template>
+    </el-dropdown> -->
+  </div>
 
-    <div class="tablebar">
-        <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
-            <el-table-column type="selection" width="55" align="center" />
-            <el-table-column label="订单编号" prop="orderNum" />
-            <el-table-column label="用户">
-              <template #default="scope">
-                <div>
-                  <span>{{ scope.row.username }}</span>
-                  <span>{{ scope.row.phone }}</span>
-                </div>
-                <div>
-                  {{ scope.row.idCard }}
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column label="配置">
-              <template #default="scope">
-                <span>{{ scope.row.motorcycleSeries }}</span>
-                <span>-</span>
-                <span>{{ scope.row.motorcycleType }}</span>
-                <span>-</span>
-                <span>{{ scope.row.motorcycleColor }}</span>
-                <span>-</span>
-                <span>{{ scope.row.motorcycleConfig }}</span>
-              </template>
-            </el-table-column>
-            <el-table-column label="交付门店">
-              <template #default="scope">
-                <div>{{ scope.row.province }}-{{ scope.row.city }}-{{ scope.row.district }}</div>
-                <div>
-                  {{ scope.row.shopName }}
-                </div>
-              </template>
-            </el-table-column>
-            <el-table-column label="支付信息">
-              <template #default="scope">
-                <div>{{ scope.row.payTime }}</div>
-                <div>{{ payTypeMap[scope.row.payType] }} {{ scope.row.payAmount }}</div>
-                <div>{{ scope.row.payNo }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column label="锁单期">
-              <template #default="scope">
-                <div>{{ scope.row.lockStartTime }}</div>
-                <div>{{ scope.row.lockEndTime }}</div>
-                <div>{{ scope.row.lockType === 0 ?"A锁":"B锁" }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column label="锁单时间" prop="lockTime" />
-            <el-table-column label="状态">
-              <template #default="scope">
-                <div>{{ statusMap[scope.row.status] }}</div>
-                <div>{{ scope.row.updateTime }}</div>
-              </template>
-            </el-table-column>
-            <el-table-column label="操作">
-                <template #default="scope">
-                    <el-button-group size="small">
-                        <el-button type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
-                        <el-button v-if="scope.row.status === 1" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
-                        <el-button v-if="scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
-                    </el-button-group>
-                </template>
-            </el-table-column>
-        </el-table>
-    </div>
+  <div class="tablebar">
+    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="订单编号" prop="orderNum"/>
+      <el-table-column label="用户">
+        <template #default="scope">
+          <div>
+            <span>{{ scope.row.username }}</span>
+            <span>{{ scope.row.phone }}</span>
+          </div>
+          <div>
+            {{ scope.row.idCard }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="配置">
+        <template #default="scope">
+          <span>{{ scope.row.motorcycleSeries }}</span>
+          <span>-</span>
+          <span>{{ scope.row.motorcycleType }}</span>
+          <span>-</span>
+          <span>{{ scope.row.motorcycleColor }}</span>
+          <span>-</span>
+          <span>{{ scope.row.motorcycleConfig }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="交付门店">
+        <template #default="scope">
+          <div>{{ scope.row.province }}-{{ scope.row.city }}-{{ scope.row.district }}</div>
+          <div>
+            {{ scope.row.shopName }}
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="支付信息">
+        <template #default="scope">
+          <div>{{ scope.row.payTime }}</div>
+          <div>{{ payTypeMap[scope.row.payType] }} {{ scope.row.payAmount }}</div>
+          <div>{{ scope.row.payNo }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="锁单期">
+        <template #default="scope">
+          <div>{{ scope.row.lockStartTime }}</div>
+          <div>{{ scope.row.lockEndTime }}</div>
+          <div>{{ scope.row.lockType === 0 ? "A锁" : "B锁" }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="锁单时间" prop="lockTime"/>
+      <el-table-column label="状态">
+        <template #default="scope">
+          <div>{{ statusMap[scope.row.status] }}</div>
+          <div>{{ scope.row.updateTime }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="操作">
+        <template #default="scope">
+          <el-button-group size="small">
+            <el-button type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
+            <el-button v-if="scope.row.status === 1" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
+            <el-button v-if="scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
+          </el-button-group>
+        </template>
+      </el-table-column>
+    </el-table>
+  </div>
 
-    <div class="paging">
-        <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
-            :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper" :total="paging.total"
-            @current-change="currentChange" @size-change="sizeChange" />
-    </div>
+  <div class="paging">
+    <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
+                   :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper" :total="paging.total"
+                   @current-change="currentChange" @size-change="sizeChange"/>
+  </div>
 
-    <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection" />
+  <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection"/>
 </template>
