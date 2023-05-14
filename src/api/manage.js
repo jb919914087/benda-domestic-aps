@@ -64,29 +64,3 @@ export const detail = async (id) => {
 }
 
 
-/**
- * 待锁单
- *
- * @returns
- */
-export const waitDelivery = async (params) => {
-	return await request({
-		url: `/preSaleOrder/waitDelivery`,
-		method: "get",
-		params
-	})
-}
-
-
-/**
- * 待锁单
- *
- * @returns
- */
-export const doDelivery = async (params) => {
-	return await request({
-		url: `/preSaleOrder/doDelivery`,
-		method: "get",
-		params
-	})
-}

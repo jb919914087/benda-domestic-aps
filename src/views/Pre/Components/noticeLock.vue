@@ -35,6 +35,7 @@ export default {
     const submitForm = (formEl) => {
       if (!formEl) return
       formEl.validate(async (valid) => {
+        console.log(1)
         if (valid) {
           const orders = []
           for (const order of props.multipleSelection) {

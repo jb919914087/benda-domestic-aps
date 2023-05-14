@@ -1,8 +1,7 @@
 <script setup>
-import {list, cancel, orderExport, shopList} from '@/api/order'
+import {cancel, list, orderExport, shopList , waitDelivery, doDelivery} from '@/api/order'
 import {parseTime} from '@/utils'
-import {reactive, ref, onMounted} from 'vue';
-import noticeLock from './Components/noticeLock.vue'
+import {onMounted, reactive, ref} from 'vue';
 
 const searchRef = ref(null)
 const searchForm = reactive({})
@@ -158,20 +157,22 @@ const setLockOrder = () => {
 // }
 const getMessage = (row) => {
   let v = ""
-  if (row.motorcycleType === "黑旗") {
+  if (row.motorcycleSeries === "黑旗") {
     v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
   }
-  if (row.motorcycleType === "金吉拉") {
+  if (row.motorcycleSeries === "金吉拉") {
     v = row.motorcycleSeries + " - " + row.motorcycleColor
   }
   const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName
   const u = row.username + row.phone
-  const message = `
+  let message = `
   是否将订单: ${row.orderNum}<br>
   车型:${v}<br>
   门店:${s}<br>
   订车人:${u}<br>
   `
+  message = message.replaceAll("-null","")
+  message = message.replaceAll("null","")
   return message
 }
 
@@ -183,6 +184,8 @@ const operWaitDelivery = (row) => {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning',
+        center: true,
+        dangerouslyUseHTMLString:true,
       }
   ).then(async () => {
     const {message} = await waitDelivery({id: row.id})
@@ -200,6 +203,8 @@ const operDoDelivery = (row) => {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning',
+        center: true,
+        dangerouslyUseHTMLString:true,
       }
   ).then(async () => {
     const {message} = await doDelivery({id: row.id})
@@ -353,8 +358,8 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope">
           <el-button-group size="small">
-            <el-button type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
-            <el-button v-if="scope.row.status === 1" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
+            <el-button v-if="scope.row.status === 1 || scope.row.status === 2 " type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
+            <el-button v-if="scope.row.status === 2" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
             <el-button v-if="scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
           </el-button-group>
         </template>
