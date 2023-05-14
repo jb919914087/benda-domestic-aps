@@ -26,18 +26,6 @@ export const del = async (id) => {
 }
 
 /**
- * 删除
- *
- * @returns
- */
-export const del = async (id) => {
-	return await request({
-		url: `/preSaleConfig/delete/${id}`,
-		method: "post"
-	})
-}
-
-/**
  * 编辑
  *
  * @returns
