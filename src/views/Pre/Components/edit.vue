@@ -214,6 +214,7 @@ export default {
                     </el-form-item>
                   </div>
                 </el-radio-group>
+
               </el-form-item>
 
                 <el-form-item label="订金" prop="deposit">

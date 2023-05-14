@@ -346,7 +346,7 @@ onMounted(() => {
         <template #default="scope">
           <div>{{ scope.row.lockStartTime }}</div>
           <div>{{ scope.row.lockEndTime }}</div>
-          <div>{{ scope.row.lockType === 0 ? "A锁" : "B锁" }}</div>
+          <div>{{ scope.row.lockType === 1 ? "B锁" : "A锁" }}</div>
         </template>
       </el-table-column>
       <el-table-column label="锁单时间" prop="lockTime"/>
@@ -359,7 +359,7 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope">
           <el-button-group size="small">
-            <el-button v-if="scope.row.status === 1 || scope.row.status === 2 " type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
+            <el-button v-if="scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 4 || scope.row.status === 5 " type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
             <el-button v-if="scope.row.status === 2" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
             <el-button v-if="scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
           </el-button-group>
