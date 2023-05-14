@@ -44,8 +44,20 @@ export default {
             }
           }
           if (orders.length !== props.multipleSelection.length) {
-              ElMessage.warn("B锁订单无法通知")
-              return
+            ElMessageBox.alert('B锁订单无法通知', '提示', {
+              // if you want to disable its autofocus
+              // autofocus: false,
+              confirmButtonText: 'OK',
+              callback: (action) => {
+                return
+                ElMessage({
+                  type: 'info',
+                  message: `action: ${action}`,
+                })
+              },
+            })
+
+            return
           }
 
           if (orders.length > 0) {
@@ -58,7 +70,18 @@ export default {
             handleClose()
             emit('refresh')
           } else {
-            ElMessage.warn("选择为空，或者没有有A锁方式的订单")
+            ElMessageBox.alert('选择为空，或者没有有A锁方式的订单', '提示', {
+              // if you want to disable its autofocus
+              // autofocus: false,
+              confirmButtonText: 'OK',
+              callback: (action) => {
+                return
+                ElMessage({
+                  type: 'info',
+                  message: `action: ${action}`,
+                })
+              },
+            })
           }
         }
       })

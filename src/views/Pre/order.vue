@@ -2,6 +2,7 @@
 import {cancel, list, orderExport, shopList , waitDelivery, doDelivery} from '@/api/order'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
+import noticeLock from './Components/noticeLock.vue'
 
 const searchRef = ref(null)
 const searchForm = reactive({})
