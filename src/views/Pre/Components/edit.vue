@@ -61,16 +61,6 @@ export default {
       callback()
     }
 
-    const validateTime = (rule, value, callback) => {
-      const nowDate = new Date(value).getTime()
-      if (value && ruleForm.value.startTime) {
-        const startTime = new Date(ruleForm.value.startTime).getTime()
-        if (nowDate < startTime) {
-          callback(new Error('预售结束时间不得早于预售开始时间'))
-        }
-      }
-      callback()
-    }
 
     const rules = reactive({
       startTime: [
@@ -93,11 +83,8 @@ export default {
       endTime: [
         {required: true, message: '请选择预售结束时间', trigger: 'change'},
         {validator: validateEnd, trigger: 'change'},
-      ],
-      lockTime: [
-        {required: true, message: '填写支付后几小时锁单', trigger: 'change'},
-        {validator: validateTime, trigger: 'change'},
       ]
+
     })
 
     const submitForm = (formEl) => {
