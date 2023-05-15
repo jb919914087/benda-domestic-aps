@@ -2,6 +2,7 @@
 import {ref, reactive, nextTick} from 'vue'
 import {add, edit, detail} from '@/api/manage'
 import Editors from '@/components/Editors/index.vue'
+import {Constants} from '@/api/Constants'
 
 export default {
   props: ['showDialog', 'lockProtocolList', 'preSaleProtocolList'],
@@ -13,55 +14,58 @@ export default {
 
     const ruleFormRef = ref(null)
     const ruleForm = ref({
-      motorcycleSeries: '黑旗',
+      motorcycleSeries: Constants.MotorcycleSeries_HQ500,
       preCopywriting: '',
       delCopywriting: ''
     })
 
     const validateLockStart = (rule, value, callback) => {
-      if (value && ruleForm.value.startTime) {
-        const nowDate = new Date(value).getTime()
-        const startTime = new Date(ruleForm.value.startTime).getTime()
-        if (nowDate < startTime) {
-          callback(new Error('锁单开始时间不得早于预售开始时间'))
+      console.log("validateLockStart", ruleForm.value.lockType)
+      if (ruleForm.value.lockType === 0) {
+        if (value && ruleForm.value.startTime) {
+          const nowDate = new Date(value).getTime()
+          const startTime = new Date(ruleForm.value.startTime).getTime()
+          if (nowDate < startTime) {
+            callback(new Error('锁单开始时间不得早于预售开始时间'))
+            return false
+          }
         }
       }
       callback()
     }
 
     const validateLockEnd = (rule, value, callback) => {
-      console.log("validateLockEnd",ruleForm)
+      console.log("validateLockEnd", ruleForm.value.lockType)
       if (ruleForm.value.lockType === 0) {
         const nowDate = new Date(value).getTime()
         if (value && ruleForm.value.lockStartTime) {
           const lockStartTime = new Date(ruleForm.value.lockStartTime).getTime()
           if (nowDate < lockStartTime) {
             callback(new Error('锁单截止时间不得早于锁单开始时间'))
+            return false
           }
         }
         if (value && ruleForm.value.startTime) {
           const startTime = new Date(ruleForm.value.startTime).getTime()
           if (nowDate < startTime) {
             callback(new Error('锁单截止时间不得早于预售开始时间'))
+            return false
           }
         }
-      } else {
-        callback()
       }
+      callback()
     }
 
     const validateEnd = (rule, value, callback) => {
-      if (ruleForm.value.lockType === 0) {
-        const nowDate = new Date(value).getTime()
-        if (value && ruleForm.value.startTime) {
-          const startTime = new Date(ruleForm.value.startTime).getTime()
-          if (nowDate < startTime) {
-            callback(new Error('预售结束时间不得早于预售开始时间'))
-          }
+      const nowDate = new Date(value).getTime()
+      if (value && ruleForm.value.startTime) {
+        const startTime = new Date(ruleForm.value.startTime).getTime()
+        if (nowDate < startTime) {
+          callback(new Error('预售结束时间不得早于预售开始时间'))
+          return false
         }
-      } else {
-        callback()
       }
+      callback()
     }
 
 
@@ -153,7 +157,8 @@ export default {
       submitForm,
       resetForm,
       rules,
-      getDetail
+      getDetail,
+      Constants
     }
   },
 }
@@ -164,13 +169,9 @@ export default {
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" label-position="left">
         <el-form-item label="预售车型" prop="motorcycleSeries">
           <el-select v-model="ruleForm.motorcycleSeries" placeholder="请选择车型">
-            <el-option value="黑旗" label="黑旗"/>
-            <el-option value="金吉拉" label="金吉拉"/>
+            <el-option :value="Constants.MotorcycleSeries_HQ500" :label="Constants.MotorcycleSeries_HQ500"/>
+            <el-option :value="Constants.MotorcycleSeries_JJL450" :label="Constants.MotorcycleSeries_JJL450"/>
           </el-select>
-        </el-form-item>
-
-        <el-form-item label="车型名称" prop="motorcycleSeriesName">
-          <el-input v-model="ruleForm.motorcycleSeriesName"/>
         </el-form-item>
 
         <el-form-item label="预售开始" prop="startTime">
@@ -241,16 +242,16 @@ export default {
         </el-form-item>
         <el-form-item label="总价">
           <el-row style="width: 100%">
-            <el-col :span="2" v-if="ruleForm.motorcycleSeries==='金吉拉'">Sta</el-col>
-            <el-col :span="10" v-if="ruleForm.motorcycleSeries==='金吉拉'">
+            <el-col :span="2" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_JJL450">Sta</el-col>
+            <el-col :span="10" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_JJL450">
               <el-input-number v-model="ruleForm.staAmount" controls-position="right" placeholder="请输入"/>
             </el-col>
-            <el-col :span="2" v-if="ruleForm.motorcycleSeries==='黑旗'">Pro</el-col>
-            <el-col :span="10" v-if="ruleForm.motorcycleSeries==='黑旗'">
+            <el-col :span="2" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">Pro</el-col>
+            <el-col :span="10" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">
               <el-input-number v-model="ruleForm.proAmount" controls-position="right" placeholder="请输入"/>
             </el-col>
-            <el-col :span="2" v-if="ruleForm.motorcycleSeries==='黑旗'">Ultra</el-col>
-            <el-col :span="10" v-if="ruleForm.motorcycleSeries==='黑旗'">
+            <el-col :span="2" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">Ultra</el-col>
+            <el-col :span="10" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">
               <el-input-number v-model="ruleForm.ultraAmount" controls-position="right" placeholder="请输入"/>
             </el-col>
           </el-row>

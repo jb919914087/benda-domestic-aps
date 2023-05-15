@@ -1,5 +1,6 @@
 <script setup>
 import {cancel, list, orderExport, shopList , waitDelivery, doDelivery} from '@/api/order'
+import {Constants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
 import noticeLock from './Components/noticeLock.vue'
@@ -158,10 +159,10 @@ const setLockOrder = () => {
 // }
 const getMessage = (row) => {
   let v = ""
-  if (row.motorcycleSeries === "黑旗") {
+  if (row.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
     v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
   }
-  if (row.motorcycleSeries === "金吉拉") {
+  if (row.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
     v = row.motorcycleSeries + " - " + row.motorcycleColor
   }
   const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName

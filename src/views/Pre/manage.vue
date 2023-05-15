@@ -163,7 +163,6 @@ onMounted(() => {
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="预售编号" prop="code" />
             <el-table-column label="预售车型" prop="motorcycleSeries" />
-            <el-table-column label="车型名称" prop="motorcycleSeriesName" />
             <el-table-column label="开始时间" prop="startTime" />
             <el-table-column label="锁单方式" >
               <template #default="scope">
