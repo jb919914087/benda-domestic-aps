@@ -31,34 +31,37 @@ export default {
 
     const validateLockEnd = (rule, value, callback) => {
 
-
-      const nowDate = new Date(value).getTime()
-      if (value && ruleForm.value.lockStartTime) {
-        const lockStartTime = new Date(ruleForm.value.lockStartTime).getTime()
-        if (nowDate < lockStartTime) {
-          callback(new Error('锁单截止时间不得早于锁单开始时间'))
+      if (ruleForm.value.lockType === "0") {
+        const nowDate = new Date(value).getTime()
+        if (value && ruleForm.value.lockStartTime) {
+          const lockStartTime = new Date(ruleForm.value.lockStartTime).getTime()
+          if (nowDate < lockStartTime) {
+            callback(new Error('锁单截止时间不得早于锁单开始时间'))
+          }
         }
-      }
-      if (value && ruleForm.value.startTime) {
-        const startTime = new Date(ruleForm.value.startTime).getTime()
-        if (nowDate < startTime) {
-          callback(new Error('锁单截止时间不得早于预售开始时间'))
+        if (value && ruleForm.value.startTime) {
+          const startTime = new Date(ruleForm.value.startTime).getTime()
+          if (nowDate < startTime) {
+            callback(new Error('锁单截止时间不得早于预售开始时间'))
+          }
         }
+      } else {
+        callback()
       }
-      callback()
     }
 
     const validateEnd = (rule, value, callback) => {
-
-
-      const nowDate = new Date(value).getTime()
-      if (value && ruleForm.value.startTime) {
-        const startTime = new Date(ruleForm.value.startTime).getTime()
-        if (nowDate < startTime) {
-          callback(new Error('预售结束时间不得早于预售开始时间'))
+      if (ruleForm.value.lockType === "0") {
+        const nowDate = new Date(value).getTime()
+        if (value && ruleForm.value.startTime) {
+          const startTime = new Date(ruleForm.value.startTime).getTime()
+          if (nowDate < startTime) {
+            callback(new Error('预售结束时间不得早于预售开始时间'))
+          }
         }
+      } else {
+        callback()
       }
-      callback()
     }
 
 
