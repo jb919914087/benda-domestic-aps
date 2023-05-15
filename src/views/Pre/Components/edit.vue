@@ -30,8 +30,8 @@ export default {
     }
 
     const validateLockEnd = (rule, value, callback) => {
-
-      if (ruleForm.value.lockType === "0") {
+      console.log("validateLockEnd",ruleForm)
+      if (ruleForm.value.lockType === 0) {
         const nowDate = new Date(value).getTime()
         if (value && ruleForm.value.lockStartTime) {
           const lockStartTime = new Date(ruleForm.value.lockStartTime).getTime()
@@ -51,7 +51,7 @@ export default {
     }
 
     const validateEnd = (rule, value, callback) => {
-      if (ruleForm.value.lockType === "0") {
+      if (ruleForm.value.lockType === 0) {
         const nowDate = new Date(value).getTime()
         if (value && ruleForm.value.startTime) {
           const startTime = new Date(ruleForm.value.startTime).getTime()
