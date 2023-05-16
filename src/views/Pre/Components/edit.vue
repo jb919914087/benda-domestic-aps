@@ -241,20 +241,25 @@ export default {
           />
         </el-form-item>
         <el-form-item label="总价">
-          <el-row style="width: 100%">
-            <el-col :span="2" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_JJL450">Sta</el-col>
-            <el-col :span="10" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_JJL450">
-              <el-input-number v-model="ruleForm.staAmount" controls-position="right" placeholder="请输入"/>
-            </el-col>
-            <el-col :span="2" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">Pro</el-col>
-            <el-col :span="10" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">
+
+          <el-row style="width: 100%" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">
+            <el-col :span="2">Pro</el-col>
+            <el-col :span="10">
               <el-input-number v-model="ruleForm.proAmount" controls-position="right" placeholder="请输入"/>
             </el-col>
-            <el-col :span="2" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">Ultra</el-col>
-            <el-col :span="10" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">
+            <el-col :span="2">Ultra</el-col>
+            <el-col :span="10">
               <el-input-number v-model="ruleForm.ultraAmount" controls-position="right" placeholder="请输入"/>
             </el-col>
           </el-row>
+
+          <el-row style="width: 100%" v-else>
+            <el-col :span="2">Sta</el-col>
+            <el-col :span="10">
+              <el-input-number v-model="ruleForm.staAmount" controls-position="right" placeholder="请输入"/>
+            </el-col>
+          </el-row>
+
         </el-form-item>
         <el-form-item label="数量" prop="quantity">
           <el-input-number v-model="ruleForm.quantity" :min="1" controls-position="right" placeholder="请输入"/>
