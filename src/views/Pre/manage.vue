@@ -166,12 +166,12 @@ onMounted(() => {
             <el-table-column label="开始时间" prop="startTime" />
             <el-table-column label="锁单方式" >
               <template #default="scope">
-                {{ scope.row.lockType === '0' ? '方式A'  : '方式B' }}
-                {{ scope.row.lockType === '1' ? `（T + ${scope.row.lockTime} hour）`  : '' }}
+                {{ scope.row.lockType === '0' ? '方式A'  : '方式B' }}<br>
+                {{ scope.row.lockType === '1' ? `T + ${scope.row.lockTime} hour`  : '' }}
+                {{ scope.row.lockType === '0' ? `${scope.row.lockStartTime}  `  : '' }}<br>
+                {{ scope.row.lockType === '0' ? `  ${scope.row.lockEndTime} `  : '' }}
               </template>
             </el-table-column>
-            <el-table-column label="锁单开始时间" prop="lockStartTime" />
-            <el-table-column label="锁单截止时间" prop="lockEndTime" />
             <el-table-column label="订金" prop="deposit" />
             <el-table-column label="数量" prop="quantity" />
             <el-table-column label="销量" prop="sold" />
