@@ -167,6 +167,7 @@ onMounted(() => {
             <el-table-column label="锁单方式" >
               <template #default="scope">
                 {{ scope.row.lockType === '0' ? '方式A'  : '方式B' }}
+                {{ scope.row.lockType === '1' ? `（T + ${scope.row.lockTime} hour）`  : '' }}
               </template>
             </el-table-column>
             <el-table-column label="锁单开始时间" prop="lockStartTime" />
