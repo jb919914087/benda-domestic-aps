@@ -320,12 +320,12 @@ onMounted(() => {
       <el-table-column label="配置">
         <template #default="scope">
           <span>{{ scope.row.motorcycleSeries }}</span>
-          <span>-</span>
-          <span>{{ scope.row.motorcycleType }}</span>
+          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? "-" :""}}</span>
+          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleType :""}}</span>
           <span>-</span>
           <span>{{ scope.row.motorcycleColor }}</span>
-          <span>-</span>
-          <span>{{ scope.row.motorcycleConfig }}</span>
+          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? "-" :""}}</span>
+          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleConfig :""}}</span>
         </template>
       </el-table-column>
       <el-table-column label="交付门店">
