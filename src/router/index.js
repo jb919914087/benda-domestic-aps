@@ -37,6 +37,12 @@ export const routes = [
                 name: 'PreProtocol',
                 component: () => import('../views/Pre/protocol.vue'),
                 meta: { title: '协议管理', icon: 'Stamp' }
+            },
+            {
+                path: 'drive',
+                name: 'Drive',
+                component: () => import('../views/Pre/drive.vue'),
+                meta: { title: '试驾管理', icon: 'Stamp' }
             }
         ]
     }
