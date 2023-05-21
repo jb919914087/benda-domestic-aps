@@ -1,9 +1,11 @@
 <script setup>
-import {cancel, list, orderExport, shopList , waitDelivery, doDelivery} from '@/api/order'
+import {cancel, list, orderExport, shopList, waitDelivery, doDelivery} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
 import noticeLock from './Components/noticeLock.vue'
+import selectConfig from './Components/selectConfig.vue'
+import selectShop from './Components/selectShop.vue'
 import {isShop, isAdmin, isCustomer} from '../../utils/auth'
 
 const showAll = ref()
@@ -14,9 +16,17 @@ const searchForm = reactive({})
 const showDialog = ref(false)
 const lockRef = ref(null)
 
+const showSelectShopDialog = ref(false)
+const selectShopRef = ref(null)
+
+const showSelectConfigDialog = ref(false)
+const selectConfigRef = ref(null)
+
+
 const multipleTableRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
+const currentOrder = ref(null)
 const statusMap = {
   '-1': '全部',
   '0': '待支付',
@@ -151,6 +161,16 @@ const setLockOrder = () => {
   showDialog.value = true
 }
 
+const showSelectShop = (order) => {
+  currentOrder.value = order
+  showSelectShopDialog.value = true
+}
+
+const showSelectConfig = (order) => {
+  currentOrder.value = order
+  showSelectConfigDialog.value = true
+}
+
 // const handleCommand = (command) => {
 //   if (multipleSelection.value.length === 0) {
 //     ElMessage.warning('请选择订单')
@@ -177,8 +197,8 @@ const getMessage = (row) => {
   门店:${s}<br>
   订车人:${u}<br>
   `
-  message = message.replaceAll("-null","")
-  message = message.replaceAll("null","")
+  message = message.replaceAll("-null", "")
+  message = message.replaceAll("null", "")
   return message
 }
 
@@ -191,7 +211,7 @@ const operWaitDelivery = (row) => {
         cancelButtonText: '取消',
         type: 'warning',
         center: true,
-        dangerouslyUseHTMLString:true,
+        dangerouslyUseHTMLString: true,
       }
   ).then(async () => {
     const {message} = await waitDelivery({id: row.id})
@@ -210,7 +230,7 @@ const operDoDelivery = (row) => {
         cancelButtonText: '取消',
         type: 'warning',
         center: true,
-        dangerouslyUseHTMLString:true,
+        dangerouslyUseHTMLString: true,
       }
   ).then(async () => {
     const {message} = await doDelivery({id: row.id})
@@ -324,12 +344,12 @@ onMounted(() => {
       <el-table-column label="配置">
         <template #default="scope">
           <span>{{ scope.row.motorcycleSeries }}</span>
-          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? "-" :""}}</span>
-          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleType :""}}</span>
+          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "-" : "" }}</span>
+          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleType : "" }}</span>
           <span>-</span>
           <span>{{ scope.row.motorcycleColor }}</span>
-          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? "-" :""}}</span>
-          <span>{{ scope.row.motorcycleSeries ===Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleConfig :""}}</span>
+          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "-" : "" }}</span>
+          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleConfig : "" }}</span>
         </template>
       </el-table-column>
       <el-table-column label="交付门店">
@@ -367,6 +387,8 @@ onMounted(() => {
             <el-button v-if="scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 4 || scope.row.status === 5 " type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
             <el-button v-if="scope.row.status === 2" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
             <el-button v-if="scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
+            <el-button type="primary" icon="Edit" @click="showSelectShop(scope.row)">修改门店</el-button>
+            <el-button type="primary" icon="Edit" @click="showSelectConfig(scope.row)">修改配置</el-button>
           </el-button-group>
         </template>
       </el-table-column>
@@ -380,4 +402,6 @@ onMounted(() => {
   </div>
 
   <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection"/>
+  <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder"/>
+  <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder"/>
 </template>
