@@ -8,8 +8,11 @@ import {setToken} from '@/utils/auth'
 const ruleFormRef = ref()
 const password = ref(null)
 const loginForm = reactive({
+  activeTab: 'accountLogin',
   username: '',
-  password: ''
+  password: '',
+  phone: '',
+  code: ''
 })
 const validatePassword = (rule, value, callback) => {
   if (value.length < 6) {
@@ -63,76 +66,43 @@ const handleLogin = (formEl) => {
 </script>
 <template>
   <div class="login-container">
-    <el-tabs >
-      <el-tab-pane label="账号登录" name="accountLogin">
-        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on"
-                 label-position="left">
+    <el-tabs class="login-tabs" v-model="loginForm.activeTab">
+      <el-tab-pane label="账号登录" name="accountLogin" class="accountLogin">
+        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
 
-          <div class="title-container">
-            <h3 class="title">后台管理系统</h3>
-          </div>
+          <div class="title-container"><h3 class="title">后台管理系统</h3></div>
 
-          <el-form-item prop="username">
-                <span class="svg-container">
-                    <el-icon><User/></el-icon>
-                </span>
-            <el-input ref="username" v-model="loginForm.username" placeholder="Username" name="username" type="text"
-                      tabindex="1" auto-complete="on"/>
+          <el-form-item prop="username"><span class="svg-container">
+            <el-icon><User/></el-icon></span>
+            <el-input ref="username" v-model="loginForm.username" placeholder="Username" name="username" type="text" tabindex="1" auto-complete="on"/>
           </el-form-item>
 
           <el-form-item prop="password">
-                <span class="svg-container">
-                    <el-icon><Lock/></el-icon>
-                </span>
-            <el-input :key="passwordType" ref="password" v-model="loginForm.password" :type="passwordType"
-                      placeholder="Password" name="password" tabindex="2" auto-complete="on"
-                      @keyup.enter="handleLogin(ruleFormRef)"/>
-            <span class="show-pwd" @click="showPwd">
-                    <el-icon>
-                        <Hide v-if="passwordType === 'password'"/>
-                        <View v-else/>
-                    </el-icon>
-                </span>
+            <span class="svg-container"><el-icon><Lock/></el-icon></span>
+            <el-input :key="passwordType" ref="password" v-model="loginForm.password" :type="passwordType" placeholder="Password" name="password" tabindex="2" auto-complete="on" @keyup.enter="handleLogin(ruleFormRef)"/>
+            <span class="show-pwd" @click="showPwd"><el-icon><Hide v-if="passwordType === 'password'"/><View v-else/></el-icon></span>
           </el-form-item>
 
-          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;"
-                     @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录
-          </el-button>
+          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录</el-button>
         </el-form>
       </el-tab-pane>
       <el-tab-pane label="手机登录" name="phoneLogin">
-        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on"
-                 label-position="left">
+        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
 
-          <div class="title-container">
-            <h3 class="title">后台管理系统</h3>
-          </div>
+          <div class="title-container"><h3 class="title">后台管理系统</h3></div>
 
-          <el-form-item prop="username">
-                <span class="svg-container">
-                    <el-icon><User/></el-icon>
-                </span>
-            <el-input ref="username" v-model="loginForm.username" placeholder="Username" name="username" type="text"
-                      tabindex="1" auto-complete="on"/>
+          <el-form-item prop="phone" style="display: flex;">
+            <span class="svg-container"><el-icon><User/></el-icon></span>
+            <el-input ref="phone" v-model="loginForm.phone" placeholder="Phone" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
+            <el-button :loading="loading" type="primary" @click.prevent="handleLogin(ruleFormRef)">发送验证码</el-button>
           </el-form-item>
 
-          <el-form-item prop="password">
-                <span class="svg-container">
-                    <el-icon><Lock/></el-icon>
-                </span>
-            <el-input :key="passwordType" ref="password" v-model="loginForm.password" :type="passwordType"
-                      placeholder="Password" name="password" tabindex="2" auto-complete="on"
-                      @keyup.enter="handleLogin(ruleFormRef)"/>
-            <span class="show-pwd" @click="showPwd">
-                    <el-icon>
-                        <Hide v-if="passwordType === 'password'"/>
-                        <View v-else/>
-                    </el-icon>
-                </span>
+          <el-form-item prop="code">
+            <span class="svg-container"><el-icon><Lock/></el-icon></span>
+            <el-input ref="phone" v-model="loginForm.code" placeholder="code" name="code" type="text" tabindex="1" auto-complete="on"/>
           </el-form-item>
 
-          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;"
-                     @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录
+          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录
           </el-button>
         </el-form>
       </el-tab-pane>
@@ -195,12 +165,30 @@ const handleLogin = (formEl) => {
   width: 100%;
   background-color: @bg;
   overflow: hidden;
+  display: flex;
+  justify-content: center;
+
+  .login-tabs {
+    margin-top: 150px;
+    width: 600px;
+
+    .accountLogin {
+      .el-tabsitem {
+        .istop {
+          .is-focus {
+            color: red;
+          }
+        }
+      }
+    }
+
+  }
 
   .login-form {
     position: relative;
     width: 520px;
     max-width: 100%;
-    padding: 160px 35px 0;
+    padding: 60px 35px 0;
     margin: 0 auto;
     overflow: hidden;
   }
