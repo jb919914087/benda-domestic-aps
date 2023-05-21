@@ -42,6 +42,7 @@
                     <template #dropdown>
                         <el-dropdown-menu>
                             <el-dropdown-item command="userInfo">用户信息</el-dropdown-item>
+                            <el-dropdown-item command="shop">门店信息</el-dropdown-item>
                             <el-dropdown-item command="logout">退出</el-dropdown-item>
                         </el-dropdown-menu>
                     </template>

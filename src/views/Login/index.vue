@@ -5,6 +5,8 @@ import {ref, reactive, nextTick} from 'vue';
 import {useRouter} from 'vue-router'
 import {setToken} from '@/utils/auth'
 
+localStorage.removeItem("loginShop")
+localStorage.removeItem("userInfo")
 
 const ruleFormRef = ref()
 const loginForm = reactive({
@@ -106,7 +108,7 @@ const handleLoginByPhone = (formEl) => {
       })
       console.log('登录结果', data)
       setToken(data.token)
-      localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
+      localStorage.setItem('loginShop', JSON.stringify(data.shop))
       ElMessage.success('登录成功')
       setTimeout(() => {
         router.push({
