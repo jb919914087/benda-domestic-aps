@@ -12,3 +12,10 @@ export const login = async (data) => {
 		data,
 	})
 }
+export const sendVcode = async (data) => {
+	return await request({
+		url: "/base/sendVcode",
+		method: "post",
+		data,
+	})
+}

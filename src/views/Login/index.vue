@@ -1,18 +1,16 @@
 <script setup>
 import md5 from 'md5'
-import {login} from '@/api/login'
+import {login,sendVcode} from '@/api/login'
 import {ref, reactive, nextTick} from 'vue';
 import {useRouter} from 'vue-router'
 import {setToken} from '@/utils/auth'
 
+
 const ruleFormRef = ref()
-const password = ref(null)
 const loginForm = reactive({
   activeTab: 'accountLogin',
   username: '',
   password: '',
-  phone: '',
-  code: ''
 })
 const validatePassword = (rule, value, callback) => {
   if (value.length < 6) {
@@ -25,6 +23,19 @@ const loginRules = reactive({
   username: [{required: true, trigger: 'blur', message: '请输入用户名'}],
   password: [{required: true, trigger: 'blur', validator: validatePassword}]
 })
+
+
+const rulePhoneFormRef = ref()
+const loginPhoneForm = reactive({
+  phone: '',
+  code: ''
+})
+const loginPhoneRules = reactive({
+  phone: [{required: true, trigger: 'blur', message: '请输入手机号码'}],
+  code: [{required: false, trigger: 'blur', message: '请输入验证码'}]
+})
+
+const password = ref(null)
 const loading = ref(false)
 let passwordType = ref('password')
 const router = useRouter()
@@ -45,6 +56,7 @@ const handleLogin = (formEl) => {
     if (valid) {
       // 登录逻辑
       const {data} = await login({
+        code: loginForm.code,
         username: loginForm.username,
         password: md5(loginForm.password)
       })
@@ -63,6 +75,52 @@ const handleLogin = (formEl) => {
     }
   })
 }
+
+const handleSendCode = (formEl) => {
+  formEl.validate(async valid => {
+    if (valid) {
+      const {data} = await sendVcode({
+        phone: loginPhoneForm.phone
+      })
+      console.log('发送结果', data)
+      ElMessage.success('发送成功')
+    } else {
+      console.log('error submit!!')
+      return false
+    }
+  })
+}
+
+const handleLoginByPhone = (formEl) => {
+  if (!loginPhoneForm.code || loginPhoneForm.code.trim().length <= 1) {
+    ElMessage.error('请输入验证码')
+    return
+  }
+
+  formEl.validate(async valid => {
+    if (valid) {
+      // 登录逻辑
+      const {data} = await login({
+        phone: loginPhoneForm.phone,
+        code: loginPhoneForm.code,
+      })
+      console.log('登录结果', data)
+      setToken(data.token)
+      localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
+      ElMessage.success('登录成功')
+      setTimeout(() => {
+        router.push({
+          path: '/'
+        })
+      }, 1000)
+    } else {
+      console.log('error submit!!')
+      return false
+    }
+  })
+}
+
+
 </script>
 <template>
   <div class="login-container">
@@ -87,22 +145,22 @@ const handleLogin = (formEl) => {
         </el-form>
       </el-tab-pane>
       <el-tab-pane label="手机登录" name="phoneLogin">
-        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
+        <el-form ref="rulePhoneFormRef" :model="loginPhoneForm" :rules="loginPhoneRules" class="login-form" auto-complete="on" label-position="left">
 
           <div class="title-container"><h3 class="title">后台管理系统</h3></div>
 
           <el-form-item prop="phone" style="display: flex;">
             <span class="svg-container"><el-icon><User/></el-icon></span>
-            <el-input ref="phone" v-model="loginForm.phone" placeholder="Phone" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
-            <el-button :loading="loading" type="primary" @click.prevent="handleLogin(ruleFormRef)">发送验证码</el-button>
+            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="Phone" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
+            <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">发送验证码</el-button>
           </el-form-item>
 
           <el-form-item prop="code">
             <span class="svg-container"><el-icon><Lock/></el-icon></span>
-            <el-input ref="phone" v-model="loginForm.code" placeholder="code" name="code" type="text" tabindex="1" auto-complete="on"/>
+            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="code" name="code" type="text" tabindex="1" auto-complete="on"/>
           </el-form-item>
 
-          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录
+          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLoginByPhone(rulePhoneFormRef)">登&nbsp;&nbsp;录
           </el-button>
         </el-form>
       </el-tab-pane>
