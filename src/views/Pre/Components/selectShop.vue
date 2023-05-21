@@ -37,6 +37,8 @@ export default {
       })
     }
     const selectAdvisor = async () => {
+      ruleForm.value.advisorId = null
+      ruleForm.value.advisorName = null
       const {data} = await getAdvisorList({
         shopId: ruleForm.value.shopId
       })
