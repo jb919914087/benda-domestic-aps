@@ -104,6 +104,19 @@ export const getAdvisorList = async (params) => {
 	})
 }
 
+/**
+ * 分页列表
+ *
+ * @returns
+ */
+export const getRecordList = async (params) => {
+	return await request({
+		url: `/preSaleOrder/records`,
+		method: "get",
+        params
+	})
+}
+
 
 
 /**

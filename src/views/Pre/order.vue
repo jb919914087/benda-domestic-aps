@@ -6,6 +6,7 @@ import {onMounted, reactive, ref} from 'vue';
 import noticeLock from './Components/noticeLock.vue'
 import selectConfig from './Components/selectConfig.vue'
 import selectShop from './Components/selectShop.vue'
+import detail from './Components/detail.vue'
 import {isShop, isAdmin, isCustomer} from '../../utils/auth'
 
 const showAll = ref()
@@ -21,6 +22,9 @@ const selectShopRef = ref(null)
 
 const showSelectConfigDialog = ref(false)
 const selectConfigRef = ref(null)
+
+const showDetailDialog = ref(false)
+const detailRef = ref(null)
 
 
 const multipleTableRef = ref(null)
@@ -169,6 +173,11 @@ const showSelectShop = (order) => {
 const showSelectConfig = (order) => {
   currentOrder.value = order
   showSelectConfigDialog.value = true
+}
+
+const showDetail = (order) => {
+  currentOrder.value = order
+  showDetailDialog.value = true
 }
 
 // const handleCommand = (command) => {
@@ -329,7 +338,11 @@ onMounted(() => {
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="订单编号" prop="orderNum"/>
+      <el-table-column label="订单编号">
+        <template #default="scope">
+          <a @click="showDetail(scope.row)" href="javascript:return" style="color: blue">{{ scope.row.orderNum }}</a>
+        </template>
+      </el-table-column>
       <el-table-column label="用户">
         <template #default="scope">
           <div>
@@ -387,8 +400,8 @@ onMounted(() => {
             <el-button v-if="scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 4 || scope.row.status === 5 " type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
             <el-button v-if="scope.row.status === 2" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
             <el-button v-if="scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
-            <el-button type="primary" icon="Edit" @click="showSelectShop(scope.row)">修改门店</el-button>
-            <el-button type="primary" icon="Edit" @click="showSelectConfig(scope.row)">修改配置</el-button>
+            <el-button v-if="scope.row.status !== 3" type="primary" icon="Edit" @click="showSelectShop(scope.row)">修改门店</el-button>
+            <el-button v-if="scope.row.status !== 3" type="primary" icon="Edit" @click="showSelectConfig(scope.row)">修改配置</el-button>
           </el-button-group>
         </template>
       </el-table-column>
@@ -404,4 +417,5 @@ onMounted(() => {
   <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection" @refresh="getList"/>
   <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="shops" @refresh="getList"/>
   <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="getList"/>
+  <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
 </template>
