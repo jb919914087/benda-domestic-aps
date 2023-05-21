@@ -402,6 +402,6 @@ onMounted(() => {
   </div>
 
   <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection" @refresh="getList"/>
-  <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" @refresh="getList"/>
+  <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="shops" @refresh="getList"/>
   <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="getList"/>
 </template>

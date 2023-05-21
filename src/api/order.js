@@ -57,11 +57,11 @@ export const updateOrderConfig = async (data) => {
  *
  * @returns
  */
-export const updateOrderShop = async (params) => {
+export const updateOrderShop = async (data) => {
 	return await request({
 		url: `/preSaleOrder/updateOrderShop`,
-		method: "get",
-        params
+		method: "post",
+		data
 	})
 }
 
@@ -90,6 +90,22 @@ export const shopList = async (params) => {
         params
 	})
 }
+
+/**
+ * 分页列表
+ *
+ * @returns
+ */
+export const getAdvisorList = async (params) => {
+	return await request({
+		url: `/preSaleOrder/advisorList`,
+		method: "get",
+        params
+	})
+}
+
+
+
 /**
  * 待锁单
  *

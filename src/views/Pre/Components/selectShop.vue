@@ -1,92 +1,47 @@
 <script>
 import {ref, reactive} from 'vue'
-import {lockNotify} from '@/api/order'
+import {getAdvisorList, updateOrderShop} from '@/api/order'
+import {Constants} from '@/api/Constants'
 
 export default {
-  props: ['showDialog', 'order'],
+  props: ['showDialog', 'order', 'shoplist'],
   emits: ['update:showDialog', 'refresh'],
+
+
   setup(props, {emit}) {
-    const title = ref('通知锁单')
-
+    const title = ref('选择门店')
     const ruleFormRef = ref(null)
-    const ruleForm = ref({})
-
-    const validateLockEnd = (rule, value, callback) => {
-      const nowDate = new Date(value).getTime()
-      if (value && ruleForm.value.lockStartTime) {
-        const lockStartTime = new Date(ruleForm.value.lockStartTime).getTime()
-        if (nowDate < lockStartTime) {
-          callback(new Error('锁单截止时间不得早于锁单开始时间'))
-        }
-      }
-      callback()
-    }
-
-    const rules = reactive({
-      lockStartTime: [
-        {required: true, message: '请选择锁单开始时间', trigger: 'change'}
-      ],
-      lockEndTime: [
-        {required: true, message: '请选择锁单截止时间', trigger: 'change'},
-        {validator: validateLockEnd, trigger: 'change'},
-      ]
+    const ruleForm = ref({
+      shopId: null,
+      shopName: null,
+      advisorId: null,
+      advisorName: null,
     })
+    const rules = reactive({})
+    const advisorList = ref([])
 
     const submitForm = (formEl) => {
       if (!formEl) return
       formEl.validate(async (valid) => {
         console.log(1)
         if (valid) {
-          const orders = []
-          for (const order of props.order) {
-            if (order.lockType === 0) {//A 锁方式
-              orders.push[order]
-            }
-          }
-          if (orders.length !== props.order.length) {
-            ElMessageBox.alert('B锁订单无法通知', '提示', {
-              // if you want to disable its autofocus
-              // autofocus: false,
-              confirmButtonText: 'OK',
-              callback: (action) => {
-                return
-                ElMessage({
-                  type: 'info',
-                  message: `action: ${action}`,
-                })
-              },
-            })
-
-            return
-          }
-
-          if (orders.length > 0) {
-            const ids = orders.map(m => m.id).join(',')
-            const {message} = await lockNotify({
-              ...ruleForm.value,
-              id: ids
-            })
-            ElMessage.success(message)
-            handleClose()
-            emit('refresh')
-          } else {
-            ElMessageBox.alert('选择为空，或者没有有A锁方式的订单', '提示', {
-              // if you want to disable its autofocus
-              // autofocus: false,
-              confirmButtonText: 'OK',
-              callback: (action) => {
-                return
-                ElMessage({
-                  type: 'info',
-                  message: `action: ${action}`,
-                })
-              },
-            })
-          }
+          const {message} = await updateOrderShop({
+            id: props.order.id,
+            shopId: ruleForm.value.shopId,
+            advisorId: ruleForm.value.advisorId,
+          })
+          ElMessage.success(message)
+          handleClose()
+          emit('refresh')
         }
       })
     }
-
+    const selectAdvisor = async () => {
+      const {data} = await getAdvisorList({
+        shopId: ruleForm.value.shopId
+      })
+      advisorList.value = data
+    }
     const resetForm = (formEl) => {
       if (!formEl) return
       formEl.resetFields()
@@ -99,6 +54,14 @@ export default {
       emit('update:showDialog', false)
     }
 
+    const beforeDialogOpen = () => {
+      const order = props.order
+      console.log(order)
+      ruleForm.value.shopId = order.shopId
+      ruleForm.value.shopName = order.shopName
+      ruleForm.value.advisorId = order.advisorId
+      ruleForm.value.advisorName = order.advisorName
+    }
     return {
       handleClose,
       title,
@@ -106,30 +69,30 @@ export default {
       ruleForm,
       submitForm,
       resetForm,
-      rules
+      rules,
+      beforeDialogOpen,
+      selectAdvisor,
+      advisorList,
+      Constants
     }
   },
 }
+
+
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false">
+  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
-        <el-form-item label="锁单开始" prop="lockStartTime">
-          <el-date-picker
-              v-model="ruleForm.lockStartTime"
-              type="datetime"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              placeholder="请选择锁单开始时间"
-          />
+        <el-form-item label="门店" prop="shopId">
+          <el-select v-model="ruleForm.shopId" placeholder="请选择" clearable filterable @change="selectAdvisor">
+            <el-option v-for="item in shoplist" :key="item.id" :label="item.shopName" :value="item.id"/>
+          </el-select>
         </el-form-item>
-        <el-form-item label="锁单截止" prop="lockEndTime">
-          <el-date-picker
-              v-model="ruleForm.lockEndTime"
-              type="datetime"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              placeholder="请选择锁单开始时间"
-          />
+        <el-form-item label="顾问" prop="advisorId">
+          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable >
+            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
         </el-form-item>
       </el-form>
     </div>
