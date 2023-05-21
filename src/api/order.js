@@ -40,6 +40,32 @@ export const lockNotify = async (params) => {
 }
 
 /**
+ * 修改配置
+ *
+ * @returns
+ */
+export const updateOrderConfig = async (data) => {
+	return await request({
+		url: `/preSaleOrder/updateOrderConfig`,
+		method: "post",
+        data
+	})
+}
+
+/**
+ * 修改门店
+ *
+ * @returns
+ */
+export const updateOrderShop = async (params) => {
+	return await request({
+		url: `/preSaleOrder/updateOrderShop`,
+		method: "get",
+        params
+	})
+}
+
+/**
  * 分页列表
  *
  * @returns

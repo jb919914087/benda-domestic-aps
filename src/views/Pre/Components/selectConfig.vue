@@ -1,6 +1,6 @@
 <script>
 import {ref, reactive} from 'vue'
-import {lockNotify} from '@/api/order'
+import {updateOrderConfig} from '@/api/order'
 import {Constants} from '@/api/Constants'
 
 export default {
@@ -26,9 +26,11 @@ export default {
       formEl.validate(async (valid) => {
         console.log(1)
         if (valid) {
-          const {message} = await lockNotify({
-            ...ruleForm.value,
-            id: ids
+          const {message} = await updateOrderConfig({
+            id: props.order.id,
+            motorcycleType: ruleForm.value.motorcycleType,
+            motorcycleColor: ruleForm.value.motorcycleColor,
+            motorcycleConfig: ruleForm.value.motorcycleConfig
           })
           ElMessage.success(message)
           handleClose()
