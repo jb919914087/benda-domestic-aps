@@ -2,8 +2,10 @@
 import {ref, reactive} from 'vue'
 import {getRecordList} from '@/api/order'
 import {Constants} from '@/api/Constants'
+import {View} from "@element-plus/icons-vue";
 
 export default {
+  components: {View},
   props: ['showDialog', 'order'],
   emits: ['update:showDialog', 'refresh'],
   setup(props, {emit}) {
@@ -53,7 +55,7 @@ export default {
       <div>
         <label>订单编号</label><span>{{ order.orderNum }}</span>
         <label>预售编号</label><span>{{ order.preSaleCode }}</span>
-        <label>状态</label><span>{{ statusMap[order.status] }}</span>
+        <label>状态</label><view>{{ statusMap[order.status] }}</view>
       </div>
       <div>
         <label>车型配置</label><span>{{ order.motorcycleSeries }}{{ order.motorcycleType }}{{ order.motorcycleColor }}{{ order.motorcycleConfig }}</span>
@@ -65,7 +67,7 @@ export default {
       </div>
       <div>
         <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ order.payAmount }} {{ order.payNo }}</span>
-        <label>锁单德息</label><span>{{ order.lockType === 1 ? "B: 截止到" : "A" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
+        <label>锁单信息</label><span>{{ order.lockType === 1 ? "B: 截止到" : "A" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
       </div>
       <div>
         <label>最后更新</label><span>{{ order.updateTime }}</span>
@@ -92,15 +94,17 @@ export default {
 
 .detail div > label {
   padding: 15px;
-  width: 150px;
+  width: 100px;
 }
 
 .detail div > span {
   padding: 15px;
-  width: 300px;
+  width: 450px;
   display: inline-block;
 }
-
+.detail .record{
+  font-size: smaller;
+}
 .detail .record span{
   padding: 15px;
   width: 200px;
