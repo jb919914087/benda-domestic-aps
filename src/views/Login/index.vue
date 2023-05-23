@@ -1,6 +1,6 @@
 <script setup>
 import md5 from 'md5'
-import {login,sendVcode} from '@/api/login'
+import {login, sendVcode} from '@/api/login'
 import {ref, reactive, nextTick} from 'vue';
 import {useRouter} from 'vue-router'
 import {setToken} from '@/utils/auth'
@@ -26,7 +26,7 @@ const loginRules = reactive({
   password: [{required: true, trigger: 'blur', validator: validatePassword}]
 })
 
-
+const sendCodeTimeOut = ref()
 const rulePhoneFormRef = ref()
 const loginPhoneForm = reactive({
   phone: '',
@@ -79,6 +79,10 @@ const handleLogin = (formEl) => {
 }
 
 const handleSendCode = (formEl) => {
+  if (sendCodeTimeOut.value > 0) {
+    ElMessage.error('请稍后在发送')
+    return
+  }
   formEl.validate(async valid => {
     if (valid) {
       const {data} = await sendVcode({
@@ -86,6 +90,17 @@ const handleSendCode = (formEl) => {
       })
       console.log('发送结果', data)
       ElMessage.success('发送成功')
+
+      sendCodeTimeOut.value = 60
+      const t = setInterval(function () {
+        if (sendCodeTimeOut.value - 1 < 0) {
+          sendCodeTimeOut.value = ''
+          clearInterval(t)
+        } else {
+          sendCodeTimeOut.value--
+        }
+      }, 1000)
+
     } else {
       console.log('error submit!!')
       return false
@@ -154,7 +169,7 @@ const handleLoginByPhone = (formEl) => {
           <el-form-item prop="phone" style="display: flex;">
             <span class="svg-container"><el-icon><User/></el-icon></span>
             <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="Phone" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
-            <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">发送验证码</el-button>
+            <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
           </el-form-item>
 
           <el-form-item prop="code">
@@ -172,6 +187,7 @@ const handleLoginByPhone = (formEl) => {
 </template>
 <style lang="less">
 
+
 @bg: #283443;
 @light_gray: #fff;
 @cursor: #fff;
@@ -180,6 +196,12 @@ const handleLoginByPhone = (formEl) => {
   .login-container .el-input input {
     color: @cursor;
   }
+}
+#tab-phoneLogin{
+  color: white;
+}
+#tab-accountLogin{
+  color: white;
 }
 
 /* reset element-ui css */
