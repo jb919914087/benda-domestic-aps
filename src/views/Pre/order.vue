@@ -328,7 +328,7 @@ onMounted(() => {
 
   <div class="toolbar">
     <el-button v-if="( showAll || shopShow )" type="primary" icon="Top" @click="operExport">导出</el-button>
-    <el-button  v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
+    <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
             批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -403,11 +403,11 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope">
           <el-button-group size="small">
-            <el-button v-if="( showAll) && scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 4 || scope.row.status === 5 " type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
+            <el-button v-if="( showAll) && (scope.row.status === 0 || scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 4 || scope.row.status === 5 )" type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消</el-button>
             <el-button v-if="( showAll) && scope.row.status === 2" type="primary" icon="Edit" @click="operWaitDelivery(scope.row)">出厂</el-button>
-            <el-button v-if="( showAll || shopShow ) && scope.row.status === 4" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
-            <el-button v-if="(kfShow || showAll) &&  scope.row.status !== 3" type="primary" icon="Edit" @click="showSelectShop(scope.row)">修改门店</el-button>
-            <el-button v-if="(kfShow || showAll) && scope.row.status !== 3" type="primary" icon="Edit" @click="showSelectConfig(scope.row)">修改配置</el-button>
+            <el-button v-if="( showAll || shopShow ) && (scope.row.status === 4)" type="primary" icon="Edit" @click="operDoDelivery(scope.row)">交付</el-button>
+            <el-button v-if="( showAll || kfShow) && (scope.row.status !== 3)" type="primary" icon="Edit" @click="showSelectShop(scope.row)">修改门店</el-button>
+            <el-button v-if="( showAll || kfShow) && (scope.row.status !== 3)" type="primary" icon="Edit" @click="showSelectConfig(scope.row)">修改配置</el-button>
           </el-button-group>
         </template>
       </el-table-column>
