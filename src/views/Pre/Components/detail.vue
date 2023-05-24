@@ -88,30 +88,28 @@ export default {
 <style>
 
 .detail > div {
-  padding: 15px;
-  font-size: large;
+  padding: 10px;
 }
 
 .detail div > label {
-  padding: 15px;
+  padding: 10px;
   width: 100px;
 }
 
 .detail div > span {
-  padding: 15px;
+  padding: 10px;
   width: 450px;
   display: inline-block;
 }
 .detail .record{
-  font-size: smaller;
 }
 .detail .record span{
-  padding: 15px;
+  padding: 10px;
   width: 200px;
   display: inline-block;
 }
 .detail .record .content {
-  padding: 15px;
+  padding: 10px;
   width: 500px;
   display: inline-block;
 }
