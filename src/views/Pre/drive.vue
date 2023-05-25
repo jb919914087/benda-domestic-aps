@@ -3,6 +3,17 @@ import {shopList} from '@/api/order'
 import {list, drive, cancel} from '@/api/drive'
 import {Constants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
+import {isAdmin, isCustomer, isShop} from "@/utils/auth";
+
+const showAll = ref()
+showAll.value = isAdmin()
+
+const kfShow = ref()
+kfShow.value = isCustomer()
+
+const shopShow = ref()
+shopShow.value = isShop()
+
 
 const searchRef = ref(null)
 const searchForm = reactive({})
@@ -127,7 +138,7 @@ onMounted(() => {
           <el-option label="已取消" value="2"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="门店名称" prop="shopId">
+      <el-form-item v-if="showAll" label="门店名称" prop="shopId">
         <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
         </el-select>
