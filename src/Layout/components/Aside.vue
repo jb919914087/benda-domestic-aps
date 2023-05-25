@@ -27,14 +27,31 @@ for (const r of routes) {
     continue
   }
   for (const cr of r.children) {
-    if (isShop() || isCustomer()) {
-      if (cr.path !== "order") {
-        cr.hidden = true
-      }
-    } else {
+    cr.hidden = true
+  }
+
+  for (const cr of r.children) {
+    if (isAdmin()) {
       cr.hidden = false
     }
   }
+
+  for (const cr of r.children) {
+    if (isShop()) {
+      if (cr.path === "order" || cr.path === "drive") {
+        cr.hidden = false
+      }
+    }
+  }
+
+  for (const cr of r.children) {
+    if (isCustomer()) {
+      if (cr.path === "order") {
+        cr.hidden = false
+      }
+    }
+  }
+
 }
 </script>
 <template>
