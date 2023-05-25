@@ -4,6 +4,7 @@ import {list, drive, cancel} from '@/api/drive'
 import {Constants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {isAdmin, isCustomer, isShop} from "@/utils/auth";
+import {View} from "@element-plus/icons-vue";
 
 const showAll = ref()
 showAll.value = isAdmin()
@@ -190,9 +191,11 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope">
           <el-button-group size="small">
-            <el-button v-if="scope.row.status === 0" type="primary" icon="Edit" @click="operDrive(scope.row.id)">完成驾驶</el-button>
-            <el-button v-if="scope.row.status === 0" type="primary" icon="Edit" @click="operCancel(scope.row.id)">取消驾驶</el-button>
           </el-button-group>
+          <view  style="display: flex;flex-flow: wrap;">
+            <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operDrive(scope.row.id)">完成驾驶</el-button>
+            <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operCancel(scope.row.id)">取消驾驶</el-button>
+          </view>
         </template>
       </el-table-column>
     </el-table>
