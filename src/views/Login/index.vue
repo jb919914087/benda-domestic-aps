@@ -145,16 +145,16 @@ const handleLoginByPhone = (formEl) => {
       <el-tab-pane label="账号登录" name="accountLogin" class="accountLogin">
         <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
 
-          <div class="title-container"><h3 class="title">后台管理系统</h3></div>
+          <div class="title-container"><h3 class="title">奔达摩托车辆预售管理系统</h3></div>
 
           <el-form-item prop="username"><span class="svg-container">
             <el-icon><User/></el-icon></span>
-            <el-input ref="username" v-model="loginForm.username" placeholder="Username" name="username" type="text" tabindex="1" auto-complete="on"/>
+            <el-input ref="username" v-model="loginForm.username" placeholder="账号" name="username" type="text" tabindex="1" auto-complete="on"/>
           </el-form-item>
 
           <el-form-item prop="password">
             <span class="svg-container"><el-icon><Lock/></el-icon></span>
-            <el-input :key="passwordType" ref="password" v-model="loginForm.password" :type="passwordType" placeholder="Password" name="password" tabindex="2" auto-complete="on" @keyup.enter="handleLogin(ruleFormRef)"/>
+            <el-input :key="passwordType" ref="password" v-model="loginForm.password" :type="passwordType" placeholder="密码" name="password" tabindex="2" auto-complete="on" @keyup.enter="handleLogin(ruleFormRef)"/>
             <span class="show-pwd" @click="showPwd"><el-icon><Hide v-if="passwordType === 'password'"/><View v-else/></el-icon></span>
           </el-form-item>
 
@@ -168,13 +168,13 @@ const handleLoginByPhone = (formEl) => {
 
           <el-form-item prop="phone" style="display: flex;">
             <span class="svg-container"><el-icon><User/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="Phone" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
+            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="手机号" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
             <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
           </el-form-item>
 
           <el-form-item prop="code">
             <span class="svg-container"><el-icon><Lock/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="code" name="code" type="text" tabindex="1" auto-complete="on"/>
+            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="验证码" name="code" type="text" tabindex="1" auto-complete="on"/>
           </el-form-item>
 
           <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLoginByPhone(rulePhoneFormRef)">登&nbsp;&nbsp;录
