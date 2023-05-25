@@ -10,7 +10,7 @@ localStorage.removeItem("userInfo")
 
 const ruleFormRef = ref()
 const loginForm = reactive({
-  activeTab: 'accountLogin',
+  activeTab: 'phoneLogin',
   username: '',
   password: '',
 })
@@ -141,11 +141,31 @@ const handleLoginByPhone = (formEl) => {
 </script>
 <template>
   <div class="login-container">
-    <el-tabs class="login-tabs" v-model="loginForm.activeTab">
-      <el-tab-pane label="账号登录" name="accountLogin" class="accountLogin">
-        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
+    <div class="title-container"><h3 class="title">后台管理系统</h3></div>
 
-          <div class="title-container"><h3 class="title">奔达摩托车辆预售管理系统</h3></div>
+    <el-tabs class="login-tabs" v-model="loginForm.activeTab">
+
+      <el-tab-pane label="手机号登录" name="phoneLogin">
+        <el-form ref="rulePhoneFormRef" :model="loginPhoneForm" :rules="loginPhoneRules" class="login-form" auto-complete="on" label-position="left">
+
+          <el-form-item prop="phone" style="display: flex;padding-right: 5px">
+            <span class="svg-container"><el-icon><User/></el-icon></span>
+            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="手机号" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
+            <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
+          </el-form-item>
+
+          <el-form-item prop="code">
+            <span class="svg-container"><el-icon><Lock/></el-icon></span>
+            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="验证码" name="code" type="text" tabindex="1" auto-complete="on"/>
+          </el-form-item>
+
+          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLoginByPhone(rulePhoneFormRef)">登&nbsp;&nbsp;录
+          </el-button>
+        </el-form>
+      </el-tab-pane>
+
+      <el-tab-pane label="账号密码登录" name="accountLogin" class="accountLogin">
+        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
 
           <el-form-item prop="username"><span class="svg-container">
             <el-icon><User/></el-icon></span>
@@ -159,26 +179,6 @@ const handleLoginByPhone = (formEl) => {
           </el-form-item>
 
           <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录</el-button>
-        </el-form>
-      </el-tab-pane>
-      <el-tab-pane label="手机登录" name="phoneLogin">
-        <el-form ref="rulePhoneFormRef" :model="loginPhoneForm" :rules="loginPhoneRules" class="login-form" auto-complete="on" label-position="left">
-
-          <div class="title-container"><h3 class="title">后台管理系统</h3></div>
-
-          <el-form-item prop="phone" style="display: flex;">
-            <span class="svg-container"><el-icon><User/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="手机号" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
-            <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
-          </el-form-item>
-
-          <el-form-item prop="code">
-            <span class="svg-container"><el-icon><Lock/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="验证码" name="code" type="text" tabindex="1" auto-complete="on"/>
-          </el-form-item>
-
-          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLoginByPhone(rulePhoneFormRef)">登&nbsp;&nbsp;录
-          </el-button>
         </el-form>
       </el-tab-pane>
     </el-tabs>
@@ -197,10 +197,12 @@ const handleLoginByPhone = (formEl) => {
     color: @cursor;
   }
 }
-#tab-phoneLogin{
+
+#tab-phoneLogin {
   color: white;
 }
-#tab-accountLogin{
+
+#tab-accountLogin {
   color: white;
 }
 
@@ -248,12 +250,12 @@ const handleLoginByPhone = (formEl) => {
   background-color: @bg;
   overflow: hidden;
   display: flex;
+  flex-direction: column;
   justify-content: center;
+  align-items: center;
 
   .login-tabs {
-    margin-top: 150px;
-    width: 600px;
-
+    width: 500px;
     .accountLogin {
       .el-tabsitem {
         .istop {
@@ -268,9 +270,8 @@ const handleLoginByPhone = (formEl) => {
 
   .login-form {
     position: relative;
-    width: 520px;
     max-width: 100%;
-    padding: 60px 35px 0;
+    padding: 60px  0;
     margin: 0 auto;
     overflow: hidden;
   }
@@ -297,7 +298,7 @@ const handleLoginByPhone = (formEl) => {
 
   .title-container {
     position: relative;
-
+    width: 500px;
     .title {
       font-size: 26px;
       color: @light_gray;
