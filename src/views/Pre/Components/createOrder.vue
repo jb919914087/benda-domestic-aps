@@ -172,9 +172,9 @@ export default {
       await selectmotorcycleType()
 
       //test
-      ruleForm.value.username = "王安庆"
-      ruleForm.value.idCard = "410521198211206554"
-      ruleForm.value.phone = "13681736659"
+      // ruleForm.value.username = "王安庆"
+      // ruleForm.value.idCard = "410521198211206554"
+      // ruleForm.value.phone = "13681736659"
     }
     const handleSendCode = async () => {
       if (sendCodeTimeOut.value > 0) {
