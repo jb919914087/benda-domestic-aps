@@ -61,7 +61,7 @@ export default {
     const motorcycleColorList = ref([])
     const motorcycleConfigList = ref([])
 
-    const validate = (calback) => {
+    const validate = (formEl, calback) => {
       formEl.validate(async (valid) => {
         if (!valid) return
 
@@ -104,7 +104,7 @@ export default {
 
     const submitForm = (formEl) => {
       if (!formEl) return
-      validate(async () => {
+      validate(formEl, async () => {
         if (!ruleForm.value.captcha || ruleForm.value.captcha.length !== 6) {
           ElMessage.error("请输入验证码,机号格式错误，请校验!")
           return
@@ -116,12 +116,15 @@ export default {
       })
     }
 
-    const handleSendCode = async () => {
+    const handleSendCode = (formEl) => {
+      if (!formEl) return
+
       if (sendCodeTimeOut.value > 0) {
         ElMessage.error('请稍后在发送')
         return
       }
-      validate(async () => {
+
+      validate(formEl, async () => {
         const {data} = await sendVcode({
           ...ruleForm.value
         })
@@ -219,6 +222,7 @@ export default {
       title,
       ruleFormRef,
       ruleForm,
+      handleSendCode,
       submitForm,
       resetForm,
       rules,
@@ -235,7 +239,6 @@ export default {
       motorcycleTypeList,
       motorcycleColorList,
       motorcycleConfigList,
-      handleSendCode,
     }
   },
 }
@@ -280,7 +283,7 @@ export default {
         </el-form-item>
         <el-form-item label="用户手机号" prop="phone">
           <el-input v-model="ruleForm.phone" class="custom-input"></el-input>
-          <el-button type="primary" @click.prevent="handleSendCode()">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
+          <el-button type="primary" @click.prevent="handleSendCode(ruleFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
         </el-form-item>
         <el-form-item label="验证码" prop="captcha">
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
