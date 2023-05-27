@@ -45,7 +45,7 @@ export default {
     const rules = reactive({
       username: [{required: true, message: '请填写用户姓名', trigger: 'blur'}, {max: 10, message: '用户姓名至多10个字符', trigger: 'blur'}],
       phone: [{required: true, message: '请填手机号', trigger: 'blur'}, {min: 10, max: 11, message: '机号格式错误，请校验', trigger: 'blur'}],
-      captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
+      // captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
       idCard: [{required: true, message: '请填写证件号', trigger: 'blur'}, {message: '身份证格式错误，请校验', validator: validateIDCard, trigger: 'blur'}],
       motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
       motorcycleColor: [{required: true, message: '请选择颜色', trigger: 'change'},],
@@ -61,51 +61,82 @@ export default {
     const motorcycleColorList = ref([])
     const motorcycleConfigList = ref([])
 
+    const validate = (calback) => {
+      formEl.validate(async (valid) => {
+        if (!valid) return
+
+        if (!ruleForm.value.motorcycleSeries) {
+          ElMessage.error("请选择车系")
+          return
+        }
+        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
+          if (!ruleForm.value.motorcycleType) {
+            ElMessage.error("请选择车型")
+            return
+          }
+          if (!ruleForm.value.motorcycleConfig) {
+            ElMessage.error("请选择配置")
+            return
+          }
+        }
+
+        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+          ruleForm.value.package1 = false
+          ruleForm.value.package2 = false
+          ruleForm.value.package3 = false
+        }
+        ruleForm.value.package1 = ruleForm.value.package1 === true ? 1 : 0
+        ruleForm.value.package2 = ruleForm.value.package3 === true ? 1 : 0
+        ruleForm.value.package3 = ruleForm.value.package2 === true ? 1 : 0
+        for (const c of configList.value) {
+          if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
+            if (c.status !== 1) {
+              ElMessage.error("该车型暂时无法创建订单!")
+              return
+            }
+            ruleForm.value.preSaleId = c.id
+            break
+          }
+        }
+        await calback()
+      })
+    }
 
     const submitForm = (formEl) => {
       if (!formEl) return
-      formEl.validate(async (valid) => {
-        if (valid) {
-          if (!ruleForm.value.motorcycleSeries) {
-            ElMessage.error("请选择车系")
-            return
-          }
-          if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-
-            if (!ruleForm.value.motorcycleType) {
-              ElMessage.error("请选择车型")
-              return
-            }
-
-            if (!ruleForm.value.motorcycleConfig) {
-              ElMessage.error("请选择配置")
-              return
-            }
-
-          }
-
-          if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-            ruleForm.value.package1 = false
-            ruleForm.value.package2 = false
-            ruleForm.value.package3 = false
-          }
-
-          ruleForm.value.package1 = ruleForm.value.package1 === true ? 1 : 0
-          ruleForm.value.package2 = ruleForm.value.package3 === true ? 1 : 0
-          ruleForm.value.package3 = ruleForm.value.package2 === true ? 1 : 0
-
-          for (const c of configList.value) {
-            if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-              ruleForm.value.preSaleId = c.id
-              break
-            }
-          }
-
-          const {message} = await createOrder({...ruleForm.value})
-          ElMessage.success(message)
-          handleClose()
-          emit('refresh')
+      validate(async () => {
+        if (!ruleForm.value.captcha || ruleForm.value.captcha.length !== 6) {
+          ElMessage.error("请输入验证码,机号格式错误，请校验!")
+          return
         }
+        const {message} = await createOrder({...ruleForm.value})
+        ElMessage.success(message)
+        handleClose()
+        emit('refresh')
+      })
+    }
+
+    const handleSendCode = async () => {
+      if (sendCodeTimeOut.value > 0) {
+        ElMessage.error('请稍后在发送')
+        return
+      }
+      validate(async () => {
+        const {data} = await sendVcode({
+          ...ruleForm.value
+        })
+        console.log('发送结果', data)
+        ElMessage.success('发送成功')
+
+        sendCodeTimeOut.value = 60
+        const t = setInterval(function () {
+          if (sendCodeTimeOut.value - 1 < 0) {
+            sendCodeTimeOut.value = ''
+            clearInterval(t)
+          } else {
+            sendCodeTimeOut.value--
+          }
+        }, 1000)
       })
     }
 
@@ -181,32 +212,7 @@ export default {
       // ruleForm.value.idCard = "410521198211206554"
       // ruleForm.value.phone = "13681736659"
     }
-    const handleSendCode = async () => {
-      if (sendCodeTimeOut.value > 0) {
-        ElMessage.error('请稍后在发送')
-        return
-      }
-      loading.value = true
 
-      const {data} = await sendVcode({
-        phone: ruleForm.value.phone
-      })
-      console.log('发送结果', data)
-      ElMessage.success('发送成功')
-
-      sendCodeTimeOut.value = 60
-      const t = setInterval(function () {
-        if (sendCodeTimeOut.value - 1 < 0) {
-          sendCodeTimeOut.value = ''
-          clearInterval(t)
-        } else {
-          sendCodeTimeOut.value--
-        }
-      }, 1000)
-
-      loading.value = false
-
-    }
 
     return {
       handleClose,
@@ -241,7 +247,7 @@ export default {
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="100px" status-icon>
         <el-form-item label="车型">
-          <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries"  class="custom-input">
+          <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries" class="custom-input">
             <el-option v-for="item in motorcycleSeriesList" :label="item" :value="item"/>
           </el-select>
           <el-select v-if="motorcycleTypeList" v-model="ruleForm.motorcycleType" prop="motorcycleType" placeholder="请选择" clearable filterable @change="selectmotorcycleType" class="custom-input">
@@ -256,10 +262,15 @@ export default {
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="包装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500" >
+        <el-form-item label="包装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
           <el-checkbox v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统</el-checkbox>
+        </el-form-item>
+        <el-form-item label="顾问" prop="advisorId">
+          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable class="custom-input">
+            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
         </el-form-item>
         <el-form-item label="订车用户" prop="username">
           <el-input v-model="ruleForm.username" class="custom-input"></el-input>
@@ -273,11 +284,6 @@ export default {
         </el-form-item>
         <el-form-item label="验证码" prop="captcha">
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
-        </el-form-item>
-        <el-form-item label="顾问" prop="advisorId">
-          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable  class="custom-input">
-            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
-          </el-select>
         </el-form-item>
       </el-form>
     </div>

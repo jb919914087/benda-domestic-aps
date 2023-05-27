@@ -171,10 +171,10 @@ export const allCurrentSale = async () => {
 	})
 }
 
-export const sendVcode = async (params) => {
+export const sendVcode = async (data) => {
 	return await request({
 		url: "/preSaleOrder/sendVcode",
 		method: "post",
-		params,
+		data
 	})
 }
