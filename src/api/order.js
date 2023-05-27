@@ -173,7 +173,7 @@ export const allCurrentSale = async () => {
 
 export const sendVcode = async (params) => {
 	return await request({
-		url: "/order/sendVcode",
+		url: "/preSaleOrder/sendVcode",
 		method: "post",
 		params,
 	})
