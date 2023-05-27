@@ -260,8 +260,8 @@ const operDoDelivery = (row) => {
         inputPlaceholder: '请输入提车码：',
         dangerouslyUseHTMLString: true,
       }
-  ).then(async (value) => {
-    if(!value || !validatorPickUpCode(value)){
+  ).then(async ({ value }) => {
+    if (!validatorPickUpCode(value)) {
       ElMessage.error("请输入四位提车码")
       operDoDelivery(row)
       return
