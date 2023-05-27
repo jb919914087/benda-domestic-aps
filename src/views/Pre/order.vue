@@ -9,7 +9,8 @@ import selectShop from './Components/selectShop.vue'
 import detail from './Components/detail.vue'
 import createOrder from './Components/createOrder.vue'
 import {isShop, isAdmin, isCustomer} from '../../utils/auth'
-import {View,DocumentAdd} from "@element-plus/icons-vue";
+import {View, DocumentAdd} from "@element-plus/icons-vue";
+import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
 
 const showAll = ref()
 showAll.value = isAdmin()
@@ -243,8 +244,12 @@ const operWaitDelivery = (row) => {
     getList()
   }).catch(() => {
   })
-
 }
+
+const validatorPickUpCode = (code) => {
+  return code && code.length === 4
+}
+
 const operDoDelivery = (row) => {
   ElMessageBox.confirm(
       getMessage(row) + "设置为已交付状态",
@@ -253,11 +258,15 @@ const operDoDelivery = (row) => {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning',
+        inputType: 'text',
+        inputPlaceholder: '请输入提车码：',
         center: true,
         dangerouslyUseHTMLString: true,
+        inputValidator: validatorPickUpCode,
+        inputErrorMessage: "请输入四位提车码"
       }
   ).then(async () => {
-    const {message} = await doDelivery({id: row.id})
+    const {message} = await doDelivery({id: row.id, pickupCode: this.inputValue})
     ElMessage.success(message)
     getList()
   }).catch(() => {
@@ -437,5 +446,5 @@ onMounted(() => {
   <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="shops" @refresh="getList"/>
   <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="getList"/>
   <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
-  <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog"  @refresh="getList"/>
+  <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog" @refresh="getList"/>
 </template>

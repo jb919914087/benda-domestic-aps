@@ -3,8 +3,6 @@ import {ref, reactive} from 'vue'
 import {getAdvisorList, createOrder, allCurrentSale, sendVcode} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {shop} from '../../../utils/auth'
-import {minLength, maxLength, numeric} from 'vuelidate/lib/validators';
-
 
 export default {
   props: ['showDialog'],
@@ -30,9 +28,23 @@ export default {
       package1: null,
 
     })
+    const validateMotorcycleSeries = () => {
+      // 7.	校验预售状态，必须有对应车型，开启的，在预售时间范围内，有库存，允许门店创建的的预售（错误提示：该车型暂时无法创建订单）
+      for (const c of configList) {
+        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
+          return (c.preSaleStatus === 1)
+        }
+      }
+      return false
+    }
+    const validateIDCard = () => {
+      const idCardRegex = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}([0-9Xx])$/;
+      return idCardRegex.test(ruleForm.value.idCard)
+    }
+
     const rules = reactive({
-      username: [{required: true, message: '请填写用户姓名，用户姓名至多10个字符', maxLength: maxLength(10), trigger: 'blur'},],
-      phone: [{required: true, message: '请填手机号，手机号格式错误，请校验', trigger: 'blur', minLength: minLength(10), maxLength: maxLength(11), numeric},],
+      username: [{required: true, message: '请填写用户姓名，用户姓名至多10个字符', maxLength: 10, trigger: 'blur'},],
+      phone: [{required: true, message: '请填手机号，手机号格式错误，请校验', trigger: 'blur', minLength: 10, maxLength: 11},],
       captcha: [{required: true, message: '', trigger: 'blur'},],
       idCard: [{required: true, message: '请填写证件号，身份证格式错误，请校验', trigger: 'blur'}, {validator: validateIDCard, trigger: 'blur'}],
       motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
@@ -59,19 +71,6 @@ export default {
           emit('refresh')
         }
       })
-    }
-    const validateMotorcycleSeries = () => {
-      // 7.	校验预售状态，必须有对应车型，开启的，在预售时间范围内，有库存，允许门店创建的的预售（错误提示：该车型暂时无法创建订单）
-      for (const c of configList) {
-        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-          return (c.preSaleStatus === 1)
-        }
-      }
-      return false
-    }
-    const validateIDCard = () => {
-      const idCardRegex = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}([0-9Xx])$/;
-      return idCardRegex.test(ruleForm.value.idCard)
     }
 
     const resetForm = (formEl) => {

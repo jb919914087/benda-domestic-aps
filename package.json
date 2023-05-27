@@ -17,8 +17,7 @@
     "md5": "^2.3.0",
     "pinia": "^2.0.28",
     "vue": "^3.2.25",
-    "vue-router": "^4.0.13",
-    "vuelidate": "^0.7.7"
+    "vue-router": "^4.0.13"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^2.2.0",
