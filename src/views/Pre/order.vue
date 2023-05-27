@@ -9,7 +9,7 @@ import selectShop from './Components/selectShop.vue'
 import detail from './Components/detail.vue'
 import createOrder from './Components/createOrder.vue'
 import {isShop, isAdmin, isCustomer} from '../../utils/auth'
-import {View, DocumentAdd} from "@element-plus/icons-vue";
+import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
 
 const showAll = ref()
@@ -218,9 +218,9 @@ const getMessage = (row) => {
   const u = row.username + row.phone
   let message = `
   是否将订单: ${row.orderNum}<br>
-  车型:${v}<br>
-  门店:${s}<br>
-  订车人:${u}<br>
+  车型: ${v}<br>
+  门店: ${s}<br>
+  订车人: ${u}<br>
   `
   message = message.replaceAll("-null", "")
   message = message.replaceAll("null", "")
@@ -234,8 +234,6 @@ const operWaitDelivery = (row) => {
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning',
-        center: true,
         dangerouslyUseHTMLString: true,
       }
   ).then(async () => {
@@ -251,22 +249,24 @@ const validatorPickUpCode = (code) => {
 }
 
 const operDoDelivery = (row) => {
-  ElMessageBox.confirm(
+
+  ElMessageBox.prompt(
       getMessage(row) + "设置为已交付状态",
       '交付',
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
-        type: 'warning',
         inputType: 'text',
         inputPlaceholder: '请输入提车码：',
-        center: true,
         dangerouslyUseHTMLString: true,
-        inputValidator: validatorPickUpCode,
-        inputErrorMessage: "请输入四位提车码"
       }
-  ).then(async () => {
-    const {message} = await doDelivery({id: row.id, pickupCode: this.inputValue})
+  ).then(async (value) => {
+    if(!value || !validatorPickUpCode(value)){
+      ElMessage.error("请输入四位提车码")
+      operDoDelivery(row)
+      return
+    }
+    const {message} = await doDelivery({id: row.id, pickupCode: value})
     ElMessage.success(message)
     getList()
   }).catch(() => {
