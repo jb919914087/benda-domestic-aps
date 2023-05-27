@@ -208,13 +208,13 @@ export default {
         </el-form-item>
         <el-form-item label="订车用户" prop="">
           <el-input></el-input>
-          <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
         </el-form-item>
         <el-form-item label="用户身份证" prop="">
           <el-input></el-input>
         </el-form-item>
         <el-form-item label="用户手机号" prop="">
           <el-input></el-input>
+          <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
         </el-form-item>
         <el-form-item label="验证码" prop="">
           <el-input></el-input>
