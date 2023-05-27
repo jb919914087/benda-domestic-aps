@@ -7,7 +7,8 @@ const searchForm = reactive({})
 const typeMap = {
     0: '用户隐私协议',
     1: '锁单协议',
-    2: '预售协议'
+    2: '预售协议',
+    3: '定速巡航系统使用说明'
 }
 
 const multipleTableRef = ref(null)
