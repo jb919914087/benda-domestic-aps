@@ -10,7 +10,7 @@ export default {
 
 
   setup: function (props, {emit}) {
-    const title = ref('选择门店')
+    const title = ref('创建订单')
     const ruleFormRef = ref(null)
     const ruleForm = ref({
       preSaleId: null,
@@ -43,12 +43,14 @@ export default {
     }
 
     const rules = reactive({
-      username: [{required: true, message: '请填写用户姓名，用户姓名至多10个字符', maxLength: 10, trigger: 'blur'},],
-      phone: [{required: true, message: '请填手机号，手机号格式错误，请校验', trigger: 'blur', minLength: 10, maxLength: 11},],
-      captcha: [{required: true, message: '', trigger: 'blur'},],
-      idCard: [{required: true, message: '请填写证件号，身份证格式错误，请校验', trigger: 'blur'}, {validator: validateIDCard, trigger: 'blur'}],
+      username: [{required: true, message: '请填写用户姓名', trigger: 'blur'}, {max: 10, message: '用户姓名至多10个字符', trigger: 'blur'}],
+      phone: [{required: true, message: '请填手机号', trigger: 'blur'}, {min: 10, max: 11, message: '机号格式错误，请校验', trigger: 'blur'}],
+      captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
+      idCard: [{required: true, message: '请填写证件号', trigger: 'blur'}, {message: '身份证格式错误，请校验', validator: validateIDCard, trigger: 'blur'}],
       motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
+      motorcycleColor: [{required: true, message: '请选择颜色', trigger: 'change'},],
     })
+
 
     const loading = ref(false)
     const sendCodeTimeOut = ref()
@@ -166,6 +168,7 @@ export default {
       selectMotorcycleSeries,
       selectmotorcycleType,
       Constants,
+      loading,
       advisorList,
       configList,
       motorcycleSeriesList,
@@ -180,9 +183,9 @@ export default {
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+  <el-dialog v-model="showDialog" :title="title" width="900px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
     <div class="elForm">
-      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
+      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="100px" status-icon>
         <el-form-item label="车型">
           <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries">
             <el-option v-for="item in motorcycleSeriesList" :label="item"/>
@@ -199,25 +202,23 @@ export default {
             <el-option v-for="item in motorcycleColorList" :label="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="包装包" prop="">
-          <el-checkbox-group>
-            <el-checkbox>Brembo品牌前制动系统</el-checkbox>
-            <el-checkbox>定速巡航系统</el-checkbox>
-            <el-checkbox>自适应电子可调悬挂系统</el-checkbox>
-          </el-checkbox-group>
+        <el-form-item label="包装包">
+          <el-checkbox v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统</el-checkbox>
+          <el-checkbox v-model="ruleForm.package2" prop="package2">定速巡航系统</el-checkbox>
+          <el-checkbox v-model="ruleForm.package3" prop="package3">自适应电子可调悬挂系统</el-checkbox>
         </el-form-item>
-        <el-form-item label="订车用户" prop="">
-          <el-input></el-input>
+        <el-form-item label="订车用户" prop="username">
+          <el-input v-model="ruleForm.username" class="custom-input"></el-input>
         </el-form-item>
-        <el-form-item label="用户身份证" prop="">
-          <el-input></el-input>
+        <el-form-item label="用户身份证" prop="idCard">
+          <el-input v-model="ruleForm.idCard" class="custom-input"></el-input>
         </el-form-item>
-        <el-form-item label="用户手机号" prop="">
-          <el-input></el-input>
-          <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
+        <el-form-item label="用户手机号" prop="phone">
+          <el-input v-model="ruleForm.phone" class="custom-input"></el-input>
+          <el-button type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
         </el-form-item>
-        <el-form-item label="验证码" prop="">
-          <el-input></el-input>
+        <el-form-item label="验证码" prop="captcha">
+          <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
         </el-form-item>
         <el-form-item label="顾问" prop="advisorId">
           <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable>
@@ -227,15 +228,20 @@ export default {
       </el-form>
     </div>
     <template #footer>
-            <span class="dialog-footer">
-                <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
-                <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
-            </span>
+        <span class="dialog-footer">
+            <el-button icon="RefreshRight" @click="handleClose()">取消</el-button>
+            <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
+        </span>
     </template>
   </el-dialog>
 </template>
 <style lang="less" scoped>
 .elForm {
-  padding: 0px 30px;
+  padding: 0 30px;
 }
+
+.custom-input {
+  width: 250px;
+}
+
 </style>
