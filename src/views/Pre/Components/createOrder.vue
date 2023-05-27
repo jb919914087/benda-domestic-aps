@@ -84,7 +84,7 @@ export default {
 
           }
 
-          if(ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450){
+          if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
             ruleForm.value.package1 = false
             ruleForm.value.package2 = false
             ruleForm.value.package3 = false
@@ -146,6 +146,11 @@ export default {
         ruleForm.value.motorcycleType = "Ultra"
         ruleForm.value.motorcycleColor = "曜夜黑"
         ruleForm.value.motorcycleConfig = "阵列式圆形排气"
+        {//TODO 7月1号后开始可配置
+          ruleForm.value.package1 = true
+          ruleForm.value.package2 = true
+          ruleForm.value.package3 = true
+        }
       }
 
       if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
@@ -232,29 +237,29 @@ export default {
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="900px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+  <el-dialog v-model="showDialog" :title="title" width="830px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="100px" status-icon>
         <el-form-item label="车型">
-          <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries">
+          <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries"  class="custom-input">
             <el-option v-for="item in motorcycleSeriesList" :label="item" :value="item"/>
           </el-select>
-          <el-select v-if="motorcycleTypeList" v-model="ruleForm.motorcycleType" prop="motorcycleType" placeholder="请选择" clearable filterable @change="selectmotorcycleType">
+          <el-select v-if="motorcycleTypeList" v-model="ruleForm.motorcycleType" prop="motorcycleType" placeholder="请选择" clearable filterable @change="selectmotorcycleType" class="custom-input">
             <el-option v-for="item in motorcycleTypeList" :label="item" :value="item"/>
           </el-select>
-          <el-select v-if="motorcycleConfigList" v-model="ruleForm.motorcycleConfig" prop="motorcycleConfig" placeholder="请选择" clearable filterable>
+          <el-select v-if="motorcycleConfigList" v-model="ruleForm.motorcycleConfig" prop="motorcycleConfig" placeholder="请选择" clearable filterable class="custom-input">
             <el-option v-for="item in motorcycleConfigList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
         <el-form-item label="颜色" prop="motorcycleColor">
-          <el-select v-model="ruleForm.motorcycleColor" prop="motorcycleColor" placeholder="请选择" clearable filterable>
+          <el-select v-model="ruleForm.motorcycleColor" prop="motorcycleColor" placeholder="请选择" clearable filterable class="custom-input">
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="包装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
-          <el-checkbox v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统</el-checkbox>
-          <el-checkbox v-model="ruleForm.package2" prop="package2">定速巡航系统</el-checkbox>
-          <el-checkbox v-model="ruleForm.package3" prop="package3">自适应电子可调悬挂系统</el-checkbox>
+        <el-form-item label="包装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500" >
+          <el-checkbox v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
+          <el-checkbox v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
+          <el-checkbox v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统</el-checkbox>
         </el-form-item>
         <el-form-item label="订车用户" prop="username">
           <el-input v-model="ruleForm.username" class="custom-input"></el-input>
@@ -270,7 +275,7 @@ export default {
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
         </el-form-item>
         <el-form-item label="顾问" prop="advisorId">
-          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable>
+          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable  class="custom-input">
             <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
@@ -290,7 +295,8 @@ export default {
 }
 
 .custom-input {
-  width: 250px;
+  width: 200px;
+  margin-right: 5px;
 }
 
 </style>
