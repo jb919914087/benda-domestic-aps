@@ -1,0 +1,242 @@
+<script>
+import {ref, reactive} from 'vue'
+import {getAdvisorList, createOrder, allCurrentSale, sendVcode} from '@/api/order'
+import {Constants} from '@/api/Constants'
+import {shop} from '../../../utils/auth'
+import {minLength, maxLength, numeric} from 'vuelidate/lib/validators';
+
+
+export default {
+  props: ['showDialog'],
+  emits: ['update:showDialog', 'refresh'],
+
+
+  setup: function (props, {emit}) {
+    const title = ref('选择门店')
+    const ruleFormRef = ref(null)
+    const ruleForm = ref({
+      preSaleId: null,
+      username: null,
+      idCard: null,
+      advisorId: null,
+      phone: null,
+      captcha: null,
+      motorcycleSeries: null,
+      motorcycleType: null,
+      motorcycleColor: null,
+      motorcycleConfig: null,
+      package3: null,
+      package2: null,
+      package1: null,
+
+    })
+    const rules = reactive({
+      username: [{required: true, message: '请填写用户姓名，用户姓名至多10个字符', maxLength: maxLength(10), trigger: 'blur'},],
+      phone: [{required: true, message: '请填手机号，手机号格式错误，请校验', trigger: 'blur', minLength: minLength(10), maxLength: maxLength(11), numeric},],
+      captcha: [{required: true, message: '', trigger: 'blur'},],
+      idCard: [{required: true, message: '请填写证件号，身份证格式错误，请校验', trigger: 'blur'}, {validator: validateIDCard, trigger: 'blur'}],
+      motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
+    })
+
+    const loading = ref(false)
+    const sendCodeTimeOut = ref()
+    const advisorList = ref([])
+    const configList = ref([])
+    const motorcycleSeriesList = ref([])
+    const motorcycleTypeList = ref([])
+    const motorcycleColorList = ref([])
+    const motorcycleConfigList = ref([])
+
+
+    const submitForm = (formEl) => {
+      if (!formEl) return
+      formEl.validate(async (valid) => {
+        console.log(1)
+        if (valid) {
+          const {message} = await createOrder({...ruleForm.value})
+          ElMessage.success(message)
+          handleClose()
+          emit('refresh')
+        }
+      })
+    }
+    const validateMotorcycleSeries = () => {
+      // 7.	校验预售状态，必须有对应车型，开启的，在预售时间范围内，有库存，允许门店创建的的预售（错误提示：该车型暂时无法创建订单）
+      for (const c of configList) {
+        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
+          return (c.preSaleStatus === 1)
+        }
+      }
+      return false
+    }
+    const validateIDCard = () => {
+      const idCardRegex = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}([0-9Xx])$/;
+      return idCardRegex.test(ruleForm.value.idCard)
+    }
+
+    const resetForm = (formEl) => {
+      if (!formEl) return
+      formEl.resetFields()
+    }
+
+    const handleClose = () => {
+      ruleForm.value.id = undefined
+      resetForm(ruleFormRef.value)
+      emit('update:showDialog', false)
+    }
+
+    const selectAdvisor = async () => {
+      ruleForm.value.advisorId = null
+      ruleForm.value.advisorName = null
+      const {data} = await getAdvisorList({
+        shopId: shop().id
+      })
+      advisorList.value = data
+    }
+
+    const selectConfig = async () => {
+      const {data} = await allCurrentSale()
+      configList.value = data
+      motorcycleSeriesList.value = [Constants.MotorcycleSeries_JJL450, Constants.MotorcycleSeries_HQ500]
+    }
+
+    const selectMotorcycleSeries = () => {
+      if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
+        motorcycleTypeList.value = ["Pro", "Ultra"]
+        motorcycleColorList.value = ["曜夜黑", "辰曦金", "星霁灰", "驭光蓝"]
+        motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
+      }
+
+      if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+        motorcycleTypeList.value = []
+        motorcycleColorList.value = ["玄夜黑", "影月白", "星空灰", "魂动红", "南星蓝"]
+        motorcycleConfigList.value = []
+      }
+    }
+
+    const selectmotorcycleType = () => {
+      motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
+      if (ruleForm.value.motorcycleType === "Pro") {
+        motorcycleConfigList.value = ["阵列式圆形排气"]
+      }
+    }
+
+    const beforeDialogOpen = async () => {
+      await selectAdvisor()
+      await selectConfig()
+      await selectMotorcycleSeries()
+      await selectmotorcycleType()
+    }
+    const handleSendCode = async () => {
+      if (sendCodeTimeOut.value > 0) {
+        ElMessage.error('请稍后在发送')
+        return
+      }
+      loading.value = true
+
+      const {data} = await sendVcode({
+        phone: ruleForm.value.phone
+      })
+      console.log('发送结果', data)
+      ElMessage.success('发送成功')
+
+      sendCodeTimeOut.value = 60
+      const t = setInterval(function () {
+        if (sendCodeTimeOut.value - 1 < 0) {
+          sendCodeTimeOut.value = ''
+          clearInterval(t)
+        } else {
+          sendCodeTimeOut.value--
+        }
+      }, 1000)
+
+      loading.value = false
+
+    }
+
+    return {
+      handleClose,
+      title,
+      ruleFormRef,
+      ruleForm,
+      submitForm,
+      resetForm,
+      rules,
+      beforeDialogOpen,
+      selectAdvisor,
+      selectMotorcycleSeries,
+      selectmotorcycleType,
+      Constants,
+      advisorList,
+      configList,
+      motorcycleSeriesList,
+      motorcycleTypeList,
+      motorcycleColorList,
+      motorcycleConfigList,
+      handleSendCode,
+    }
+  },
+}
+
+
+</script>
+<template>
+  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+    <div class="elForm">
+      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
+        <el-form-item label="车型">
+          <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries">
+            <el-option v-for="item in motorcycleSeriesList" :label="item"/>
+          </el-select>
+          <el-select v-model="ruleForm.motorcycleType" prop="motorcycleType" placeholder="请选择" clearable filterable @change="selectmotorcycleType">
+            <el-option v-for="item in motorcycleTypeList" :label="item"/>
+          </el-select>
+          <el-select v-model="ruleForm.motorcycleConfig" prop="motorcycleConfig" placeholder="请选择" clearable filterable>
+            <el-option v-for="item in motorcycleConfigList" :label="item"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="颜色" prop="motorcycleColor">
+          <el-select v-model="ruleForm.motorcycleColor" prop="motorcycleColor" placeholder="请选择" clearable filterable>
+            <el-option v-for="item in motorcycleColorList" :label="item"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="包装包" prop="">
+          <el-checkbox-group>
+            <el-checkbox>Brembo品牌前制动系统</el-checkbox>
+            <el-checkbox>定速巡航系统</el-checkbox>
+            <el-checkbox>自适应电子可调悬挂系统</el-checkbox>
+          </el-checkbox-group>
+        </el-form-item>
+        <el-form-item label="订车用户" prop="">
+          <el-input></el-input>
+          <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
+        </el-form-item>
+        <el-form-item label="用户身份证" prop="">
+          <el-input></el-input>
+        </el-form-item>
+        <el-form-item label="用户手机号" prop="">
+          <el-input></el-input>
+        </el-form-item>
+        <el-form-item label="验证码" prop="">
+          <el-input></el-input>
+        </el-form-item>
+        <el-form-item label="顾问" prop="advisorId">
+          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable>
+            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+      </el-form>
+    </div>
+    <template #footer>
+            <span class="dialog-footer">
+                <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
+                <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
+            </span>
+    </template>
+  </el-dialog>
+</template>
+<style lang="less" scoped>
+.elForm {
+  padding: 0px 30px;
+}
+</style>

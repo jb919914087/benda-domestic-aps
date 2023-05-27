@@ -24,3 +24,7 @@ export const isCustomer = () => {
     const userInfo = JSON.parse(localStorage.getItem('userInfo'))
     return userInfo && userInfo.type === 2
 }
+export const shop = () => {
+    const loginShop = JSON.parse(localStorage.getItem('loginShop'))
+    return loginShop
+}

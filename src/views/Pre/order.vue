@@ -7,8 +7,9 @@ import noticeLock from './Components/noticeLock.vue'
 import selectConfig from './Components/selectConfig.vue'
 import selectShop from './Components/selectShop.vue'
 import detail from './Components/detail.vue'
+import createOrder from './Components/createOrder.vue'
 import {isShop, isAdmin, isCustomer} from '../../utils/auth'
-import {View} from "@element-plus/icons-vue";
+import {View,DocumentAdd} from "@element-plus/icons-vue";
 
 const showAll = ref()
 showAll.value = isAdmin()
@@ -32,6 +33,9 @@ const selectConfigRef = ref(null)
 
 const showDetailDialog = ref(false)
 const detailRef = ref(null)
+
+const showCreateOrderDialog = ref(false)
+const createOrderRef = ref(null)
 
 
 const multipleTableRef = ref(null)
@@ -187,6 +191,10 @@ const showDetail = (order) => {
   showDetailDialog.value = true
 }
 
+const showCreateOrder = () => {
+  showCreateOrderDialog.value = true
+}
+
 // const handleCommand = (command) => {
 //   if (multipleSelection.value.length === 0) {
 //     ElMessage.warning('请选择订单')
@@ -330,6 +338,7 @@ onMounted(() => {
   <div class="toolbar">
     <el-button v-if="( showAll || shopShow )" type="primary" icon="Top" @click="operExport">导出</el-button>
     <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
+    <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
             批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -428,4 +437,5 @@ onMounted(() => {
   <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="shops" @refresh="getList"/>
   <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="getList"/>
   <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
+  <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog"  @refresh="getList"/>
 </template>

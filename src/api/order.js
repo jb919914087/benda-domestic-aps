@@ -66,6 +66,19 @@ export const updateOrderShop = async (data) => {
 }
 
 /**
+ * 创建订单
+ *
+ * @returns
+ */
+export const createOrder = async (data) => {
+	return await request({
+		url: `/preSaleOrder/create`,
+		method: "post",
+		data
+	})
+}
+
+/**
  * 分页列表
  *
  * @returns
@@ -143,5 +156,25 @@ export const doDelivery = async (params) => {
 		url: `/preSaleOrder/doDelivery`,
 		method: "get",
 		params
+	})
+}
+
+/**
+ * 待锁单
+ *
+ * @returns
+ */
+export const allCurrentSale = async () => {
+	return await request({
+		url: `/preSaleOrder/allCurrentSale`,
+		method: "get",
+	})
+}
+
+export const sendVcode = async (params) => {
+	return await request({
+		url: "/order/sendVcode",
+		method: "post",
+		params,
 	})
 }
