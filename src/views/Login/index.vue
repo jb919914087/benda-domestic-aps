@@ -156,7 +156,7 @@ const handleLoginByPhone = (formEl) => {
 
           <el-form-item prop="code">
             <span class="svg-container"><el-icon><Lock/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="验证码" name="code" type="text" tabindex="1" auto-complete="on"/>
+            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="验证码" name="code" type="text" tabindex="1" auto-complete="on"  @keyup.enter="handleLoginByPhone(rulePhoneFormRef)"/>
           </el-form-item>
 
           <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLoginByPhone(rulePhoneFormRef)">登&nbsp;&nbsp;录
