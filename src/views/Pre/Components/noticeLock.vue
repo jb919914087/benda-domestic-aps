@@ -40,7 +40,7 @@ export default {
           const orders = []
           for (const order of props.multipleSelection) {
             if (order.lockType === 0) {//A 锁方式
-              orders.push[order]
+              orders.push(order)
             }
           }
           if (orders.length !== props.multipleSelection.length) {
