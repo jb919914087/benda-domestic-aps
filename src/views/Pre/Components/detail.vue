@@ -66,7 +66,7 @@ export default {
         <label>产品顾问</label><span>{{ order.advisorName }} {{ order.advisorPhone }}</span>
       </div>
       <div>
-        <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ order.payAmount }}元 {{ order.payNo }}</span>
+        <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount?0:order.payAmount }}元 {{ order.payNo }}</span>
         <label>锁单信息</label><span>{{ order.lockType === 1 ? "B: 截止到" : "A" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
       </div>
       <div>
