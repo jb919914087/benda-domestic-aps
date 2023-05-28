@@ -3,11 +3,11 @@ import {cancel, list, orderExport, shopList, waitDelivery, doDelivery} from '@/a
 import {Constants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
-import noticeLock from './Components/noticeLock.vue'
-import selectConfig from './Components/selectConfig.vue'
-import selectShop from './Components/selectShop.vue'
-import detail from './Components/detail.vue'
-import createOrder from './Components/createOrder.vue'
+import noticeLock from './noticeLock.vue'
+import selectConfig from './selectConfig.vue'
+import selectShop from './selectShop.vue'
+import detail from './detail.vue'
+import createOrder from './create.vue'
 import {isShop, isAdmin, isCustomer} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";

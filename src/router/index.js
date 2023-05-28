@@ -23,25 +23,25 @@ export const routes = [
             {
                 path: 'manage',
                 name: 'PreManage',
-                component: () => import('../views/Pre/manage.vue'),
+                component: () => import('../views/Manage/index.vue'),
                 meta: { title: '预售管理', icon: 'Management' }
             },
             {
                 path: 'order',
                 name: 'PreOrder',
-                component: () => import('../views/Pre/order.vue'),
+                component: () => import('../views/Order/index.vue'),
                 meta: { title: '预售订单', icon: 'List' }
             },
             {
                 path: 'protocol',
                 name: 'PreProtocol',
-                component: () => import('../views/Pre/protocol.vue'),
+                component: () => import('../views/Protocol/index.vue'),
                 meta: { title: '协议管理', icon: 'Stamp' }
             },
             {
                 path: 'drive',
                 name: 'Drive',
-                component: () => import('../views/Pre/drive.vue'),
+                component: () => import('../views/Drive/index.vue'),
                 meta: { title: '试驾管理', icon: 'Stamp' }
             }
         ]

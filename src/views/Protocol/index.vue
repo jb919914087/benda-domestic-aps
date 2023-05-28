@@ -1,6 +1,6 @@
 <script setup>
 import { list } from '@/api/protocol'
-import Edit from './Components/editProtocol.vue'
+import Edit from './edit.vue'
 import { ref, reactive, onMounted } from 'vue'
 // const searchRef = ref(null)
 const searchForm = reactive({})

@@ -2,7 +2,7 @@
 import {ref, reactive} from 'vue'
 import {getAdvisorList, createOrder, allCurrentSale, sendVcode} from '@/api/order'
 import {Constants} from '@/api/Constants'
-import {shop} from '../../../utils/auth'
+import {shop} from '../../utils/auth'
 
 export default {
   props: ['showDialog'],

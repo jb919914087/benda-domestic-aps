@@ -1,7 +1,7 @@
 <script>
 import { ref, reactive, nextTick } from 'vue'
 import { addOrUpdate } from '@/api/protocol'
-import Editors from '@/components/Editors/index.vue'
+import Editors from '@/components/Editors'
 export default {
     props: ['showDialog'],
     emits: ['update:showDialog', 'refresh'],

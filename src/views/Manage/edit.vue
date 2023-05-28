@@ -1,7 +1,7 @@
 <script>
 import {ref, reactive, nextTick} from 'vue'
 import {add, edit, detail} from '@/api/manage'
-import Editors from '@/components/Editors/index.vue'
+import Editors from '@/components/Editors'
 import {Constants} from '@/api/Constants'
 
 export default {
