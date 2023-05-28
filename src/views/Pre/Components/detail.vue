@@ -21,8 +21,8 @@ export default {
 
     const payTypeMap = {
       1: '微信',
-      2: '支付宝',
-      3: '门店支付'
+      2: '门店支付',
+      3: '其他支付'
     }
 
     const title = ref('订单详情')
@@ -66,7 +66,7 @@ export default {
         <label>产品顾问</label><span>{{ order.advisorName }} {{ order.advisorPhone }}</span>
       </div>
       <div>
-        <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ order.payAmount }} {{ order.payNo }}</span>
+        <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ order.payAmount }}元 {{ order.payNo }}</span>
         <label>锁单信息</label><span>{{ order.lockType === 1 ? "B: 截止到" : "A" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
       </div>
       <div>

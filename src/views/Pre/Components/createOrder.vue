@@ -26,7 +26,7 @@ export default {
       package3: null,
       package2: null,
       package1: null,
-
+      deposit: 0,
     })
     const validateMotorcycleSeries = () => {
       // 7.	校验预售状态，必须有对应车型，开启的，在预售时间范围内，有库存，允许门店创建的的预售（错误提示：该车型暂时无法创建订单）
@@ -41,10 +41,14 @@ export default {
       const idCardRegex = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}([0-9Xx])$/;
       return idCardRegex.test(ruleForm.value.idCard)
     }
+    const validateAmount = () => {
+      return Number(ruleForm.value.deposit) >= 0
+    }
 
     const rules = reactive({
       username: [{required: true, message: '请填写用户姓名', trigger: 'blur'}, {max: 10, message: '用户姓名至多10个字符', trigger: 'blur'}],
       phone: [{required: true, message: '请填手机号', trigger: 'blur'}, {min: 10, max: 11, message: '机号格式错误，请校验', trigger: 'blur'}],
+      deposit: [{required: false, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额格式必须大于等于0', trigger: 'blur'}],
       // captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
       idCard: [{required: true, message: '请填写证件号', trigger: 'blur'}, {message: '身份证格式错误，请校验', validator: validateIDCard, trigger: 'blur'}],
       motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
@@ -190,6 +194,8 @@ export default {
       if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
         motorcycleColorList.value = ["玄夜黑", "影月白", "星空灰", "魂动红", "南星蓝"]
         ruleForm.value.motorcycleColor = "玄夜黑"
+        ruleForm.value.motorcycleType = null
+        ruleForm.value.motorcycleConfig = null
         ruleForm.value.package1 = false
         ruleForm.value.package2 = false
         ruleForm.value.package3 = false
@@ -269,6 +275,9 @@ export default {
           <el-checkbox v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统</el-checkbox>
+        </el-form-item>
+        <el-form-item label="预售意向金" prop="deposit">
+          <el-input v-model="ruleForm.deposit" class="custom-input"></el-input>
         </el-form-item>
         <el-form-item label="顾问" prop="advisorId">
           <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable class="custom-input">
