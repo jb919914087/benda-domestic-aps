@@ -32,13 +32,21 @@ for (const r of routes) {
 
   for (const cr of r.children) {
     if (isAdmin()) {
-      cr.hidden = false
+      if (cr.path === "manage"
+          || cr.path === "order"
+          || cr.path === "protocol"
+          || cr.path === "drive"
+      ) {
+        cr.hidden = false
+      }
     }
   }
 
   for (const cr of r.children) {
     if (isShop()) {
-      if (cr.path === "order" || cr.path === "drive") {
+      if (cr.path === "order"
+          || cr.path === "drive"
+          || cr.path === "advisor") {
         cr.hidden = false
       }
     }
