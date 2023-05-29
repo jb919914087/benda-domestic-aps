@@ -254,7 +254,7 @@ export default {
 <template>
   <el-dialog v-model="showDialog" :title="title" width="830px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
     <div class="elForm">
-      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="100px" status-icon>
+      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="130px" status-icon>
         <el-form-item label="车型">
           <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries" class="custom-input">
             <el-option v-for="item in motorcycleSeriesList" :label="item" :value="item"/>
@@ -284,7 +284,7 @@ export default {
             <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="订车用户" prop="username">
+        <el-form-item label="订车用户姓名" prop="username">
           <el-input v-model="ruleForm.username" class="custom-input"></el-input>
         </el-form-item>
         <el-form-item label="用户身份证" prop="idCard">
