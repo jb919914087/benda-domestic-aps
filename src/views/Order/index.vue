@@ -1,5 +1,5 @@
 <script setup>
-import {cancel, list, orderExport, shopList, waitDelivery, doDelivery} from '@/api/order'
+import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
@@ -8,7 +8,7 @@ import selectConfig from './selectConfig.vue'
 import selectShop from './selectShop.vue'
 import detail from './detail.vue'
 import createOrder from './create.vue'
-import {isShop, isAdmin, isCustomer} from '../../utils/auth'
+import {isShop, isAdmin, isCustomer, shop} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
 
@@ -58,6 +58,7 @@ const payTypeMap = {
   3: '其他支付'
 }
 const shops = ref([])
+const advisors = ref([])
 
 const paging = reactive({
   curPage: 1,
@@ -94,6 +95,15 @@ const getShop = async () => {
   const {data} = await shopList()
   console.log('data', data)
   shops.value = data
+}
+
+const getAdvisor = async () => {
+  if (!shopShow.value) {
+    return
+  }
+  const {data} = await getAdvisorList({shopId: shop().id})
+  console.log('data', data)
+  advisors.value = data
 }
 
 const search = () => {
@@ -260,7 +270,7 @@ const operDoDelivery = (row) => {
         inputPlaceholder: '请输入提车码：',
         dangerouslyUseHTMLString: true,
       }
-  ).then(async ({ value }) => {
+  ).then(async ({value}) => {
     if (!validatorPickUpCode(value)) {
       ElMessage.error("请输入四位提车码")
       operDoDelivery(row)
@@ -277,6 +287,7 @@ const operDoDelivery = (row) => {
 onMounted(() => {
   getList()
   getShop()
+  getAdvisor()
 })
 
 </script>
@@ -289,6 +300,12 @@ onMounted(() => {
       <el-form-item label="交付门店" prop="shopId" v-if="showAll">
         <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="服务顾问" prop="advisorId" v-if="shopShow">
+        <el-select v-model="searchForm.advisorId" placeholder="请选择" clearable filterable>
+          <el-option label="选择" value="-1"/>
+          <el-option v-for="item in advisors" :key="item.id" :label="item.name" :value="item.id"/>
         </el-select>
       </el-form-item>
       <el-form-item label="预售编号" prop="code" v-if="showAll">
@@ -401,7 +418,7 @@ onMounted(() => {
       <el-table-column label="支付信息">
         <template #default="scope">
           <div>{{ scope.row.payTime }}</div>
-          <div>{{ payTypeMap[scope.row.payType] }} {{ !scope.row.payAmount?0:scope.row.payAmount  }} 元</div>
+          <div>{{ payTypeMap[scope.row.payType] }} {{ !scope.row.payAmount ? 0 : scope.row.payAmount }} 元</div>
           <div>{{ scope.row.payNo }}</div>
         </template>
       </el-table-column>
