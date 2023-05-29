@@ -140,6 +140,7 @@ const handleLoginByPhone = (formEl) => {
 
 </script>
 <template>
+  <div class="login-backgroud">
   <div class="login-container">
     <div class="title-container"><h3 class="title">奔达摩托 车辆预售管理系统</h3></div>
 
@@ -150,7 +151,7 @@ const handleLoginByPhone = (formEl) => {
 
           <el-form-item prop="phone" style="display: flex;padding-right: 5px">
             <span class="svg-container"><el-icon><User/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="手机号" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 70%"/>
+            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="手机号" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 66%"/>
             <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
           </el-form-item>
 
@@ -184,6 +185,7 @@ const handleLoginByPhone = (formEl) => {
     </el-tabs>
 
   </div>
+  </div>
 </template>
 <style lang="less">
 
@@ -192,6 +194,14 @@ const handleLoginByPhone = (formEl) => {
 @light_gray: #fff;
 @cursor: #fff;
 
+.login-backgroud{
+  height: 100%;
+  width: 100%;
+  background-image: url("bg.jpg");
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover ;
+}
 @supports (-webkit-mask: none) and (not (cater-color: @cursor)) {
   .login-container .el-input input {
     color: @cursor;
@@ -245,9 +255,11 @@ const handleLoginByPhone = (formEl) => {
 @light_gray: #eee;
 
 .login-container {
+
+
   min-height: 100%;
   width: 100%;
-  background-color: @bg;
+  //background-color: @bg;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -256,6 +268,8 @@ const handleLoginByPhone = (formEl) => {
 
   .login-tabs {
     width: 500px;
+    background: rgba(0,0,0,0.6);
+    padding: 30px;
 
     .accountLogin {
       .el-tabsitem {
@@ -300,7 +314,8 @@ const handleLoginByPhone = (formEl) => {
   .title-container {
     position: relative;
     width: 500px;
-
+    background: rgba(0,0,0,0.6);
+    padding-top: 30px;
     .title {
       font-size: 26px;
       color: @light_gray;
