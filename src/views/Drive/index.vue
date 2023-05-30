@@ -1,7 +1,7 @@
 <script setup>
 import {shopList} from '@/api/order'
 import {list, drive, cancel} from '@/api/drive'
-import {Constants} from '@/api/Constants'
+import {Constants,desc} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {isAdmin, isCustomer, isShop} from "@/utils/auth";
 import {View} from "@element-plus/icons-vue";
@@ -160,7 +160,7 @@ onMounted(() => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="驾驶门店">
+      <el-table-column label="试驾门店">
         <template #default="scope">
           <div>{{ scope.row.province }}-{{ scope.row.city }}-{{ scope.row.district }}</div>
           <div>
@@ -168,15 +168,9 @@ onMounted(() => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="驾车车辆">
+      <el-table-column label="试驾车辆">
         <template #default="scope">
-          <span>{{ scope.row.motorcycleSeries }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "-" : "" }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleType : "" }}</span>
-          <span>-</span>
-          <span>{{ scope.row.motorcycleColor }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "-" : "" }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleConfig : "" }}</span>
+          <span>{{desc(scope.row)}}</span>
         </template>
       </el-table-column>
 
