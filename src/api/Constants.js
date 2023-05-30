@@ -3,10 +3,14 @@ export const Constants = {
     MotorcycleSeries_JJL450: "金吉拉450"
 }
 export const desc = (order) => {
+    function t(s) {
+        return s ? '-' + s : ''
+    }
+
     if (order.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-        return order.motorcycleSeries + '-' + order.motorcycleType + '-' + order.motorcycleColor + '-' + order.motorcycleConfig
+        return order.motorcycleSeries + t(order.motorcycleType) + t(order.motorcycleColor) + t(order.motorcycleConfig)
     } else if (order.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-        return order.motorcycleSeries + '-' + order.motorcycleColor
+        return order.motorcycleSeries + t(order.motorcycleColor)
     }
     return ""
 }
