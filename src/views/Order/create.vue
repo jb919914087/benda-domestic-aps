@@ -295,7 +295,7 @@ export default {
         </el-form-item>
         <el-form-item label="服务顾问" prop="advisorId">
           <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable class="custom-input">
-            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
+            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id" v-if="item.employed === 1"/>
           </el-select>
         </el-form-item>
         <el-form-item label="订车用户姓名" prop="username">
