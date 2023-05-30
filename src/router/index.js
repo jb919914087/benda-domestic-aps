@@ -44,12 +44,12 @@ export const routes = [
                 component: () => import('../views/Drive/index.vue'),
                 meta: { title: '试驾管理', icon: 'Stamp' }
             },
-            {
-                path: 'advisor',
-                name: 'Advisor',
-                component: () => import('../views/Advisor/index.vue'),
-                meta: { title: '顾问管理', icon: 'Stamp' }
-            }
+            // {
+            //     path: 'advisor',
+            //     name: 'Advisor',
+            //     component: () => import('../views/Advisor/index.vue'),
+            //     meta: { title: '顾问管理', icon: 'Stamp' }
+            // }
         ]
     }
     // {
