@@ -24,7 +24,9 @@ export default {
       2: '门店支付',
       3: '其他支付'
     }
-
+    const payStatusMap = {
+      0: '创建', 1: '支付成功', 2: '关闭', 3: '退款',
+    }
     const title = ref('订单详情')
     const recordList = ref([])
     const handleClose = () => {
@@ -40,6 +42,7 @@ export default {
       title,
       statusMap,
       payTypeMap,
+      payStatusMap,
       recordList,
       handleClose,
       beforeDialogOpen,
@@ -65,7 +68,7 @@ export default {
             <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
           </div>
           <div>
-            <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount ? 0 : order.payAmount }}元 {{ order.payNo }}</span>
+            <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount ? 0 : order.payAmount }}元 {{ order.payNo }}  {{ payStatusMap[order.payStatus] }}</span>
           </div>
           <div>
             <label>最后更新</label><span>{{ order.updateTime }}</span>
