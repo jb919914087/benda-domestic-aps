@@ -26,7 +26,7 @@ export default {
       package3: null,
       package2: null,
       package1: null,
-      deposit: 0,
+      deposit: null,
     })
     const validateMotorcycleSeries = () => {
       // 7.	校验预售状态，必须有对应车型，开启的，在预售时间范围内，有库存，允许门店创建的的预售（错误提示：该车型暂时无法创建订单）
