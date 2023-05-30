@@ -42,13 +42,13 @@ export default {
       return idCardRegex.test(ruleForm.value.idCard)
     }
     const validateAmount = () => {
-      return Number(ruleForm.value.deposit) >= 0
+      return Number(ruleForm.value.deposit) >= 0 && Number(ruleForm.value.deposit) <= 10000
     }
 
     const rules = reactive({
       username: [{required: true, message: '请填写用户姓名', trigger: 'blur'}, {max: 10, message: '用户姓名至多10个字符', trigger: 'blur'}],
       phone: [{required: true, message: '请填手机号', trigger: 'blur'}, {min: 10, max: 11, message: '机号格式错误，请校验', trigger: 'blur'}],
-      deposit: [{required: false, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额格式必须大于等于0', trigger: 'blur'}],
+      deposit: [{required: false, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额格式必须大于等于0 小于等于 10000', trigger: 'blur'}],
       // captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
       idCard: [{required: true, message: '请填写证件号', trigger: 'blur'}, {message: '身份证格式错误，请校验', validator: validateIDCard, trigger: 'blur'}],
       motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
@@ -214,11 +214,14 @@ export default {
     }
 
     const selectmotorcycleType = () => {
-      motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
+      ruleForm.value.motorcycleConfig = "阵列式圆形排气"
       if (ruleForm.value.motorcycleType === "Pro") {
         motorcycleConfigList.value = ["阵列式圆形排气"]
+      } else if (ruleForm.value.motorcycleType === "Ultra") {
+        motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
+      } else {
+        motorcycleConfigList.value = null
       }
-      ruleForm.value.motorcycleConfig = "阵列式圆形排气"
     }
 
     const beforeDialogOpen = async () => {
@@ -277,12 +280,12 @@ export default {
             <el-option v-for="item in motorcycleConfigList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="颜色" prop="motorcycleColor">
+        <el-form-item v-if="motorcycleColorList"  label="颜色" prop="motorcycleColor">
           <el-select v-model="ruleForm.motorcycleColor" prop="motorcycleColor" placeholder="请选择" clearable filterable class="custom-input">
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="包装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
+        <el-form-item label="选装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
           <el-checkbox v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统</el-checkbox>
@@ -290,7 +293,7 @@ export default {
         <el-form-item label="预售意向金" prop="deposit">
           <el-input v-model="ruleForm.deposit" class="custom-input"></el-input>
         </el-form-item>
-        <el-form-item label="顾问" prop="advisorId">
+        <el-form-item label="服务顾问" prop="advisorId">
           <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable class="custom-input">
             <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
@@ -303,7 +306,7 @@ export default {
         </el-form-item>
         <el-form-item label="用户手机号" prop="phone">
           <el-input v-model="ruleForm.phone" class="custom-input"></el-input>
-          <el-button type="primary" @click.prevent="handleSendCode(ruleFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
+          <el-button type="primary" @click.prevent="handleSendCode(ruleFormRef)" class="custom-input" style="width: 100px">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
         </el-form-item>
         <el-form-item label="验证码" prop="captcha">
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
