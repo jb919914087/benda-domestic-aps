@@ -43,40 +43,61 @@ export default {
       recordList,
       handleClose,
       beforeDialogOpen,
-      Constants
+      Constants,
+      desc,
     }
   }
 }
 </script>
 <template>
   <el-dialog v-model="showDialog" :title="title" width="75%" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
-    <hr>
-    <div class="detail">
-      <div>
-        <label>订单编号</label><span>{{ order.orderNum }}</span>
-        <label>预售编号</label><span>{{ order.preSaleCode }}</span>
-        <label>状态</label>
-        <view>{{ statusMap[order.status] }}</view>
-      </div>
-      <div>
-        <label>车型配置</label><span>{{ desc(order) }}</span>
-        <label>订车用户</label><span>{{ order.username }} {{ order.phone }} {{ order.idCard }}</span>
-      </div>
-      <div>
-        <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
-        <label>产品顾问</label><span>{{ order.advisorName }} {{ order.advisorPhone }}</span>
-      </div>
-      <div>
-        <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount ? 0 : order.payAmount }}元 {{ order.payNo }}</span>
-        <label>锁单信息</label><span>{{ order.lockType === 1 ? "B锁: 截止到" : "A锁" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
-      </div>
-      <div>
-        <label>最后更新</label><span>{{ order.updateTime }}</span>
+    <div class="content">
+      <hr>
+      <div class="detail">
+        <div>
+          <div>
+            <label>订单编号</label><span>{{ order.orderNum }}</span>
+          </div>
+          <div>
+            <label>车型配置</label><span>{{ desc(order) }}</span>
+          </div>
+          <div>
+            <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
+          </div>
+          <div>
+            <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount ? 0 : order.payAmount }}元 {{ order.payNo }}</span>
+          </div>
+          <div>
+            <label>最后更新</label><span>{{ order.updateTime }}</span>
+          </div>
+        </div>
+        <div>
+          <div>
+            <label>预售编号</label><span>{{ order.preSaleCode }}</span>
+          </div>
+          <div>
+            <label>订车用户</label><span>{{ order.username }} {{ order.phone }} {{ order.idCard }}</span>
+          </div>
+          <div>
+            <label>产品顾问</label><span>{{ order.advisorName }} {{ order.advisorPhone }}</span>
+          </div>
+          <div>
+            <label>锁单信息</label><span>{{ order.lockType === 1 ? "B锁: 截止到" : "A锁" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
+          </div>
+          <div>
+          </div>
+        </div>
+        <div>
+          <div>
+            <label>状态</label>
+            <view>{{ statusMap[order.status] }}</view>
+          </div>
+        </div>
       </div>
       <hr>
-      <div>
+      <div class="record">
         <label>订单轨迹</label>
-        <div class="record" v-for="r in recordList" :key="r.id">
+        <div v-for="r in recordList" :key="r.id">
           <span>{{ r.createTime }}</span>
           <span>{{ r.operateName }}</span>
           <span>{{ r.operateType }}</span>
@@ -88,31 +109,41 @@ export default {
 </template>
 <style>
 
-.detail > div {
-  padding: 10px;
+.content {
+
 }
 
-.detail div > label {
+.content .detail {
+  display: flex;
+
+}
+
+.content .detail div {
+  padding: 10px;
+
+}
+
+.content label {
   padding: 10px;
   width: 100px;
 }
 
-.detail div > span {
+.content span {
   padding: 10px;
-  width: 450px;
   display: inline-block;
 }
 
-.detail .record {
+.content .record {
+  padding: 10px 20px;
 }
 
-.detail .record span {
+.content .record span {
   padding: 10px;
   width: 200px;
   display: inline-block;
 }
 
-.detail .record .content {
+.content .record .content {
   padding: 10px;
   width: 500px;
   display: inline-block;
