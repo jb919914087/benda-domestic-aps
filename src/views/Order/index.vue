@@ -230,9 +230,9 @@ const getMessage = (row) => {
   const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName
   const u = row.username + row.phone
   let message = `
-  是否将订单: ${row.orderNum}<br>
+  订单: ${row.orderNum}<br>
   车型: ${v}<br>
-  门店: ${s}<br>
+  交付门店: ${s}<br>
   订车人: ${u}<br>
   `
   message = message.replaceAll("-null", "")
@@ -264,8 +264,8 @@ const validatorPickUpCode = (code) => {
 const operDoDelivery = (row) => {
 
   ElMessageBox.prompt(
-      getMessage(row) + "设置为已交付状态",
-      '交付',
+      getMessage(row) + "",
+      '核验提车码以完成交付',
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
