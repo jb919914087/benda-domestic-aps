@@ -285,7 +285,7 @@ export default {
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="选装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
+        <el-form-item label="选装包" v-if="false && ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
           <el-checkbox v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统</el-checkbox>
