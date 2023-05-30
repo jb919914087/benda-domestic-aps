@@ -302,7 +302,7 @@ onMounted(() => {
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="服务顾问" prop="advisorId" v-if="shopShow" v-if="false">
+      <el-form-item label="服务顾问" prop="advisorId" v-if="shopShow" >
         <el-select v-model="searchForm.advisorId" placeholder="请选择" clearable filterable>
           <el-option label="选择" value="-1"/>
           <el-option v-for="item in advisors" :key="item.id" :label="item.name" :value="item.id"/>
