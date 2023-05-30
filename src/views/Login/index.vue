@@ -146,7 +146,7 @@ const handleLoginByPhone = (formEl) => {
 
     <el-tabs class="login-tabs" v-model="loginForm.activeTab">
 
-      <el-tab-pane label="手机号登录" name="phoneLogin">
+      <el-tab-pane label="门店登录" name="phoneLogin">
         <el-form ref="rulePhoneFormRef" :model="loginPhoneForm" :rules="loginPhoneRules" class="login-form" auto-complete="on" label-position="left">
 
           <el-form-item prop="phone" style="display: flex;padding-right: 5px">
@@ -162,7 +162,7 @@ const handleLoginByPhone = (formEl) => {
           </el-button>
         </el-form>
       </el-tab-pane>
-      <el-tab-pane label="账号密码登录" name="accountLogin" class="accountLogin">
+      <el-tab-pane label="奔达员工登录" name="accountLogin" class="accountLogin">
         <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
           <el-form-item prop="username">
             <span class="svg-container"><el-icon><User/></el-icon></span>
