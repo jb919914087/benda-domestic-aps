@@ -169,8 +169,19 @@ export default {
     const selectConfig = async () => {
       const {data} = await allCurrentSale()
       configList.value = data
-      motorcycleSeriesList.value = [Constants.MotorcycleSeries_HQ500, Constants.MotorcycleSeries_JJL450]
-      ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_HQ500
+      //1.0的门店只能创建金吉拉450的订单
+      // 2.0的门店可以创建金吉拉450和黑旗500的订单
+      // 1.0的门店创建订单页面，下拉框不让选黑旗500就行了
+      if (shop().level === 1) {
+        motorcycleSeriesList.value = [Constants.MotorcycleSeries_JJL450]
+        ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
+      } else if (shop().level === 2) {
+        motorcycleSeriesList.value = [Constants.MotorcycleSeries_HQ500, Constants.MotorcycleSeries_JJL450]
+        ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_HQ500
+      } else {
+        motorcycleSeriesList.value = ['没合适的车型']
+        ruleForm.value.motorcycleSeries = '没合适的车型'
+      }
     }
 
     const selectMotorcycleSeries = () => {
