@@ -1,7 +1,7 @@
 <script>
 import {ref, reactive} from 'vue'
 import {getRecordList} from '@/api/order'
-import {Constants} from '@/api/Constants'
+import {Constants, desc} from '@/api/Constants'
 import {View} from "@element-plus/icons-vue";
 
 export default {
@@ -55,19 +55,20 @@ export default {
       <div>
         <label>订单编号</label><span>{{ order.orderNum }}</span>
         <label>预售编号</label><span>{{ order.preSaleCode }}</span>
-        <label>状态</label><view>{{ statusMap[order.status] }}</view>
+        <label>状态</label>
+        <view>{{ statusMap[order.status] }}</view>
       </div>
       <div>
-        <label>车型配置</label><span>{{ order.motorcycleSeries }}{{ order.motorcycleType }}{{ order.motorcycleColor }}{{ order.motorcycleConfig }}</span>
-        <label>订车用户</label><span>{{ order.username }}{{ order.phone }} {{ order.idCard }}</span>
+        <label>车型配置</label><span>{{ desc(order) }}</span>
+        <label>订车用户</label><span>{{ order.username }} {{ order.phone }} {{ order.idCard }}</span>
       </div>
       <div>
         <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
         <label>产品顾问</label><span>{{ order.advisorName }} {{ order.advisorPhone }}</span>
       </div>
       <div>
-        <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount?0:order.payAmount }}元 {{ order.payNo }}</span>
-        <label>锁单信息</label><span>{{ order.lockType === 1 ? "B: 截止到" : "A" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
+        <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount ? 0 : order.payAmount }}元 {{ order.payNo }}</span>
+        <label>锁单信息</label><span>{{ order.lockType === 1 ? "B锁: 截止到" : "A锁" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
       </div>
       <div>
         <label>最后更新</label><span>{{ order.updateTime }}</span>
@@ -101,13 +102,16 @@ export default {
   width: 450px;
   display: inline-block;
 }
-.detail .record{
+
+.detail .record {
 }
-.detail .record span{
+
+.detail .record span {
   padding: 10px;
   width: 200px;
   display: inline-block;
 }
+
 .detail .record .content {
   padding: 10px;
   width: 500px;
