@@ -48,7 +48,7 @@ export default {
     const rules = reactive({
       username: [{required: true, message: '请填写用户姓名', trigger: 'blur'}, {max: 10, message: '用户姓名至多10个字符', trigger: 'blur'}],
       phone: [{required: true, message: '请填手机号', trigger: 'blur'}, {min: 10, max: 11, message: '机号格式错误，请校验', trigger: 'blur'}],
-      deposit: [{required: false, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额格式必须大于等于0 小于等于 10000', trigger: 'blur'}],
+      deposit: [{required: false, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额不能大于10000', trigger: 'blur'}],
       // captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
       idCard: [{required: true, message: '请填写证件号', trigger: 'blur'}, {message: '身份证格式错误，请校验', validator: validateIDCard, trigger: 'blur'}],
       motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
@@ -290,7 +290,7 @@ export default {
           <el-checkbox v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
           <el-checkbox v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统</el-checkbox>
         </el-form-item>
-        <el-form-item label="预售意向金" prop="deposit">
+        <el-form-item label="已收意向金" prop="deposit">
           <el-input v-model="ruleForm.deposit" class="custom-input"></el-input>
         </el-form-item>
         <el-form-item label="服务顾问" prop="advisorId">
