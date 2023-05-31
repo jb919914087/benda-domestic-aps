@@ -174,6 +174,7 @@ export default {
     const selectConfig = async () => {
       const {data} = await allCurrentSale()
       configList.value = data
+      ruleForm.value.motorcycleSeries = null
       //1.0的门店只能创建金吉拉450的订单
       // 2.0的门店可以创建金吉拉450和黑旗500的订单
       // 1.0的门店创建订单页面，下拉框不让选黑旗500就行了

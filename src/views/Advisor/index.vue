@@ -119,8 +119,8 @@ onMounted(() => {
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="ID" prop="id"/>
+<!--      <el-table-column type="selection" width="55" align="center"/>-->
+<!--      <el-table-column label="ID" prop="id"/>-->
       <el-table-column label="名称" prop="name"/>
       <el-table-column label="手机号" prop="phone"/>
       <el-table-column label="创建时间" prop="createTime"/>
