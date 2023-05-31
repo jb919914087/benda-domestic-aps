@@ -421,7 +421,7 @@ onMounted(() => {
       <el-table-column label="支付信息">
         <template #default="scope">
           <div>{{ scope.row.payTime }}</div>
-          <div>{{ payTypeMap[scope.row.payType] }} {{ !scope.row.payAmount ? 0 : scope.row.payAmount }}元</div>
+          <div>{{ payTypeMap[scope.row.payType] }} {{ !scope.row.payAmount ? "" : scope.row.payAmount+"元" }}</div>
           <div>{{ scope.row.payNo }} {{ payStatusMap[scope.row.payStatus] }}</div>
         </template>
       </el-table-column>

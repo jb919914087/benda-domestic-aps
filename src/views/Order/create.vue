@@ -163,7 +163,12 @@ export default {
       const {data} = await getAdvisorList({
         shopId: shop().id
       })
-      advisorList.value = data
+      advisorList.value = []
+      for (const d of data) {
+        if (d.employed === 1) {//过滤在职
+          advisorList.value.push(d)
+        }
+      }
     }
 
     const selectConfig = async () => {
@@ -280,7 +285,7 @@ export default {
             <el-option v-for="item in motorcycleConfigList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item v-if="motorcycleColorList"  label="颜色" prop="motorcycleColor">
+        <el-form-item v-if="motorcycleColorList" label="颜色" prop="motorcycleColor">
           <el-select v-model="ruleForm.motorcycleColor" prop="motorcycleColor" placeholder="请选择" clearable filterable class="custom-input">
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
@@ -295,7 +300,7 @@ export default {
         </el-form-item>
         <el-form-item label="服务顾问" prop="advisorId">
           <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable class="custom-input">
-            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id" v-if="item.employed === 1"/>
+            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="订车用户姓名" prop="username">
