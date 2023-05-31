@@ -68,7 +68,7 @@ export default {
             <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
           </div>
           <div>
-            <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount ? '' : order.payAmount+"元" }} {{ order.payNo }}  {{ payStatusMap[order.payStatus] }}</span>
+            <label>支付信息</label><span>{{ order.payTime }} {{ payTypeMap[order.payType] }} {{ !order.payAmount ? '' : order.payAmount+"元" }} {{ order.payNo }} </span>
           </div>
           <div>
             <label>最后更新</label><span>{{ order.updateTime }}</span>

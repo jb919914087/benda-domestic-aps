@@ -422,7 +422,7 @@ onMounted(() => {
         <template #default="scope">
           <div>{{ scope.row.payTime }}</div>
           <div>{{ payTypeMap[scope.row.payType] }} {{ !scope.row.payAmount ? "" : scope.row.payAmount+"元" }}</div>
-          <div>{{ scope.row.payNo }} {{ payStatusMap[scope.row.payStatus] }}</div>
+          <div>{{ scope.row.payNo }} </div>
         </template>
       </el-table-column>
       <el-table-column label="锁单期">
