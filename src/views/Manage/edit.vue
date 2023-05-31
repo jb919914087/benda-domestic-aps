@@ -191,18 +191,17 @@ export default {
         </el-form-item>
 
         <el-form-item label="锁单方式" prop="lockType">
+          <el-form-item label="锁单开始" prop="lockStartTime">
+            <el-date-picker
+                v-model="ruleForm.lockStartTime"
+                type="datetime"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                placeholder="请选择锁单开始时间"
+            />
+          </el-form-item>
           <el-radio-group v-model="ruleForm.lockType">
             <div class="lockType">
               <el-radio :label="0">方式A</el-radio>
-              <el-form-item label="锁单开始" prop="lockStartTime">
-                <el-date-picker
-                    v-model="ruleForm.lockStartTime"
-                    type="datetime"
-                    value-format="YYYY-MM-DD HH:mm:ss"
-                    placeholder="请选择锁单开始时间"
-                    :disabled="ruleForm.lockType!==0"
-                />
-              </el-form-item>
               <el-form-item label="锁单截止" prop="lockEndTime">
                 <el-date-picker
                     v-model="ruleForm.lockEndTime"
@@ -214,7 +213,7 @@ export default {
               </el-form-item>
             </div>
             <div class="lockType">
-              <el-radio :label="1">方式B</el-radio>
+              <el-radio :label="1">方式B-开始后（当前时间 至 支付后几小时）</el-radio>
               <el-form-item label="支付后" prop="lockTime">
                 <el-input-number v-model="ruleForm.lockTime"
                                  :min="1"
@@ -313,10 +312,11 @@ export default {
 }
 
 .lockType {
+  margin-top: 20px;
   margin-right: 20px;
   border: #cccccc solid 1px;
   padding: 10px;
   border-radius: 15px;
-  height: 150px
+  height: 100px
 }
 </style>
