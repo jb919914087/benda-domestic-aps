@@ -88,6 +88,8 @@ export default {
           ruleForm.value.package1 = false
           ruleForm.value.package2 = false
           ruleForm.value.package3 = false
+          ruleForm.value.motorcycleType = null
+          ruleForm.value.motorcycleConfig = null
         }
         ruleForm.value.package1 = ruleForm.value.package1 === true ? 1 : 0
         ruleForm.value.package2 = ruleForm.value.package3 === true ? 1 : 0
