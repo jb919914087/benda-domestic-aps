@@ -46,7 +46,9 @@ for (const r of routes) {
     if (isShop()) {
       if (cr.path === "order"
           || cr.path === "drive"
-          || cr.path === "advisor") {
+          || cr.path === "advisor"
+          || cr.path === "help"
+      ) {
         cr.hidden = false
       }
     }

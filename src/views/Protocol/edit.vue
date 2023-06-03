@@ -78,6 +78,7 @@ export default {
             <el-radio :label="2">预售协议</el-radio>
             <el-radio :label="3">定速巡航系统使用说明</el-radio>
             <el-radio :label="4">自适应电子可调悬挂系统使用说明</el-radio>
+            <el-radio :label="5">帮助中心</el-radio>
           </el-radio-group>
         </el-form-item>
         <el-form-item label="协议名称" prop="name">

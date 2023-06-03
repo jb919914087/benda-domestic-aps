@@ -1,6 +1,19 @@
 import request from "./request";
 
 /**
+ * 根据协议类型获取
+ *
+ * @returns
+ */
+export const getByType = async (type) => {
+	return await request({
+		url: "/protocol/getByType/"+type,
+		method: "get",
+	})
+}
+
+
+/**
  * 协议列表
  *
  * @returns

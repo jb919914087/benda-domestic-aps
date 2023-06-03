@@ -49,6 +49,12 @@ export const routes = [
                 name: 'Advisor',
                 component: () => import('../views/Advisor/index.vue'),
                 meta: { title: '服务顾问', icon: 'Stamp' }
+            },
+            {
+                path: 'help',
+                name: 'Help',
+                component: () => import('../views/Help/index.vue'),
+                meta: { title: '帮助中心', icon: 'Help' }
             }
         ]
     }
