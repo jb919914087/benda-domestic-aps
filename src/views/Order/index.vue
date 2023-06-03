@@ -8,6 +8,7 @@ import selectConfig from './selectConfig.vue'
 import selectShop from './selectShop.vue'
 import detail from './detail.vue'
 import createOrder from './create.vue'
+import batch from './batch.vue'
 import {isShop, isAdmin, isCustomer, shop} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
@@ -37,6 +38,9 @@ const detailRef = ref(null)
 
 const showCreateOrderDialog = ref(false)
 const createOrderRef = ref(null)
+
+const showBatchDialog = ref(false)
+const createBatchRef = ref(null)
 
 
 const multipleTableRef = ref(null)
@@ -205,6 +209,10 @@ const showDetail = (order) => {
   showDetailDialog.value = true
 }
 
+const showBatch = () => {
+  showBatchDialog.value = true
+}
+
 const showCreateOrder = () => {
   showCreateOrderDialog.value = true
 }
@@ -360,6 +368,7 @@ onMounted(() => {
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
+        <el-button v-if="( showAll )"  type="primary" icon="search" @click="showBatch">批量出厂</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -467,4 +476,5 @@ onMounted(() => {
   <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="getList"/>
   <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
   <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog" @refresh="getList"/>
+  <batch ref="createBatchRef" v-model:showDialog="showBatchDialog" @refresh="getList" @showDetail="showDetail"/>
 </template>

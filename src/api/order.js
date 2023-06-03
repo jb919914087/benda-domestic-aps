@@ -178,3 +178,19 @@ export const sendVcode = async (data) => {
 		data
 	})
 }
+
+export const batchCheck = async (data) => {
+	return await request({
+		url: "/preSaleOrder/batchCheck",
+		method: "post",
+		data
+	})
+}
+
+export const batchDo = async (data) => {
+	return await request({
+		url: "/preSaleOrder/batchDo",
+		method: "post",
+		data
+	})
+}
