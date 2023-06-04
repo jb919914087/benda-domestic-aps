@@ -95,6 +95,10 @@ export default {
             <label>状态</label>
             <view>{{ statusMap[order.status] }}</view>
           </div>
+          <div>
+            <label>车架号</label>
+            <view>{{ order.vin }}</view>
+          </div>
         </div>
       </div>
       <hr>
