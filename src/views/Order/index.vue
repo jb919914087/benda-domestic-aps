@@ -323,6 +323,15 @@ onMounted(() => {
         <el-input v-model="searchForm.code" placeholder="请输入"/>
         <!-- <el-select v-model="searchForm.code" placeholder="请选择" clearable filterable></el-select> -->
       </el-form-item>
+      <el-form-item label="车系" prop="status" v-if="showAll || shopShow">
+        <el-select v-model="searchForm.motorcycleSeries" placeholder="请选择" clearable filterable>
+          <el-option label="全部" value=""/>
+          <el-option :label="Constants.MotorcycleSeries_HQ500" :value="Constants.MotorcycleSeries_HQ500"/>
+          <el-option :label="Constants.MotorcycleSeries_JJL450" :value="Constants.MotorcycleSeries_JJL450"/>
+
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="状态" prop="status" v-if="showAll || shopShow">
         <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
           <el-option label="全部" value="-1"/>
