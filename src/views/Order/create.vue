@@ -184,17 +184,16 @@ export default {
         }
       }
       ruleForm.value.motorcycleSeries = null
+      motorcycleSeriesList.value = []
       //1.0的门店只能创建金吉拉450的订单
       // 2.0的门店可以创建金吉拉450和黑旗500的订单
       // 1.0的门店创建订单页面，下拉框不让选黑旗500就行了
       if (shop().level === 1) {
-        motorcycleSeriesList.value = []
         if (enableCreateOrder(Constants.MotorcycleSeries_JJL450)) {
           motorcycleSeriesList.value.push(Constants.MotorcycleSeries_JJL450)
           ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
         }
       } else if (shop().level === 2) {
-        motorcycleSeriesList.value = []
         if (enableCreateOrder(Constants.MotorcycleSeries_HQ500)) {
           motorcycleSeriesList.value.push(Constants.MotorcycleSeries_HQ500)
           ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_HQ500
@@ -203,9 +202,6 @@ export default {
           motorcycleSeriesList.value.push(Constants.MotorcycleSeries_JJL450)
           ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
         }
-      } else {
-        motorcycleSeriesList.value = ['没合适的车型']
-        ruleForm.value.motorcycleSeries = '没合适的车型'
       }
     }
 

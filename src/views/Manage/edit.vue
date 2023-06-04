@@ -296,6 +296,12 @@ export default {
             <el-radio :label="0">关闭</el-radio>
           </el-radio-group>
         </el-form-item>
+        <el-form-item label="门店创建" prop="shopCreateOrder">
+          <el-radio-group v-model="ruleForm.shopCreateOrder">
+            <el-radio :label="1">开启</el-radio>
+            <el-radio :label="0">关闭</el-radio>
+          </el-radio-group>
+        </el-form-item>
       </el-form>
     </div>
     <template #footer>
