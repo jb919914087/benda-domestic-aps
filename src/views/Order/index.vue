@@ -9,6 +9,7 @@ import selectShop from './selectShop.vue'
 import detail from './detail.vue'
 import createOrder from './create.vue'
 import batch from './batch.vue'
+import delivery from './delivery.vue'
 import {isShop, isAdmin, isCustomer, shop} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
@@ -42,6 +43,9 @@ const createOrderRef = ref(null)
 const showBatchDialog = ref(false)
 const createBatchRef = ref(null)
 
+const showDeliveryDialog = ref(false)
+const deliveryRef = ref(null)
+
 
 const multipleTableRef = ref(null)
 const tableData = ref([])
@@ -62,7 +66,7 @@ const payTypeMap = {
   3: '其他支付'
 }
 const payStatusMap = {
- 0: '创建', 1: '支付成功', 2: '关闭', 3: '退款',
+  0: '创建', 1: '支付成功', 2: '关闭', 3: '退款',
 }
 const shops = ref([])
 const advisors = ref([])
@@ -227,26 +231,6 @@ const showCreateOrder = () => {
 //     operExport()
 //   }
 // }
-const getMessage = (row) => {
-  let v = ""
-  if (row.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-    v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
-  }
-  if (row.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-    v = row.motorcycleSeries + " - " + row.motorcycleColor
-  }
-  const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName
-  const u = row.username + row.phone
-  let message = `
-  订单: ${row.orderNum}<br>
-  车型: ${v}<br>
-  交付门店: ${s}<br>
-  订车人: ${u}<br>
-  `
-  message = message.replaceAll("-null", "")
-  message = message.replaceAll("null", "")
-  return message
-}
 
 const operWaitDelivery = (row) => {
   ElMessageBox.confirm(
@@ -270,6 +254,11 @@ const validatorPickUpCode = (code) => {
 }
 
 const operDoDelivery = (row) => {
+  currentOrder.value = row
+  showDeliveryDialog.value = true
+}
+
+const operDoDelivery2 = (row) => {
 
   ElMessageBox.prompt(
       getMessage(row) + "",
@@ -294,7 +283,6 @@ const operDoDelivery = (row) => {
   })
 }
 
-
 onMounted(() => {
   getList()
   getShop()
@@ -313,7 +301,7 @@ onMounted(() => {
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="服务顾问" prop="advisorId" v-if="shopShow" >
+      <el-form-item label="服务顾问" prop="advisorId" v-if="shopShow">
         <el-select v-model="searchForm.advisorId" placeholder="请选择" clearable filterable>
           <el-option label="选择" value="-1"/>
           <el-option v-for="item in advisors" :key="item.id" :label="item.name" :value="item.id"/>
@@ -377,7 +365,7 @@ onMounted(() => {
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button v-if="( showAll )"  type="primary" icon="search" @click="showBatch">批量出厂</el-button>
+        <el-button v-if="( showAll )" type="primary" icon="search" @click="showBatch">批量出厂</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -439,8 +427,8 @@ onMounted(() => {
       <el-table-column label="支付信息">
         <template #default="scope">
           <div>{{ scope.row.payTime }}</div>
-          <div>{{ payTypeMap[scope.row.payType] }} {{ !scope.row.payAmount ? "" : scope.row.payAmount+"元" }}</div>
-          <div>{{ scope.row.payNo }} </div>
+          <div>{{ payTypeMap[scope.row.payType] }} {{ !scope.row.payAmount ? "" : scope.row.payAmount + "元" }}</div>
+          <div>{{ scope.row.payNo }}</div>
         </template>
       </el-table-column>
       <el-table-column label="锁单期">
@@ -486,4 +474,5 @@ onMounted(() => {
   <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
   <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog" @refresh="getList"/>
   <batch ref="createBatchRef" v-model:showDialog="showBatchDialog" @refresh="getList" @showDetail="showDetail"/>
+  <delivery ref="deliveryRef" v-model:showDialog="showDeliveryDialog" @refresh="getList" :order="currentOrder"/>
 </template>
