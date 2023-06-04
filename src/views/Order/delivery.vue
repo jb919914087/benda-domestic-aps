@@ -5,10 +5,11 @@ import {Constants} from '@/api/Constants'
 
 
 export default {
-  props: ['showDialog', 'order'],
+  props: ['showDialog', 'order', 'pickupCode'],
   emits: ['update:showDialog', 'refresh'],
   setup: function (props, {emit}) {
     const title = ref('交付')
+    const showPickupCode = ref(true)
     const ruleFormRef = ref(null)
     const ruleForm = ref({
       desc: null,
@@ -18,7 +19,7 @@ export default {
     })
 
     const rules = reactive({
-      pickupCode: [{required: true, message: '请填写提车码', trigger: 'blur'}, {min: 6, max: 6, message: '6个字符', trigger: 'blur'}],
+      pickupCode: [{required: true, message: '请填写提车码', trigger: 'blur'}, {min: 4, max: 4, message: '4个字符', trigger: 'blur'}],
       vin: [{required: true, message: '请填写车架号', trigger: 'blur'}, {min: 17, max: 17, message: '17个字符', trigger: 'blur'}],
     })
     const validate = (formEl, calback) => {
@@ -72,6 +73,8 @@ export default {
     const beforeDialogOpen = async () => {
       ruleForm.value.desc = getMessage(props.order)
       ruleForm.value.orderId = props.order.id
+      ruleForm.value.pickupCode = props.pickupCode
+      showPickupCode.value = !props.pickupCode
     }
 
     return {
@@ -84,6 +87,7 @@ export default {
       rules,
       beforeDialogOpen,
       Constants,
+      showPickupCode,
     }
   },
 }
@@ -95,7 +99,7 @@ export default {
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="130px" status-icon>
         <div v-html="ruleForm.desc" style="padding-left: 70px ;padding-bottom: 5px;line-height: 2em;font-weight: 600"></div>
-        <el-form-item label="提车码" prop="pickupCode">
+        <el-form-item label="提车码" prop="pickupCode" v-if="showPickupCode">
           <el-input v-model="ruleForm.pickupCode" class="custom-input"></el-input>
         </el-form-item>
         <el-form-item label="车架号" prop="vin">

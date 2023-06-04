@@ -1,5 +1,5 @@
 <script setup>
-import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList} from '@/api/order'
+import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
@@ -51,6 +51,7 @@ const multipleTableRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
 const currentOrder = ref(null)
+const currentOrderPickupCode = ref(null)
 const statusMap = {
   '-1': '全部',
   '0': '待支付',
@@ -255,14 +256,15 @@ const validatorPickUpCode = (code) => {
 
 const operDoDelivery = (row) => {
   currentOrder.value = row
+  currentOrderPickupCode.value = null
   showDeliveryDialog.value = true
 }
 
-const operDoDelivery2 = (row) => {
+const operGetOrderByPickupCode = () => {
 
   ElMessageBox.prompt(
-      getMessage(row) + "",
-      '核验提车码以完成交付',
+      "",
+      '交付',
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
@@ -273,12 +275,19 @@ const operDoDelivery2 = (row) => {
   ).then(async ({value}) => {
     if (!validatorPickUpCode(value)) {
       ElMessage.error("请输入四位提车码")
-      operDoDelivery(row)
+      operGetOrderByPickupCode()
       return
     }
-    const {message} = await doDelivery({id: row.id, pickupCode: value})
-    ElMessage.success(message)
-    getList()
+    const {data} = await getOrderByPickupCode({pickupCode: value})
+    if(!data){
+      ElMessage.error("没有找到对应的订单")
+      operGetOrderByPickupCode()
+      return
+    }
+    currentOrder.value = data
+    currentOrderPickupCode.value = value
+    showDeliveryDialog.value = true
+
   }).catch(() => {
   })
 }
@@ -374,6 +383,7 @@ onMounted(() => {
     <el-button v-if="( showAll || shopShow )" type="primary" icon="Top" @click="operExport">导出</el-button>
     <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
+    <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="operGetOrderByPickupCode">交付</el-button>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
             批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -474,5 +484,5 @@ onMounted(() => {
   <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
   <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog" @refresh="getList"/>
   <batch ref="createBatchRef" v-model:showDialog="showBatchDialog" @refresh="getList" @showDetail="showDetail"/>
-  <delivery ref="deliveryRef" v-model:showDialog="showDeliveryDialog" @refresh="getList" :order="currentOrder"/>
+  <delivery ref="deliveryRef" v-model:showDialog="showDeliveryDialog" @refresh="getList" :order="currentOrder" :pickupCode="currentOrderPickupCode"/>
 </template>

@@ -160,6 +160,19 @@ export const doDelivery = async (params) => {
 }
 
 /**
+ * 根据提车码获取订单
+ *
+ * @returns
+ */
+export const getOrderByPickupCode = async (params) => {
+	return await request({
+		url: `/preSaleOrder/getShopOrderByPickupCode`,
+		method: "get",
+		params
+	})
+}
+
+/**
  * 待锁单
  *
  * @returns
