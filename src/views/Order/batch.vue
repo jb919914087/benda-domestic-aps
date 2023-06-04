@@ -123,8 +123,8 @@ export default {
 </script>
 
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="50%" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
-    <div class="content">
+  <el-dialog v-model="showDialog" :title="title" width="900px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+    <div class="batchContent">
       <hr>
       <div class="inputInfo" v-if="showInputInfo">
         <div>
@@ -136,64 +136,64 @@ export default {
         </div>
         <div>
           <label>出厂订单：</label>
-          <el-input v-model="orderNums" prop="orderNums" type="textarea" :rows="10"></el-input>
+          <el-input v-model="orderNums" prop="orderNums" type="textarea" :rows="10" style="width: 300px;"></el-input>
         </div>
-        <div>
+        <div class="footer">
           <el-button icon="RefreshRight" @click="handleClose()">取消</el-button>
           <el-button type="primary" icon="Position" @click="handleBatchCheck()">下一步</el-button>
         </div>
       </div>
       <div class="errorInfo" v-if="showErrorInfo">
-        <div>
+        <div class="line">
           <label>出厂车型：<span>{{ motorcycleSeries }}</span></label>
           <label>上传数量：<span>{{ orderBatchVo.uploadNum }}</span></label>
         </div>
         <div>
-          <label>您输入的订单有错误</label>
-          <div>
+          <label style="font-weight: bold;color: red; font-size: large">您输入的订单有错误</label>
+          <div class="sumInfo">
             <div v-for="code in orderBatchVo.notfoudList"><span><a @click="showDetail()" href="javascript:return" style="color: blue">{{ code }}</a> </span><span>订单号不存在</span></div>
             <div v-for="o in orderBatchVo.errorSaleConfigList"><span> <a @click="showDetail(o)" href="javascript:return" style="color: blue">{{ o.orderNum }}</a></span><span>非本次出厂车型</span></div>
             <div v-for="o in orderBatchVo.errorStatusList"><span> <a @click="showDetail(o)" href="javascript:return" style="color: blue">{{ o.orderNum }}</a></span><span>状态为：{{ statusMap[o.status] }}，不可出厂</span></div>
           </div>
         </div>
-        <div>
+        <div class="footer">
           <el-button icon="RefreshRight" @click="handleClose()">取消</el-button>
           <el-button type="primary" icon="Position" @click="handleBackCheck()">返回检查</el-button>
         </div>
       </div>
       <div class="confirmInfo" v-if="showConfirmInfo">
         <div>
-          <label><span>请仔细校对出厂车辆版本，交车省份和门店数据</span></label>
+          <label  style="font-weight: bold;color: red; font-size: large"><span>请仔细校对出厂车辆版本，交车省份和门店数据</span></label>
         </div>
-        <div>
+        <div class="line">
           <label>出厂车型：<span>{{ motorcycleSeries }}</span></label>
           <label>上传数量：<span>{{ orderBatchVo.uploadNum }}</span></label>
         </div>
-        <div>
+        <div class="line">
           <label>创建区间：<span>{{ orderBatchVo.startCreateTime }} - {{ orderBatchVo.endCreateTime }}</span></label>
           <label>锁单区间：<span>{{ orderBatchVo.startLockTime }} - {{ orderBatchVo.endLockTime }}</span></label>
         </div>
-        <div>
+        <div class="containInfo">
           <div>
             <label>版本汇总</label>
-            <div>
+            <div class="sumInfo">
               <div v-for="o in orderBatchVo.versionSumList"><span>{{ o.key }}</span><span>{{ o.value }}</span></div>
             </div>
           </div>
           <div>
             <label>省份汇总</label>
-            <div>
+            <div class="sumInfo">
               <div v-for="o in orderBatchVo.provinceSumList"><span>{{ o.key }}</span><span>{{ o.value }}</span></div>
             </div>
           </div>
           <div>
             <label>门店汇总</label>
-            <div>
+            <div class="sumInfo">
               <div v-for="o in orderBatchVo.shopSumList"><span>{{ o.key }}</span><span>{{ o.value }}</span></div>
             </div>
           </div>
         </div>
-        <div>
+        <div class="footer">
           <el-button icon="RefreshRight" @click="handleClose()">取消</el-button>
           <el-button type="primary" icon="Position" @click="handleBatchDo()">确认出厂</el-button>
         </div>
@@ -203,23 +203,59 @@ export default {
 </template>
 <style>
 
-.content {
+.batchContent > div > div {
+  padding: 10px;
+}
+
+.batchContent label {
+  vertical-align: top;
+  font-weight: normal;
 
 }
 
-.content .inputInfo {
-
-
+.batchContent label > span {
+  font-weight: bold;
 }
 
-.content .errorInfo {
-
-
+.batchContent .footer {
+  display: flex;
+  justify-content: center;
 }
 
-.content .confirmInfo {
+.batchContent .line {
+  display: flex;
+  justify-content: space-between;
+}
 
+.batchContent .containInfo {
+  display: flex;
 
 }
+.batchContent .containInfo >div{
+  width: 100%;
+}
+
+.batchContent .sumInfo {
+  height: 350px;
+  background: #eeeeee;
+  margin: 10px 10px 10px 0;
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.batchContent .sumInfo >div {
+  margin: 5px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.batchContent .sumInfo > div >span:nth-of-type(2) {
+  font-weight: bold;
+}
+
+.batchContent .errorInfo .sumInfo   {
+  max-width: 50%;
+}
+
 
 </style>
