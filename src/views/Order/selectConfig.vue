@@ -108,7 +108,7 @@ export default {
           <el-form-item label="颜色" prop="motorcycleColor">
             <el-radio-group v-model="ruleForm.motorcycleColor">
               <el-radio label="玄夜黑"></el-radio>
-              <el-radio label="影月白"></el-radio>
+              <el-radio label="月影白"></el-radio>
               <el-radio label="星空灰"></el-radio>
               <el-radio label="魂动红"></el-radio>
               <el-radio label="南星蓝"></el-radio>

@@ -224,7 +224,7 @@ export default {
       }
 
       if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-        motorcycleColorList.value = ["玄夜黑", "影月白", "星空灰", "魂动红", "南星蓝"]
+        motorcycleColorList.value = ["玄夜黑", "月影白", "星空灰", "魂动红", "南星蓝"]
         ruleForm.value.motorcycleColor = "玄夜黑"
         ruleForm.value.motorcycleType = null
         ruleForm.value.motorcycleConfig = null
