@@ -302,6 +302,12 @@ export default {
             <el-radio :label="0">关闭</el-radio>
           </el-radio-group>
         </el-form-item>
+        <el-form-item label="包含权益" prop="includeRights">
+          <el-radio-group v-model="ruleForm.includeRights">
+            <el-radio :label="1">开启</el-radio>
+            <el-radio :label="0">关闭</el-radio>
+          </el-radio-group>
+        </el-form-item>
       </el-form>
     </div>
     <template #footer>
