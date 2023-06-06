@@ -232,7 +232,26 @@ const showCreateOrder = () => {
 //     operExport()
 //   }
 // }
-
+const getMessage = (row) => {
+  let v = ""
+  if (row.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
+    v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
+  }
+  if (row.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+    v = row.motorcycleSeries + " - " + row.motorcycleColor
+  }
+  const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName
+  const u = row.username + row.phone
+  let message = `
+        订单: ${row.orderNum}<br>
+        车型: ${v}<br>
+        交付门店: ${s}<br>
+        订车人: ${u}<br>
+        `
+  message = message.replaceAll("-null", "")
+  message = message.replaceAll("null", "")
+  return message
+}
 const operWaitDelivery = (row) => {
   ElMessageBox.confirm(
       getMessage(row) + "设置为出厂待交付状态",
