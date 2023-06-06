@@ -64,6 +64,7 @@ export default {
     const motorcycleTypeList = ref([])
     const motorcycleColorList = ref([])
     const motorcycleConfigList = ref([])
+    const includeRights = ref(false)
 
     const validate = (formEl, calback) => {
       formEl.validate(async (valid) => {
@@ -92,8 +93,8 @@ export default {
           ruleForm.value.motorcycleConfig = null
         }
         ruleForm.value.package1 = ruleForm.value.package1 === true ? 1 : 0
-        ruleForm.value.package2 = ruleForm.value.package3 === true ? 1 : 0
-        ruleForm.value.package3 = ruleForm.value.package2 === true ? 1 : 0
+        ruleForm.value.package2 = ruleForm.value.package2 === true ? 1 : 0
+        ruleForm.value.package3 = ruleForm.value.package3 === true ? 1 : 0
         for (const c of configList.value) {
           if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
             if (c.status !== 1) {
@@ -136,6 +137,12 @@ export default {
         })
         console.log('发送结果', data)
         ElMessage.success('发送成功')
+
+
+        ruleForm.value.package1 = ruleForm.value.package1 ===  1
+        ruleForm.value.package2 = ruleForm.value.package2 ===  1
+        ruleForm.value.package3 = ruleForm.value.package3 ===  1
+
 
         sendCodeTimeOut.value = 60
         const t = setInterval(function () {
@@ -209,6 +216,12 @@ export default {
       motorcycleTypeList.value = null
       motorcycleColorList.value = null
       motorcycleConfigList.value = null
+      ruleForm.value.motorcycleColor = null
+      ruleForm.value.motorcycleType = null
+      ruleForm.value.motorcycleConfig = null
+      ruleForm.value.package1 = false
+      ruleForm.value.package2 = false
+      ruleForm.value.package3 = false
       if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
         motorcycleTypeList.value = ["Pro", "Ultra"]
         motorcycleColorList.value = ["曜夜黑", "辰曦金", "星霁灰", "驭光蓝"]
@@ -216,11 +229,6 @@ export default {
         ruleForm.value.motorcycleType = "Ultra"
         ruleForm.value.motorcycleColor = "曜夜黑"
         ruleForm.value.motorcycleConfig = "阵列式圆形排气"
-        {//TODO 7月1号后开始可配置
-          ruleForm.value.package1 = true
-          ruleForm.value.package2 = true
-          ruleForm.value.package3 = true
-        }
       }
 
       if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
@@ -228,13 +236,20 @@ export default {
         ruleForm.value.motorcycleColor = "玄夜黑"
         ruleForm.value.motorcycleType = null
         ruleForm.value.motorcycleConfig = null
-        ruleForm.value.package1 = false
-        ruleForm.value.package2 = false
-        ruleForm.value.package3 = false
       }
+
+      for (const c of configList) {
+        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
+          includeRights.value = c.includeRights
+        }
+      }
+
     }
 
     const selectmotorcycleType = () => {
+      ruleForm.value.package1 = false
+      ruleForm.value.package2 = false
+      ruleForm.value.package3 = false
       ruleForm.value.motorcycleConfig = "阵列式圆形排气"
       if (ruleForm.value.motorcycleType === "Pro") {
         motorcycleConfigList.value = ["阵列式圆形排气"]
@@ -306,10 +321,10 @@ export default {
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="选装包" v-if="false && ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
-          <el-checkbox v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
-          <el-checkbox v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
-          <el-checkbox v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统</el-checkbox>
+        <el-form-item label="选装包" v-if="!includeRights && ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
+          <el-checkbox v-model="ruleForm.package1" prop="package1" >Brembo品牌前制动系统（+￥1,500）</el-checkbox>
+          <el-checkbox v-model="ruleForm.package2" prop="package2" >定速巡航系统（+￥800）</el-checkbox>
+          <el-checkbox v-model="ruleForm.package3" prop="package3" v-if="ruleForm.motorcycleType === 'Ultra'">自适应电子可调悬挂系统（+￥1,200）</el-checkbox>
         </el-form-item>
         <el-form-item label="已收意向金" prop="deposit">
           <el-input v-model="ruleForm.deposit" class="custom-input"></el-input>

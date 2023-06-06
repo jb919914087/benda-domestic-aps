@@ -64,6 +64,22 @@ export default {
           <div>
             <label>车型配置</label><span>{{ desc(order) }}</span>
           </div>
+          <div v-if="order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 && order.includeRights">
+            <label>选装包</label>
+            <span style="display: flex;flex-direction: column">
+              <span> Brembo品牌前制动系统（车主权益）</span>
+              <span> 定速巡航系统（车主权益）</span>
+              <span> 自适应电子可调悬挂系统（车主权益）</span>
+            </span>
+          </div>
+          <div v-if="order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 && !order.includeRights">
+            <label>选装包</label>
+            <span style="display: flex;flex-direction: column">
+              <span v-if="order.package1 === 1" style="padding: 1px 10px;"> Brembo品牌前制动系统（+￥1,500）</span>
+              <span v-if="order.package2 === 1" style="padding: 1px 10px;"> 定速巡航系统（+￥800）</span>
+              <span v-if="order.package3 === 1" style="padding: 1px 10px;"> 自适应电子可调悬挂系统（+￥1,200）</span>
+            </span>
+          </div>
           <div>
             <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
           </div>
