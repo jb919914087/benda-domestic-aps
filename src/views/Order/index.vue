@@ -202,12 +202,12 @@ const showSelectShop = (order) => {
   currentshops.value = []
   for (const s of shops.value) {
     if (order.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-      if (s.length === 2) {
+      if (s.level === 2) {
         currentshops.value.push(s)
       }
     }
     if (order.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-      if (s.length === 1 || s.length === 2) {
+      if (s.level === 1 || s.level === 2) {
         currentshops.value.push(s)
       }
     }
