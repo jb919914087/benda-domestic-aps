@@ -30,7 +30,6 @@ const getList = async () => {
   const {data} = await list({
     ...searchForm
   })
-  console.log('列表数据', data)
   tableData.value = data || []
 }
 

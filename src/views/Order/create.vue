@@ -135,7 +135,6 @@ export default {
         const {data} = await sendVcode({
           ...ruleForm.value
         })
-        console.log('发送结果', data)
         ElMessage.success('发送成功')
 
 

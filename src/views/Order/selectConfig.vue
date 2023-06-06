@@ -24,7 +24,6 @@ export default {
     const submitForm = (formEl) => {
       if (!formEl) return
       formEl.validate(async (valid) => {
-        console.log(1)
         if (valid) {
           const {message} = await updateOrderConfig({
             id: props.order.id,

@@ -70,6 +70,7 @@ const payStatusMap = {
   0: '创建', 1: '支付成功', 2: '关闭', 3: '退款',
 }
 const shops = ref([])
+const currentshops = ref([]) //根据车型过滤
 const advisors = ref([])
 
 const paging = reactive({
@@ -98,14 +99,12 @@ const getList = async () => {
     curPage,
     pageSize
   })
-  console.log('列表数据', data.list)
   tableData.value = data.list || []
   paging.total = +data.total || 0
 }
 
 const getShop = async () => {
   const {data} = await shopList()
-  console.log('data', data)
   shops.value = data
 }
 
@@ -114,7 +113,6 @@ const getAdvisor = async () => {
     return
   }
   const {data} = await getAdvisorList({shopId: shop().id})
-  console.log('data', data)
   advisors.value = data
 }
 
@@ -200,6 +198,20 @@ const setLockOrder = () => {
 }
 
 const showSelectShop = (order) => {
+  //过滤门店
+  currentshops.value = []
+  for (const s of shops.value) {
+    if (order.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
+      if (s.length === 2) {
+        currentshops.value.push(s)
+      }
+    }
+    if (order.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+      if (s.length === 1 || s.length === 2) {
+        currentshops.value.push(s)
+      }
+    }
+  }
   currentOrder.value = order
   showSelectShopDialog.value = true
 }
@@ -298,7 +310,7 @@ const operGetOrderByPickupCode = () => {
       return
     }
     const {data} = await getOrderByPickupCode({pickupCode: value})
-    if(!data){
+    if (!data) {
       ElMessage.error("没有找到对应的订单")
       operGetOrderByPickupCode()
       return
@@ -483,8 +495,8 @@ onMounted(() => {
             </el-button>
             <el-button class="el-button-c" v-if="( showAll) && scope.row.status === 2" type="primary" plain @click="operWaitDelivery(scope.row)">出厂</el-button>
             <el-button class="el-button-c" v-if="( showAll || shopShow ) && (scope.row.status === 4)" type="primary" plain @click="operDoDelivery(scope.row)">交付</el-button>
-            <el-button class="el-button-c" v-if="( showAll || kfShow) && (scope.row.status !== 3)" type="primary" plain @click="showSelectShop(scope.row)">修改门店</el-button>
             <el-button class="el-button-c" v-if="( showAll || kfShow) && (scope.row.status !== 3)" type="primary" plain @click="showSelectConfig(scope.row)">修改配置</el-button>
+            <el-button class="el-button-c" v-if="( showAll || kfShow) && (scope.row.status !== 3)" type="primary" plain @click="showSelectShop(scope.row)">修改门店</el-button>
           </view>
         </template>
       </el-table-column>
@@ -498,7 +510,7 @@ onMounted(() => {
   </div>
 
   <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection" @refresh="getList"/>
-  <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="shops" @refresh="getList"/>
+  <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="currentshops" @refresh="getList"/>
   <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="getList"/>
   <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
   <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog" @refresh="getList"/>

@@ -32,7 +32,6 @@ const getList = async () => {
     curPage,
     pageSize
   })
-  console.log('列表数据', data.list)
   tableData.value = data.list || []
   paging.total = +data.total || 0
 }
@@ -41,7 +40,6 @@ const getList = async () => {
 const getProtocolList = async () => {
   // 接口请求
   const {data} = await protocolList({})
-  console.log('协议列表数据', data)
   const data2 = []
   const data3 = []
   for (const p of data) {

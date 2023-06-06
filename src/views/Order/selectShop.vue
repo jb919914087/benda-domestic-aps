@@ -23,7 +23,6 @@ export default {
     const submitForm = (formEl) => {
       if (!formEl) return
       formEl.validate(async (valid) => {
-        console.log(1)
         if (valid) {
           const {message} = await updateOrderShop({
             id: props.order.id,
@@ -58,7 +57,6 @@ export default {
 
     const beforeDialogOpen = () => {
       const order = props.order
-      console.log(order)
       ruleForm.value.shopId = order.shopId
       ruleForm.value.shopName = order.shopName
       ruleForm.value.advisorId = order.advisorId

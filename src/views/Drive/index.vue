@@ -49,14 +49,12 @@ const getList = async () => {
     curPage,
     pageSize
   })
-  console.log('列表数据', data.list)
   tableData.value = data.list || []
   paging.total = +data.total || 0
 }
 
 const getShop = async () => {
   const {data} = await shopList()
-  console.log('data', data)
   shops.value = data
 }
 

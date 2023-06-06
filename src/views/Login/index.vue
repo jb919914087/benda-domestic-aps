@@ -62,7 +62,6 @@ const handleLogin = (formEl) => {
         username: loginForm.username,
         password: md5(loginForm.password)
       })
-      console.log('登录结果', data)
       setToken(data.token)
       localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
       ElMessage.success('登录成功')
@@ -72,7 +71,6 @@ const handleLogin = (formEl) => {
         })
       }, 1000)
     } else {
-      console.log('error submit!!')
       return false
     }
   })
@@ -88,7 +86,6 @@ const handleSendCode = (formEl) => {
       const {data} = await sendVcode({
         phone: loginPhoneForm.phone
       })
-      console.log('发送结果', data)
       ElMessage.success('发送成功')
 
       sendCodeTimeOut.value = 60
@@ -102,7 +99,6 @@ const handleSendCode = (formEl) => {
       }, 1000)
 
     } else {
-      console.log('error submit!!')
       return false
     }
   })
@@ -121,7 +117,6 @@ const handleLoginByPhone = (formEl) => {
         phone: loginPhoneForm.phone,
         code: loginPhoneForm.code,
       })
-      console.log('登录结果', data)
       setToken(data.token)
       localStorage.setItem('loginShop', JSON.stringify(data.shop))
       ElMessage.success('登录成功')
@@ -131,7 +126,6 @@ const handleLoginByPhone = (formEl) => {
         })
       }, 1000)
     } else {
-      console.log('error submit!!')
       return false
     }
   })

@@ -20,7 +20,6 @@ export default {
     })
 
     const validateLockStart = (rule, value, callback) => {
-      console.log("validateLockStart", ruleForm.value.lockType)
       if (ruleForm.value.lockType === 0) {
         if (value && ruleForm.value.startTime) {
           const nowDate = new Date(value).getTime()
@@ -35,7 +34,6 @@ export default {
     }
 
     const validateLockEnd = (rule, value, callback) => {
-      console.log("validateLockEnd", ruleForm.value.lockType)
       if (ruleForm.value.lockType === 0) {
         const nowDate = new Date(value).getTime()
         if (value && ruleForm.value.lockStartTime) {
@@ -137,7 +135,6 @@ export default {
       emit('update:showDialog', true)
       title.value = '修改预售配置'
       const {data} = await detail(id)
-      console.log('详情数据', data)
       ruleForm.value = data
       nextTick(() => {
         data.preCopywriting = data.preCopywriting || ""
