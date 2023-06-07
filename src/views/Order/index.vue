@@ -300,7 +300,7 @@ const operGetOrderByPickupCode = () => {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         inputType: 'text',
-        inputPlaceholder: '请输入提车码：',
+        inputPlaceholder: '请输入提车码',
         dangerouslyUseHTMLString: true,
       }
   ).then(async ({value}) => {
