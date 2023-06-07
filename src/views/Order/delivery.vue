@@ -2,6 +2,7 @@
 import {ref, reactive} from 'vue'
 import {doDelivery} from '@/api/order'
 import {Constants} from '@/api/Constants'
+import {queryVin} from "@/api/vin";
 
 
 export default {
@@ -32,7 +33,7 @@ export default {
     const submitForm = (formEl) => {
       validate(formEl, async () => {
 
-        const {message} = await doDelivery( {id: ruleForm.value.orderId, pickupCode: ruleForm.value.pickupCode,vin:ruleForm.value.vin})
+        const {message} = await doDelivery({id: ruleForm.value.orderId, pickupCode: ruleForm.value.pickupCode, vin: ruleForm.value.vin})
         ElMessage.success(message)
         handleClose()
         emit('refresh')
@@ -77,6 +78,18 @@ export default {
       showPickupCode.value = !props.pickupCode
     }
 
+    const querySearch = async (queryCode, cb) => {
+      if (!queryCode ) {
+        return
+      }
+      const {data} = await queryVin({code: queryCode.trim()})
+      cb(data)
+    }
+
+    const handleSelect = (item) => {
+      console.log('Selected item:', item);
+    }
+
     return {
       handleClose,
       title,
@@ -88,6 +101,8 @@ export default {
       beforeDialogOpen,
       Constants,
       showPickupCode,
+      querySearch,
+      handleSelect,
     }
   },
 }
@@ -103,7 +118,14 @@ export default {
           <el-input v-model="ruleForm.pickupCode" class="custom-input"></el-input>
         </el-form-item>
         <el-form-item label="车架号" prop="vin">
-          <el-input v-model="ruleForm.vin" class="custom-input"></el-input>
+          <el-autocomplete
+              v-model="ruleForm.vin"
+              :fetch-suggestions="querySearch"
+              placeholder="请输入后4位数字"
+              @select="handleSelect"
+              value-key="code"
+              class="custom-input"
+          ></el-autocomplete>
         </el-form-item>
       </el-form>
     </div>
