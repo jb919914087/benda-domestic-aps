@@ -180,9 +180,12 @@ export default {
     const submitForm = (formEl) => {
       if (!formEl) return
       validate(formEl, async () => {
-        if (!ruleForm.value.captcha || ruleForm.value.captcha.length !== 6) {
-          ElMessage.error("请输入验证码,机号格式错误，请校验!")
-          return
+        //暂时关闭发送短信验证
+        if (false) {
+          if (!ruleForm.value.captcha || ruleForm.value.captcha.length !== 6) {
+            ElMessage.error("请输入验证码,机号格式错误，请校验!")
+            return
+          }
         }
         const {message} = await createOrder({...ruleForm.value})
         ElMessage.success(message)
@@ -410,9 +413,9 @@ export default {
         </el-form-item>
         <el-form-item label="用户手机号" prop="phone">
           <el-input v-model="ruleForm.phone" class="custom-input"></el-input>
-          <el-button type="primary" @click.prevent="handleSendCode(ruleFormRef)" class="custom-input" style="width: 100px">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
+          <el-button v-if="false" type="primary" @click.prevent="handleSendCode(ruleFormRef)" class="custom-input" style="width: 100px">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
         </el-form-item>
-        <el-form-item label="验证码" prop="captcha">
+        <el-form-item v-if="false" label="验证码" prop="captcha">
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
         </el-form-item>
       </el-form>
