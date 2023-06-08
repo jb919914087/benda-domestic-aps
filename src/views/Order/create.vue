@@ -37,10 +37,78 @@ export default {
       }
       return false
     }
-    const validateIDCard = () => {
-      const idCardRegex = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}([0-9Xx])$/;
-      return idCardRegex.test(ruleForm.value.idCard)
+    const validateIDCard = (v) => {
+      // const idCardRegex = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}([0-9Xx])$/;
+      // return idCardRegex.test(ruleForm.value.idCard)
+      return validateIDCardFun(ruleForm.value.idCard)
     }
+
+    const validateIDCardFun = (idCard) => {
+      // 验证长度
+      if (idCard.length !== 18) {
+        return false;
+      }
+
+      // 验证地区码
+      var regionCode = idCard.substring(0, 6);
+      // TODO: 根据实际需求添加地区码验证逻辑
+
+      // 验证出生日期码
+      var birthdayCode = idCard.substring(6, 14);
+      var year = parseInt(birthdayCode.substring(0, 4));
+      var month = parseInt(birthdayCode.substring(4, 6));
+      var day = parseInt(birthdayCode.substring(6, 8));
+
+      // 验证年份
+      var currentYear = new Date().getFullYear();
+      if (year < 1930 || year > currentYear) {
+        return false;
+      }
+
+      // 验证月份
+      if (month < 1 || month > 12) {
+        return false;
+      }
+
+      // 验证日期
+      var maxDay;
+      if ([1, 3, 5, 7, 8, 10, 12].includes(month)) {
+        maxDay = 31;
+      } else if ([4, 6, 9, 11].includes(month)) {
+        maxDay = 30;
+      } else { // 处理二月份的情况
+        if ((year % 4 === 0 && year % 100 !== 0) || year % 400 === 0) {
+          maxDay = 29; // 闰年二月29天
+        } else {
+          maxDay = 28; // 平年二月28天
+        }
+      }
+      if (day < 1 || day > maxDay) {
+        return false;
+      }
+
+      // 验证顺序码
+      var sequenceCode = idCard.substring(14, 17);
+      // TODO: 根据实际需求添加顺序码验证逻辑
+
+      // 验证校验位
+      // var checkCode = idCard.substring(17).toUpperCase();
+      // var weightedSum = 0;
+      // var coefficients = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
+      // var checkCodeTable = ["1", "0", "X", "9", "8", "7", "6", "5", "4", "3", "2"];
+      // for (var i = 0; i < 17; i++) {
+      //   weightedSum += parseInt(idCard.charAt(i)) * coefficients[i];
+      // }
+      // var checkDigit = (12 - (weightedSum % 11)) % 11;
+      // var calculatedCheckCode = checkCodeTable[checkDigit];
+      // if (checkCode !== calculatedCheckCode) {
+      //   return false;
+      // }
+
+      return true;
+    }
+
+
     const validateAmount = () => {
       return Number(ruleForm.value.deposit) >= 0 && Number(ruleForm.value.deposit) <= 10000
     }
@@ -138,9 +206,9 @@ export default {
         ElMessage.success('发送成功')
 
 
-        ruleForm.value.package1 = ruleForm.value.package1 ===  1
-        ruleForm.value.package2 = ruleForm.value.package2 ===  1
-        ruleForm.value.package3 = ruleForm.value.package3 ===  1
+        ruleForm.value.package1 = ruleForm.value.package1 === 1
+        ruleForm.value.package2 = ruleForm.value.package2 === 1
+        ruleForm.value.package3 = ruleForm.value.package3 === 1
 
 
         sendCodeTimeOut.value = 60
@@ -237,7 +305,7 @@ export default {
         ruleForm.value.motorcycleConfig = null
       }
 
-      for (const c of configList) {
+      for (const c of configList.value) {
         if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
           includeRights.value = c.includeRights
         }
@@ -294,6 +362,7 @@ export default {
       motorcycleTypeList,
       motorcycleColorList,
       motorcycleConfigList,
+      includeRights,
     }
   },
 }
@@ -321,8 +390,8 @@ export default {
           </el-select>
         </el-form-item>
         <el-form-item label="选装包" v-if="!includeRights && ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
-          <el-checkbox v-model="ruleForm.package1" prop="package1" >Brembo品牌前制动系统（+￥1,500）</el-checkbox>
-          <el-checkbox v-model="ruleForm.package2" prop="package2" >定速巡航系统（+￥800）</el-checkbox>
+          <el-checkbox v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统（+￥1,500）</el-checkbox>
+          <el-checkbox v-model="ruleForm.package2" prop="package2">定速巡航系统（+￥800）</el-checkbox>
           <el-checkbox v-model="ruleForm.package3" prop="package3" v-if="ruleForm.motorcycleType === 'Ultra'">自适应电子可调悬挂系统（+￥1,200）</el-checkbox>
         </el-form-item>
         <el-form-item label="已收意向金" prop="deposit">
