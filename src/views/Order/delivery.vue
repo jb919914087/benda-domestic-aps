@@ -9,7 +9,7 @@ export default {
   props: ['showDialog', 'order', 'pickupCode'],
   emits: ['update:showDialog', 'refresh'],
   setup: function (props, {emit}) {
-    const title = ref('交付')
+    const title = ref('核验提车码和车架号以完成交付')
     const showPickupCode = ref(true)
     const ruleFormRef = ref(null)
     const ruleForm = ref({
@@ -20,8 +20,8 @@ export default {
     })
 
     const rules = reactive({
-      pickupCode: [{required: true, message: '请填写提车码', trigger: 'blur'}, {min: 4, max: 4, message: '4个字符', trigger: 'blur'}],
-      vin: [{required: true, message: '请填写车架号', trigger: 'blur'}, {min: 17, max: 17, message: '17个字符', trigger: 'blur'}],
+      pickupCode: [{required: true, message: '提车码格式不正确', trigger: 'blur'}, {min: 4, max: 4, message: '4个字符', trigger: 'blur'}],
+      vin: [{required: true, message: '车架号格式不正确', trigger: 'blur'}, {min: 17, max: 17, message: '17个字符', trigger: 'blur'}],
     })
     const validate = (formEl, calback) => {
       formEl.validate(async (valid) => {
@@ -126,6 +126,9 @@ export default {
               value-key="code"
               class="custom-input"
           ></el-autocomplete>
+        </el-form-item>
+        <el-form-item label="" prop="">
+          <div style="color: red">*每个车架号仅能交付一次，若填写错误，请及时联系奔达技术顾问进行修改</div>
         </el-form-item>
       </el-form>
     </div>
