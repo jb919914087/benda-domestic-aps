@@ -331,7 +331,7 @@ const shopCanShow = (order) => {
       && order.shopId === shop().id) {
     return true
   }
-  return true
+  return false
 }
 
 onMounted(() => {
