@@ -23,6 +23,7 @@ export default {
       motorcycleType: null,
       motorcycleColor: null,
       motorcycleConfig: null,
+      package4: null,
       package3: null,
       package2: null,
       package1: null,
@@ -32,7 +33,7 @@ export default {
       // 7.	校验预售状态，必须有对应车型，开启的，在预售时间范围内，有库存，允许门店创建的的预售（错误提示：该车型暂时无法创建订单）
       for (const c of configList) {
         if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-          return (c.preSaleStatus === 1)
+          return (c.preSaleStatus === 1) // 后台创建字段
         }
       }
       return false
@@ -128,11 +129,11 @@ export default {
     const sendCodeTimeOut = ref()
     const advisorList = ref([])
     const configList = ref([])
+    const preConfig = ref({})
     const motorcycleSeriesList = ref([])
     const motorcycleTypeList = ref([])
     const motorcycleColorList = ref([])
     const motorcycleConfigList = ref([])
-    const includeRights = ref(false)
 
     const validate = (formEl, calback) => {
       formEl.validate(async (valid) => {
@@ -153,26 +154,13 @@ export default {
           }
         }
 
-        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-          ruleForm.value.package1 = false
-          ruleForm.value.package2 = false
-          ruleForm.value.package3 = false
-          ruleForm.value.motorcycleType = null
-          ruleForm.value.motorcycleConfig = null
+
+        if (preConfig.value.status !== 1) {
+          ElMessage.error("该车型暂时无法创建订单!")
+          return
         }
-        ruleForm.value.package1 = ruleForm.value.package1 === true ? 1 : 0
-        ruleForm.value.package2 = ruleForm.value.package2 === true ? 1 : 0
-        ruleForm.value.package3 = ruleForm.value.package3 === true ? 1 : 0
-        for (const c of configList.value) {
-          if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-            if (c.status !== 1) {
-              ElMessage.error("该车型暂时无法创建订单!")
-              return
-            }
-            ruleForm.value.preSaleId = c.id
-            break
-          }
-        }
+
+
         await calback()
       })
     }
@@ -180,49 +168,33 @@ export default {
     const submitForm = (formEl) => {
       if (!formEl) return
       validate(formEl, async () => {
-        //暂时关闭发送短信验证
-        if (false) {
-          if (!ruleForm.value.captcha || ruleForm.value.captcha.length !== 6) {
-            ElMessage.error("请输入验证码,机号格式错误，请校验!")
-            return
-          }
+
+        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+          ruleForm.value.package1 = -1
+          ruleForm.value.package2 = -1
+          ruleForm.value.package3 = -1
+          ruleForm.value.package4 = -1
+          ruleForm.value.motorcycleType = null
+          ruleForm.value.motorcycleConfig = null
         }
+
+        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
+          ruleForm.value.package1 = ruleForm.value.package1 === true ? preConfig.value.package1 : -1
+          ruleForm.value.package2 = ruleForm.value.package2 === true ? preConfig.value.package2 : -1
+          ruleForm.value.package3 = ruleForm.value.package3 === true ? preConfig.value.package3 : -1
+          ruleForm.value.package4 = ruleForm.value.motorcycleColor === "驭光蓝" ? preConfig.value.package4 : -1
+          console.log("ruleForm.value.package1", ruleForm.value.package1)
+          console.log("ruleForm.value.package2", ruleForm.value.package2)
+          console.log("ruleForm.value.package3", ruleForm.value.package3)
+          console.log("ruleForm.value.package4", ruleForm.value.package4)
+        }
+
+        ruleForm.value.preSaleId = preConfig.value.id
+
         const {message} = await createOrder({...ruleForm.value})
         ElMessage.success(message)
         handleClose()
         emit('refresh')
-      })
-    }
-
-    const handleSendCode = (formEl) => {
-      if (!formEl) return
-
-      if (sendCodeTimeOut.value > 0) {
-        ElMessage.error('请稍后在发送')
-        return
-      }
-
-      validate(formEl, async () => {
-        const {data} = await sendVcode({
-          ...ruleForm.value
-        })
-        ElMessage.success('发送成功')
-
-
-        ruleForm.value.package1 = ruleForm.value.package1 === 1
-        ruleForm.value.package2 = ruleForm.value.package2 === 1
-        ruleForm.value.package3 = ruleForm.value.package3 === 1
-
-
-        sendCodeTimeOut.value = 60
-        const t = setInterval(function () {
-          if (sendCodeTimeOut.value - 1 < 0) {
-            sendCodeTimeOut.value = ''
-            clearInterval(t)
-          } else {
-            sendCodeTimeOut.value--
-          }
-        }, 1000)
       })
     }
 
@@ -308,9 +280,18 @@ export default {
         ruleForm.value.motorcycleConfig = null
       }
 
+      ruleForm.value.package1 = false
+      ruleForm.value.package2 = false
+      ruleForm.value.package3 = false
+      ruleForm.value.package4 = false
+
       for (const c of configList.value) {
         if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-          includeRights.value = c.includeRights
+          preConfig.value = c;
+          ruleForm.value.package1 = preConfig.value.package1 === 0
+          ruleForm.value.package2 = preConfig.value.package2 === 0
+          ruleForm.value.package3 = preConfig.value.package3 === 0
+          break
         }
       }
 
@@ -336,10 +317,6 @@ export default {
       await selectMotorcycleSeries()
       await selectmotorcycleType()
 
-      //test
-      // ruleForm.value.username = "王安庆"
-      // ruleForm.value.idCard = "410521198211206554"
-      // ruleForm.value.phone = "13681736659"
     }
 
 
@@ -348,7 +325,6 @@ export default {
       title,
       ruleFormRef,
       ruleForm,
-      handleSendCode,
       submitForm,
       resetForm,
       rules,
@@ -361,11 +337,11 @@ export default {
       sendCodeTimeOut,
       advisorList,
       configList,
+      preConfig,
       motorcycleSeriesList,
       motorcycleTypeList,
       motorcycleColorList,
       motorcycleConfigList,
-      includeRights,
     }
   },
 }
@@ -392,10 +368,17 @@ export default {
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="选装包" v-if="!includeRights && ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
-          <el-checkbox v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统（+￥1,500）</el-checkbox>
-          <el-checkbox v-model="ruleForm.package2" prop="package2">定速巡航系统（+￥800）</el-checkbox>
-          <el-checkbox v-model="ruleForm.package3" prop="package3" v-if="ruleForm.motorcycleType === 'Ultra'">自适应电子可调悬挂系统（+￥1,200）</el-checkbox>
+        <el-form-item label="选装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
+
+          <el-checkbox v-if="preConfig.package1>0" v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统（+￥{{ preConfig.package1 }}）</el-checkbox>
+          <el-checkbox v-if="preConfig.package1 === 0" v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统（车主权益）</el-checkbox>
+
+          <el-checkbox v-if="preConfig.package2>0" v-model="ruleForm.package2" prop="package2">定速巡航系统（+￥{{ preConfig.package2 }}）</el-checkbox>
+          <el-checkbox v-if="preConfig.package2 === 0" v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统（车主权益）</el-checkbox>
+
+          <el-checkbox v-if="preConfig.package3>0 && ruleForm.motorcycleType === 'Ultra'" v-model="ruleForm.package3" prop="package3">自适应电子可调悬挂系统（+￥{{ preConfig.package3 }}）</el-checkbox>
+          <el-checkbox v-else-if="preConfig.package3 === 0 && preConfig.motorcycleType === 'Ultra'" v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统（车主权益）}）</el-checkbox>
+
         </el-form-item>
         <el-form-item label="已收意向金" prop="deposit">
           <el-input v-model="ruleForm.deposit" class="custom-input"></el-input>
@@ -413,7 +396,6 @@ export default {
         </el-form-item>
         <el-form-item label="用户手机号" prop="phone">
           <el-input v-model="ruleForm.phone" class="custom-input"></el-input>
-          <el-button v-if="false" type="primary" @click.prevent="handleSendCode(ruleFormRef)" class="custom-input" style="width: 100px">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
         </el-form-item>
         <el-form-item v-if="false" label="验证码" prop="captcha">
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>

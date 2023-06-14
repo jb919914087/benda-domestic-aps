@@ -299,11 +299,23 @@ export default {
             <el-radio :label="0">关闭</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="包含权益" prop="includeRights">
+        <el-form-item v-if="false" label="包含权益" prop="includeRights">
           <el-radio-group v-model="ruleForm.includeRights">
             <el-radio :label="1">开启</el-radio>
             <el-radio :label="0">关闭</el-radio>
           </el-radio-group>
+        </el-form-item>
+        <el-form-item label="package1 " prop="rights">
+          <el-input v-model="ruleForm.package1" type="textarea" placeholder="请输入，进口Brembo品牌前制动系"/>
+        </el-form-item>
+        <el-form-item label="package2 " prop="rights">
+          <el-input v-model="ruleForm.package2" type="textarea" placeholder="请输入，定速巡航系统"/>
+        </el-form-item>
+        <el-form-item label="package3 " prop="rights">
+          <el-input v-model="ruleForm.package3" type="textarea" placeholder="请输入，自适应电子可调悬挂系统"/>
+        </el-form-item>
+        <el-form-item label="package4 " prop="rights">
+          <el-input v-model="ruleForm.package4" type="textarea" placeholder="请输入，奴光蓝价格"/>
         </el-form-item>
       </el-form>
     </div>
