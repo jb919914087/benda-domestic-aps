@@ -400,6 +400,9 @@ export default {
         <el-form-item v-if="false" label="验证码" prop="captcha">
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
         </el-form-item>
+        <el-form-item label="" prop="">
+          <div style="color: red">*请填写订车用户常用的手机号，创建订单后，请及时与客户沟通登录小程序锁单。</div>
+        </el-form-item>
       </el-form>
     </div>
     <template #footer>
