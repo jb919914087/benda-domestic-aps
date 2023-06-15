@@ -1,5 +1,5 @@
 <script setup>
-import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode} from '@/api/order'
+import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode, sum} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
@@ -48,10 +48,13 @@ const deliveryRef = ref(null)
 
 
 const multipleTableRef = ref(null)
+const tableDataOri = ref([])
 const tableData = ref([])
 const multipleSelection = ref([])
 const currentOrder = ref(null)
 const currentOrderPickupCode = ref(null)
+const pageSum = ref({0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0})
+const currentStatus = ref(0)
 const statusMap = {
   '-1': '全部',
   '0': '待支付',
@@ -81,6 +84,8 @@ const paging = reactive({
 
 // 列表请求
 const getList = async () => {
+  tableDataOri.value = []
+  tableData.value = []
   const params = {...searchForm}
   if (params.datetime && params.datetime.length > 1) {
     params.payStartTime = parseTime(params.datetime[0])
@@ -99,8 +104,46 @@ const getList = async () => {
     curPage,
     pageSize
   })
-  tableData.value = data.list || []
+  tableDataOri.value = data.list || []
   paging.total = +data.total || 0
+  selectStatus(currentStatus.value)
+}
+
+const getSum = async () => {
+  const params = {...searchForm}
+  if (params.datetime && params.datetime.length > 1) {
+    params.payStartTime = parseTime(params.datetime[0])
+    params.payEndTime = parseTime(params.datetime[1])
+    params.datetime = undefined
+  }
+  if (params.locktime && params.locktime.length > 1) {
+    params.lockStartTime = parseTime(params.locktime[0])
+    params.lockEndTime = parseTime(params.locktime[1])
+    params.locktime = undefined
+  }
+  // 接口请求
+  const {data} = await sum({...params})
+  pageSum.value = {0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+  if (data) {
+    for (const m of data) {
+      pageSum.value[m.status] = m.sum
+      pageSum.value[0] += m.sum
+    }
+  }
+}
+
+const selectStatus = (status) => {
+  currentStatus.value = status
+  if (currentStatus.value === 0) {
+    tableData.value = tableDataOri.value
+  } else {
+    tableData.value = []
+    for (const row of tableDataOri.value) {
+      if (row.status === currentStatus.value) {
+        tableData.value.push(row)
+      }
+    }
+  }
 }
 
 const getShop = async () => {
@@ -118,11 +161,11 @@ const getAdvisor = async () => {
 
 const search = () => {
   paging.curPage = 1
-  // 发起搜索
   getList()
+  getSum()
+  selectStatus(currentStatus.value)
 }
 const reset = () => {
-  // 重置表单
   searchRef.value.resetFields()
   search()
 }
@@ -335,7 +378,7 @@ const shopCanShow = (order) => {
 }
 
 onMounted(() => {
-  getList()
+  search()
   getShop()
   getAdvisor()
 })
@@ -426,6 +469,14 @@ onMounted(() => {
     <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="operGetOrderByPickupCode">交付</el-button>
+    <el-button-group style="padding: 3px 10px">
+      <el-button  :type="currentStatus === 0?'info':''" plain @click="selectStatus(0)">全部（{{ pageSum[0] }}）</el-button>
+      <el-button  :type="currentStatus === 1?'info':''" plain @click="selectStatus(1)">待锁单（{{ pageSum[1] }}）</el-button>
+      <el-button  :type="currentStatus === 2?'info':''" plain @click="selectStatus(2)">已锁单（{{ pageSum[2] }}）</el-button>
+      <el-button  :type="currentStatus === 3?'info':''" plain @click="selectStatus(3)">已取消（{{ pageSum[3] }}）</el-button>
+      <el-button  :type="currentStatus === 4?'info':''" plain @click="selectStatus(4)">待交付（{{ pageSum[4] }}）</el-button>
+      <el-button  :type="currentStatus === 5?'info':''" plain @click="selectStatus(5)">已交付（{{ pageSum[5] }}）</el-button>
+    </el-button-group>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
             批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>

@@ -90,6 +90,18 @@ export const list = async (params) => {
         params
 	})
 }
+/**
+ * 查询统计
+ *
+ * @returns
+ */
+export const sum = async (params) => {
+	return await request({
+		url: `/preSaleOrder/pageSum`,
+		method: "get",
+        params
+	})
+}
 
 /**
  * 分页列表
