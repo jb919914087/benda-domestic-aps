@@ -29,29 +29,33 @@ export default {
     }
     const title = ref('订单详情')
     const recordList = ref([])
+    const firstOwnerPath = ref("")
     const handleClose = () => {
       emit('update:showDialog', false)
     }
     const beforeDialogOpen = async () => {
-      const {data} = await getRecordList({
-        orderId: props.order.id
-      })
-      recordList.value = data
-    }
 
-    const firstOwnerPath = ref([])
-    {
-
-      if (props.order.status === 2
-          || props.order.status === 4
-          || props.order.status === 5) {
-        if (props.order.preSaleId === 8) {
-          firstOwnerPath.value = 'https://benda-motor-resource.oss-cn-hangzhou.aliyuncs.com/images/blackflag500/page/badge.png'
-        } else if (props.order.preSaleId === 10) {
-          firstOwnerPath.value = 'https://benda-motor-resource.oss-cn-hangzhou.aliyuncs.com/images/chinchilla450/page/badge.png'
+      {//record
+        const {data} = await getRecordList({
+          orderId: props.order.id
+        })
+        recordList.value = data
+      }
+      {//url
+        if (props.order.status === 2
+            || props.order.status === 4
+            || props.order.status === 5) {
+          if (props.order.preSaleId === 8) {
+            firstOwnerPath.value = 'https://benda-motor-resource.oss-cn-hangzhou.aliyuncs.com/images/blackflag500/page/badge.png'
+          } else if (props.order.preSaleId === 10) {
+            firstOwnerPath.value = 'https://benda-motor-resource.oss-cn-hangzhou.aliyuncs.com/images/chinchilla450/page/badge.png'
+          }
         }
       }
     }
+
+
+
 
     return {
       title,
@@ -74,9 +78,9 @@ export default {
       <hr>
       <div class="detail">
         <div>
-          <div>
+          <div style="display: flex;align-items: center;justify-content: center">
             <label>订单编号</label><span>{{ order.orderNum }}</span>
-            <el-image src="{{firstOwnerPath}}"/>
+            <img v-if="firstOwnerPath" :src="firstOwnerPath" style="height: 30px ;width: 30px"/>
           </div>
           <div>
             <label>车型配置</label><span>{{ desc(order) + (order.package4 > 0 && order.motorcycleColor === '驭光蓝' && order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "（+￥" + order.package4 + "）" : "") }}</span>
