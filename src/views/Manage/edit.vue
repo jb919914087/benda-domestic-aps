@@ -315,7 +315,7 @@ export default {
           <el-input v-model="ruleForm.package3" type="textarea" placeholder="请输入，自适应电子可调悬挂系统"/>
         </el-form-item>
         <el-form-item label="package4 " prop="rights">
-          <el-input v-model="ruleForm.package4" type="textarea" placeholder="请输入，奴光蓝价格"/>
+          <el-input v-model="ruleForm.package4" type="textarea" placeholder="请输入，驭光蓝价格"/>
         </el-form-item>
       </el-form>
     </div>

@@ -62,7 +62,7 @@ export default {
             <label>订单编号</label><span>{{ order.orderNum }}</span>
           </div>
           <div>
-            <label>车型配置</label><span>{{ desc(order) + (order.package4 > 0 && order.motorcycleColor === '奴光蓝' && order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "（+￥" + order.package4 + "）" : "") }}</span>
+            <label>车型配置</label><span>{{ desc(order) + (order.package4 > 0 && order.motorcycleColor === '驭光蓝' && order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "（+￥" + order.package4 + "）" : "") }}</span>
           </div>
 
           <div v-if="order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ">
@@ -71,11 +71,11 @@ export default {
               <span v-if="order.package1 >0" style="padding: 5px 20px;"> Brembo品牌前制动系统（+￥{{ order.package1 }}）</span>
               <span v-if="order.package1 === 0" style="padding: 5px 20px;"> Brembo品牌前制动系统</span>
 
-              <span v-if="order.package3 >0" style="padding: 5px 20px;"> 自适应电子可调悬挂系统（+￥{{ order.package3 }}）</span>
-              <span v-if="order.package3 === 0" style="padding: 5px 20px;"> 自适应电子可调悬挂系统</span>
+              <span v-if="order.motorcycleType === 'Ultra' && order.package3 >0" style="padding: 5px 20px;"> 自适应电子可调悬挂系统（+￥{{ order.package3 }}）</span>
+              <span v-if="order.motorcycleType === 'Ultra' && order.package3 === 0" style="padding: 5px 20px;"> 自适应电子可调悬挂系统</span>
 
-              <span v-if="order.motorcycleType === 'Ultra' && order.package2 >0" style="padding: 5px 20px;"> 定速巡航系统（+￥{{ order.package2 }}）</span>
-              <span v-if="order.motorcycleType ==='Ultra' && order.package2 === 0" style="padding: 5px 20px;"> 定速巡航系统</span>
+              <span v-if="order.package2 >0" style="padding: 5px 20px;"> 定速巡航系统（+￥{{ order.package2 }}）</span>
+              <span v-if="order.package2 === 0" style="padding: 5px 20px;"> 定速巡航系统</span>
             </span>
           </div>
           <div>
