@@ -469,7 +469,7 @@ onMounted(() => {
       <el-button :type="currentStatus === '2'?'primary':''"   @click="selectStatus('2')">已锁单（{{ pageSum["2"] }}）</el-button>
       <el-button :type="currentStatus === '4'?'primary':''"   @click="selectStatus('4')">待交付（{{ pageSum["4"] }}）</el-button>
       <el-button :type="currentStatus === '5'?'primary':''"   @click="selectStatus('5')">已交付（{{ pageSum["5"] }}）</el-button>
-      <el-button :type="currentStatus === '3'?'primary':''" plain @click="selectStatus('3')">已取消（{{ pageSum["3"] }}）</el-button>
+      <el-button :type="currentStatus === '3'?'primary':''"   @click="selectStatus('3')">已取消（{{ pageSum["3"] }}）</el-button>
     </el-button-group>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
