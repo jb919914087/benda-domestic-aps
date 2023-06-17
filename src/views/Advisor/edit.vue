@@ -18,7 +18,7 @@ export default {
 
     const rules = reactive({
       name: [{required: true, message: '名称不能为空', trigger: 'blur'},],
-      phone: [{required: true, message: '电话不能为空', trigger: 'blur'},{min: 11, max: 11, message: '17个字符', trigger: 'blur'}],
+      phone: [{required: true, message: '电话不能为空', trigger: 'blur'},{min: 11, max: 11, message: '11个字符', trigger: 'blur'}],
     })
 
     const submitForm = (formEl) => {
