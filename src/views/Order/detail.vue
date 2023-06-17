@@ -78,7 +78,7 @@ export default {
       <hr>
       <div class="detail">
         <div>
-          <div style="display: flex;align-items: center;justify-content: center">
+          <div style="display: flex;align-items: center;">
             <label>订单编号</label><span>{{ order.orderNum }}</span>
             <img v-if="firstOwnerPath" :src="firstOwnerPath" style="height: 30px ;width: 30px"/>
           </div>
