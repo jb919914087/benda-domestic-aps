@@ -348,7 +348,7 @@ export default {
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="830px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+  <el-dialog v-model="showDialog" :title="title" width="850px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="130px" status-icon>
         <el-form-item label="车型">
@@ -399,9 +399,9 @@ export default {
         <el-form-item v-if="false" label="验证码" prop="captcha">
           <el-input v-model="ruleForm.captcha" class="custom-input"></el-input>
         </el-form-item>
-        <el-form-item label="" prop="">
-          <div style="color: red">*请填写订车用户常用的手机号，创建订单后，请及时与客户沟通登录小程序锁单。</div>
-        </el-form-item>
+        <div style="color: red;line-height: 2em">*请填写订车用户微信绑定的手机号，订单创建后，请联系客户登录【奔达摩托微信小程序】，确认配置并锁单。<br>
+          若用户未登录微信小程序查看订单，则订单无效，亦不会自动锁单。
+        </div>
       </el-form>
     </div>
     <template #footer>
