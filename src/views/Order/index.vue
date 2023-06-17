@@ -136,6 +136,7 @@ const selectStatus = (status) => {
   searchForm.status = status
   paging.curPage = 1
   getList()
+  getSum()
 }
 
 const getShop = async () => {
@@ -153,7 +154,7 @@ const getAdvisor = async () => {
 
 const search = () => {
   paging.curPage = 1
-  searchForm.status = -1
+  currentStatus.value =  searchForm.status
   getList()
   getSum()
 }
@@ -406,18 +407,17 @@ onMounted(() => {
         </el-select>
       </el-form-item>
 
-      <!--
-         <el-form-item label="状态" prop="status" v-if="showAll || shopShow">
-           <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
-             <el-option label="全部" value="-1"/>
-             <el-option label="待锁单" value="1"/>
-             <el-option label="已锁单" value="2"/>
-             <el-option label="已退款" value="3"/>
-             <el-option label="待交付" value="4"/>
-             <el-option label="已交付" value="5"/>
-           </el-select>
-         </el-form-item>
-         -->
+      <el-form-item label="状态" prop="status" v-if="showAll || shopShow">
+        <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
+          <el-option label="全部" value="-1"/>
+          <el-option label="待锁单" value="1"/>
+          <el-option label="已锁单" value="2"/>
+          <el-option label="已退款" value="3"/>
+          <el-option label="待交付" value="4"/>
+          <el-option label="已交付" value="5"/>
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="可否锁单" prop="lock" v-if="showAll">
         <el-select v-model="searchForm.lock" placeholder="请选择" clearable filterable>
           <el-option label="全部" value="-1"/>
@@ -475,14 +475,18 @@ onMounted(() => {
     </el-dropdown> -->
   </div>
   <div class="toolbar">
-    <el-button-group  v-if="showAll || shopShow">
-      <el-button :type="currentStatus === '-1'?'primary':''"  @click="selectStatus('-1')">全部（{{ pageSum["-1"] }}）</el-button>
-      <el-button :type="currentStatus === '1'?'primary':''"   @click="selectStatus('1')">待锁单（{{ pageSum["1"] }}）</el-button>
-      <el-button :type="currentStatus === '2'?'primary':''"   @click="selectStatus('2')">已锁单（{{ pageSum["2"] }}）</el-button>
-      <el-button :type="currentStatus === '4'?'primary':''"   @click="selectStatus('4')">待交付（{{ pageSum["4"] }}）</el-button>
-      <el-button :type="currentStatus === '5'?'primary':''"   @click="selectStatus('5')">已交付（{{ pageSum["5"] }}）</el-button>
-      <el-button :type="currentStatus === '3'?'primary':''"   @click="selectStatus('3')" v-if="false">已取消（{{ pageSum["3"] }}）</el-button>
-    </el-button-group>
+    <el-form>
+      <el-form-item  label="状态">
+        <el-button-group v-if="showAll || shopShow">
+          <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus('-1')">全部（{{ pageSum["-1"] }}）</el-button>
+          <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待锁单（{{ pageSum["1"] }}）</el-button>
+          <el-button :type="currentStatus === '2'?'primary':''" @click="selectStatus('2')">已锁单（{{ pageSum["2"] }}）</el-button>
+          <el-button :type="currentStatus === '4'?'primary':''" @click="selectStatus('4')">待交付（{{ pageSum["4"] }}）</el-button>
+          <el-button :type="currentStatus === '5'?'primary':''" @click="selectStatus('5')">已交付（{{ pageSum["5"] }}）</el-button>
+          <el-button :type="currentStatus === '3'?'primary':''" @click="selectStatus('3')" v-if="false">已取消（{{ pageSum["3"] }}）</el-button>
+        </el-button-group>
+      </el-form-item>
+    </el-form>
   </div>
 
   <div class="tablebar">
