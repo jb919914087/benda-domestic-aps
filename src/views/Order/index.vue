@@ -131,7 +131,21 @@ const getSum = async () => {
     }
   }
 }
+const refresh = () => {
+  getList()
+  getSum()
+}
 
+const search = () => {
+  paging.curPage = 1
+  currentStatus.value =  searchForm.status
+  getList()
+  getSum()
+}
+const reset = () => {
+  searchRef.value.resetFields()
+  search()
+}
 const selectStatus = (status) => {
   currentStatus.value = status
   searchForm.status = status
@@ -153,16 +167,7 @@ const getAdvisor = async () => {
   advisors.value = data
 }
 
-const search = () => {
-  paging.curPage = 1
-  currentStatus.value =  searchForm.status
-  getList()
-  getSum()
-}
-const reset = () => {
-  searchRef.value.resetFields()
-  search()
-}
+
 
 const selectionChange = (val) => {
   multipleSelection.value = val
@@ -573,11 +578,11 @@ onMounted(() => {
                    @current-change="currentChange" @size-change="sizeChange"/>
   </div>
 
-  <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection" @refresh="getList"/>
-  <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="currentshops" @refresh="getList"/>
-  <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="getList"/>
-  <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="getList"/>
-  <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog" @refresh="getList"/>
-  <batch ref="createBatchRef" v-model:showDialog="showBatchDialog" @refresh="getList" @showDetail="showDetail"/>
-  <delivery ref="deliveryRef" v-model:showDialog="showDeliveryDialog" @refresh="getList" :order="currentOrder" :pickupCode="currentOrderPickupCode"/>
+  <noticeLock ref="lockRef" v-model:showDialog="showDialog" :multipleSelection="multipleSelection" @refresh="refresh"/>
+  <selectShop ref="selectShopRef" v-model:showDialog="showSelectShopDialog" :order="currentOrder" :shoplist="currentshops" @refresh="refresh"/>
+  <selectConfig ref="selectConfigRef" v-model:showDialog="showSelectConfigDialog" :order="currentOrder" @refresh="refresh"/>
+  <detail ref="detailRef" v-model:showDialog="showDetailDialog" :order="currentOrder" @refresh="refresh"/>
+  <createOrder ref="createOrderRef" v-model:showDialog="showCreateOrderDialog" @refresh="refresh"/>
+  <batch ref="createBatchRef" v-model:showDialog="showBatchDialog" @refresh="refresh" @showDetail="showDetail"/>
+  <delivery ref="deliveryRef" v-model:showDialog="showDeliveryDialog" @refresh="refresh" :order="currentOrder" :pickupCode="currentOrderPickupCode"/>
 </template>
