@@ -362,7 +362,7 @@ const shopCanShow = (order) => {
   // 由当前门店创建的订单
   // 待锁单状态
   // 订单上无user_id
-  if (!order.userId
+  if ((order.userId === undefined || order.userId === null || order.userId === 0)
       && order.status === 1
       && order.shopId === shop().id) {
     return true
