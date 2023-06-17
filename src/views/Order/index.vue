@@ -463,14 +463,6 @@ onMounted(() => {
     <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="operGetOrderByPickupCode">交付</el-button>
-    <el-button-group style="padding: 3px 10px" v-if="showAll || shopShow">
-      <el-button :type="currentStatus === '-1'?'primary':''"  @click="selectStatus('-1')">全部（{{ pageSum["-1"] }}）</el-button>
-      <el-button :type="currentStatus === '1'?'primary':''"   @click="selectStatus('1')">待锁单（{{ pageSum["1"] }}）</el-button>
-      <el-button :type="currentStatus === '2'?'primary':''"   @click="selectStatus('2')">已锁单（{{ pageSum["2"] }}）</el-button>
-      <el-button :type="currentStatus === '4'?'primary':''"   @click="selectStatus('4')">待交付（{{ pageSum["4"] }}）</el-button>
-      <el-button :type="currentStatus === '5'?'primary':''"   @click="selectStatus('5')">已交付（{{ pageSum["5"] }}）</el-button>
-      <el-button :type="currentStatus === '3'?'primary':''"   @click="selectStatus('3')">已取消（{{ pageSum["3"] }}）</el-button>
-    </el-button-group>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
             批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -481,6 +473,16 @@ onMounted(() => {
             </el-dropdown-menu>
         </template>
     </el-dropdown> -->
+  </div>
+  <div class="toolbar">
+    <el-button-group  v-if="showAll || shopShow">
+      <el-button :type="currentStatus === '-1'?'primary':''"  @click="selectStatus('-1')">全部（{{ pageSum["-1"] }}）</el-button>
+      <el-button :type="currentStatus === '1'?'primary':''"   @click="selectStatus('1')">待锁单（{{ pageSum["1"] }}）</el-button>
+      <el-button :type="currentStatus === '2'?'primary':''"   @click="selectStatus('2')">已锁单（{{ pageSum["2"] }}）</el-button>
+      <el-button :type="currentStatus === '4'?'primary':''"   @click="selectStatus('4')">待交付（{{ pageSum["4"] }}）</el-button>
+      <el-button :type="currentStatus === '5'?'primary':''"   @click="selectStatus('5')">已交付（{{ pageSum["5"] }}）</el-button>
+      <el-button :type="currentStatus === '3'?'primary':''"   @click="selectStatus('3')" v-if="false">已取消（{{ pageSum["3"] }}）</el-button>
+    </el-button-group>
   </div>
 
   <div class="tablebar">
