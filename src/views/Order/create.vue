@@ -251,6 +251,7 @@ export default {
           ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
         }
       }
+      selectMotorcycleSeries()
     }
 
     const selectMotorcycleSeries = () => {
@@ -260,9 +261,6 @@ export default {
       ruleForm.value.motorcycleColor = null
       ruleForm.value.motorcycleType = null
       ruleForm.value.motorcycleConfig = null
-      ruleForm.value.package1 = false
-      ruleForm.value.package2 = false
-      ruleForm.value.package3 = false
       if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
         motorcycleTypeList.value = ["Pro", "Ultra"]
         motorcycleColorList.value = ["曜夜黑", "辰曦金", "星霁灰", "驭光蓝"]
@@ -278,7 +276,23 @@ export default {
         ruleForm.value.motorcycleType = null
         ruleForm.value.motorcycleConfig = null
       }
+      selectmotorcycleType()
 
+    }
+
+    const selectmotorcycleType = () => {
+      ruleForm.value.motorcycleConfig = "阵列式圆形排气"
+      if (ruleForm.value.motorcycleType === "Pro") {
+        motorcycleConfigList.value = ["阵列式圆形排气"]
+      } else if (ruleForm.value.motorcycleType === "Ultra") {
+        motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
+      } else {
+        motorcycleConfigList.value = null
+      }
+      selectPackage()
+    }
+
+    const selectPackage = () => {
       ruleForm.value.package1 = false
       ruleForm.value.package2 = false
       ruleForm.value.package3 = false
@@ -293,28 +307,11 @@ export default {
           break
         }
       }
-
-    }
-
-    const selectmotorcycleType = () => {
-      ruleForm.value.package1 = false
-      ruleForm.value.package2 = false
-      ruleForm.value.package3 = false
-      ruleForm.value.motorcycleConfig = "阵列式圆形排气"
-      if (ruleForm.value.motorcycleType === "Pro") {
-        motorcycleConfigList.value = ["阵列式圆形排气"]
-      } else if (ruleForm.value.motorcycleType === "Ultra") {
-        motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
-      } else {
-        motorcycleConfigList.value = null
-      }
     }
 
     const beforeDialogOpen = async () => {
       await selectAdvisor()
       await selectConfig()
-      await selectMotorcycleSeries()
-      await selectmotorcycleType()
 
     }
 
@@ -369,14 +366,14 @@ export default {
         </el-form-item>
         <el-form-item label="选装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
 
-          <el-checkbox v-if="preConfig.package1>0" v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统（+￥{{ preConfig.package1 }}）</el-checkbox>
-          <el-checkbox v-if="preConfig.package1 === 0" v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统（车主权益）</el-checkbox>
+          <el-checkbox v-if="preConfig.package1 > 0" v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统（+￥{{ preConfig.package1 }}）</el-checkbox>
+          <el-checkbox v-if="preConfig.package1 === 0" v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
 
-          <el-checkbox v-if="preConfig.package2>0" v-model="ruleForm.package2" prop="package2">定速巡航系统（+￥{{ preConfig.package2 }}）</el-checkbox>
-          <el-checkbox v-if="preConfig.package2 === 0" v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统（车主权益）</el-checkbox>
+          <el-checkbox v-if="preConfig.package2 > 0" v-model="ruleForm.package2" prop="package2">定速巡航系统（+￥{{ preConfig.package2 }}）</el-checkbox>
+          <el-checkbox v-if="preConfig.package2 === 0" v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
 
-          <el-checkbox v-if="preConfig.package3>0 && ruleForm.motorcycleType === 'Ultra'" v-model="ruleForm.package3" prop="package3">自适应电子可调悬挂系统（+￥{{ preConfig.package3 }}）</el-checkbox>
-          <el-checkbox v-else-if="preConfig.package3 === 0 && preConfig.motorcycleType === 'Ultra'" v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统（车主权益）}）</el-checkbox>
+          <el-checkbox v-if="ruleForm.motorcycleType === 'Ultra' && preConfig.package3 > 0" v-model="ruleForm.package3" prop="package3">自适应电子可调悬挂系统（+￥{{ preConfig.package3 }}）</el-checkbox>
+          <el-checkbox v-if="ruleForm.motorcycleType === 'Ultra' && preConfig.package3 === 0" v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统）</el-checkbox>
 
         </el-form-item>
         <el-form-item label="已收意向金" prop="deposit">
