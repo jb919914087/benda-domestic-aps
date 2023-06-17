@@ -117,7 +117,7 @@ export default {
             <label>订车用户</label><span>{{ order.username }} {{ order.phone }} {{ order.idCard }}</span>
           </div>
           <div>
-            <label>产品顾问</label><span>{{ order.advisorName }} {{ order.advisorPhone }}</span>
+            <label>服务顾问</label><span>{{ order.advisorName }} {{ order.advisorPhone }}</span>
           </div>
           <div>
             <label>锁单信息</label><span>{{ order.lockType === 1 ? "B锁: 截止到" : "A锁" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
