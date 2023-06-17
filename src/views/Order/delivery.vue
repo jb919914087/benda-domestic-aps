@@ -21,7 +21,7 @@ export default {
 
     const rules = reactive({
       pickupCode: [{required: true, message: '提车码格式不正确', trigger: 'blur'}, {min: 4, max: 4, message: '4个字符', trigger: 'blur'}],
-      vin: [{required: true, message: '车架号格式不正确', trigger: 'blur'}, {min: 17, max: 17, message: '17个字符', trigger: 'change'}],
+      vin: [{required: true, message: '车架号格式不正确', trigger: 'blur'}, {min: 11, max: 11, message: '17个字符', trigger: 'change'}],
     })
     const validate = (formEl, calback) => {
       formEl.validate(async (valid) => {
