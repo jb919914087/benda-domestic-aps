@@ -110,6 +110,7 @@ const getList = async () => {
 
 const getSum = async () => {
   const params = {...searchForm}
+  params.status = -1
   if (params.datetime && params.datetime.length > 1) {
     params.payStartTime = parseTime(params.datetime[0])
     params.payEndTime = parseTime(params.datetime[1])
