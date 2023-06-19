@@ -368,9 +368,10 @@ const shopCanShow = (order) => {
   // 由当前门店创建的订单
   // 待锁单状态
   // 订单上无user_id
+  const shopId = shop()?shop().id:null
   if ((order.userId === undefined || order.userId === null || order.userId === 0)
       && order.status === 1
-      && order.shopId === shop().id) {
+      && order.shopId === shopId) {
     return true
   }
   return false
@@ -413,7 +414,8 @@ onMounted(() => {
         </el-select>
       </el-form-item>
 
-      <el-form-item label="状态" prop="status" v-if="showAll || shopShow">
+<!--
+      <el-form-item label="状态" prop="status" v-if="showAll || shopShow" >
         <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
           <el-option label="全部" value="-1"/>
           <el-option label="待锁单" value="1"/>
@@ -423,6 +425,7 @@ onMounted(() => {
           <el-option label="已交付" value="5"/>
         </el-select>
       </el-form-item>
+-->
 
       <el-form-item label="可否锁单" prop="lock" v-if="showAll">
         <el-select v-model="searchForm.lock" placeholder="请选择" clearable filterable>
@@ -456,18 +459,17 @@ onMounted(() => {
             end-placeholder="结束时间"
         />
       </el-form-item>
-      <el-form-item>
-        <el-button type="primary" icon="search" @click="search">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button v-if="( showAll )" type="primary" icon="search" @click="showBatch">批量出厂</el-button>
-      </el-form-item>
+
     </el-form>
   </div>
 
   <div class="toolbar">
     <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
+    <el-button v-if="( showAll )" type="primary" icon="search" @click="showBatch">批量出厂</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="operGetOrderByPickupCode">交付</el-button>
+    <el-button type="primary" icon="search" @click="search">筛选</el-button>
+    <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
     <el-button v-if="( showAll || shopShow )" type="primary" icon="Top" @click="operExport">导出</el-button>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
