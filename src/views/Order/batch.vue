@@ -241,6 +241,7 @@ export default {
   margin: 10px 10px 10px 0;
   border-radius: 10px;
   padding: 15px;
+  overflow-y:auto
 }
 
 .batchContent .sumInfo >div {
