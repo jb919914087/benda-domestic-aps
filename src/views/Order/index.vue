@@ -24,7 +24,7 @@ const shopShow = ref()
 shopShow.value = isShop()
 
 const searchRef = ref(null)
-const searchForm = reactive({})
+const searchForm = reactive({status:"-1"})
 const showDialog = ref(false)
 const lockRef = ref(null)
 
@@ -55,6 +55,7 @@ const currentOrder = ref(null)
 const currentOrderPickupCode = ref(null)
 const pageSum = ref({"-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0})
 const currentStatus = ref("-1")
+
 const statusMap = {
   '-1': '全部',
   '0': '待支付',
@@ -484,7 +485,7 @@ onMounted(() => {
   </div>
   <div class="toolbar">
     <el-form>
-      <el-form-item  label="状态">
+      <el-form-item  label="">
         <el-button-group v-if="showAll || shopShow">
           <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus('-1')">全部（{{ pageSum["-1"] }}）</el-button>
           <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待锁单（{{ pageSum["1"] }}）</el-button>
