@@ -561,8 +561,7 @@ onMounted(() => {
           <el-button-group size="small">
           </el-button-group>
           <view style="display: flex;flex-flow: wrap;">
-            <el-button class="el-button-c" v-if="( showAll || shopCanShow(scope.row)) && (scope.row.status === 0 || scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 4 || scope.row.status === 5 )" type="primary" plain
-                       @click="operCancel(scope.row.id)">取消
+            <el-button class="el-button-c" v-if="( showAll || shopCanShow(scope.row)) && (scope.row.status !== 3)" type="primary" plain @click="operCancel(scope.row.id)">取消
             </el-button>
             <el-button class="el-button-c" v-if="( showAll) && scope.row.status === 2" type="primary" plain @click="operWaitDelivery(scope.row)">出厂</el-button>
             <el-button class="el-button-c" v-if="( showAll || shopShow ) && (scope.row.status === 4)" type="primary" plain @click="operDoDelivery(scope.row)">交付</el-button>
