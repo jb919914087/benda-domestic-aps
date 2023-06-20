@@ -9,8 +9,8 @@ axios.defaults.headers["Content-Type"] = "application/json;charset=utf-8";
 // 创建axios实例
 export const service = axios.create({
 	baseURL: import.meta.env.VITE_APP_BASE_API,
-	// 超时
-	timeout: 1000 * 15,
+	// 超时 5分钟
+	timeout: 1000 * 60 * 5,
 });
 
 // request拦截器
