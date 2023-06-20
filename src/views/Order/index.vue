@@ -465,12 +465,12 @@ onMounted(() => {
   </div>
 
   <div class="toolbar">
+    <el-button type="primary" icon="search" @click="search">筛选</el-button>
+    <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
     <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
     <el-button v-if="( showAll )" type="primary" icon="search" @click="showBatch">批量出厂</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
     <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="operGetOrderByPickupCode">交付</el-button>
-    <el-button type="primary" icon="search" @click="search">筛选</el-button>
-    <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
     <el-button v-if="( showAll || shopShow )" type="primary" icon="Top" @click="operExport">导出</el-button>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>

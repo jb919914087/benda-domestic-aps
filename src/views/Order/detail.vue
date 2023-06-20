@@ -143,7 +143,7 @@ export default {
           <span>{{ r.createTime }}</span>
           <span>{{ r.operateName }}</span>
           <span>{{ r.operateType }}</span>
-          <span class="content" v-html="r.content "></span>
+          <span class="content" v-html="r.content.replaceAll('null','').replaceAll('-1.00','') "></span>
         </div>
       </div>
     </div>
