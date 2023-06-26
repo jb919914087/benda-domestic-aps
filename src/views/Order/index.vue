@@ -24,7 +24,7 @@ const shopShow = ref()
 shopShow.value = isShop()
 
 const searchRef = ref(null)
-const searchForm = reactive({status:"-1"})
+const searchForm = reactive({status: "-1"})
 const showDialog = ref(false)
 const lockRef = ref(null)
 
@@ -88,15 +88,26 @@ const getList = async () => {
   tableDataOri.value = []
   tableData.value = []
   const params = {...searchForm}
-  if (params.datetime && params.datetime.length > 1) {
-    params.payStartTime = parseTime(params.datetime[0])
-    params.payEndTime = parseTime(params.datetime[1])
-    params.datetime = undefined
+  if (params.payTime && params.payTime.length > 1) {
+    params.payStartTime = parseTime(params.payTime[0])
+    params.payEndTime = parseTime(params.payTime[1])
+    params.payTime = undefined
   }
-  if (params.locktime && params.locktime.length > 1) {
-    params.lockStartTime = parseTime(params.locktime[0])
-    params.lockEndTime = parseTime(params.locktime[1])
-    params.locktime = undefined
+  /*if (params.lockTime && params.lockTime.length > 1) {
+    params.lockStartTime = parseTime(params.lockTime[0])
+    params.lockEndTime = parseTime(params.lockTime[1])
+    params.lockTime = undefined
+  }
+*/
+  if (params.lockTime && params.lockTime.length > 1) {
+    params.startLockTime = parseTime(params.lockTime[0])
+    params.endLockTime = parseTime(params.lockTime[1])
+    params.lockTime = undefined
+  }
+  if (params.createTime && params.createTime.length > 1) {
+    params.startCreateTime = parseTime(params.createTime[0])
+    params.endCreateTime = parseTime(params.createTime[1])
+    params.createTime = undefined
   }
   // 接口请求
   const {curPage, pageSize} = paging
@@ -112,15 +123,25 @@ const getList = async () => {
 const getSum = async () => {
   const params = {...searchForm}
   params.status = -1
-  if (params.datetime && params.datetime.length > 1) {
-    params.payStartTime = parseTime(params.datetime[0])
-    params.payEndTime = parseTime(params.datetime[1])
-    params.datetime = undefined
+  if (params.payTime && params.payTime.length > 1) {
+    params.payStartTime = parseTime(params.payTime[0])
+    params.payEndTime = parseTime(params.payTime[1])
+    params.payTime = undefined
   }
-  if (params.locktime && params.locktime.length > 1) {
-    params.lockStartTime = parseTime(params.locktime[0])
-    params.lockEndTime = parseTime(params.locktime[1])
-    params.locktime = undefined
+/*  if (params.lockTime && params.lockTime.length > 1) {
+    params.lockStartTime = parseTime(params.lockTime[0])
+    params.lockEndTime = parseTime(params.lockTime[1])
+    params.lockTime = undefined
+  }*/
+  if (params.lockTime && params.lockTime.length > 1) {
+    params.startLockTime = parseTime(params.lockTime[0])
+    params.endLockTime = parseTime(params.lockTime[1])
+    params.lockTime = undefined
+  }
+  if (params.createTime && params.createTime.length > 1) {
+    params.startCreateTime = parseTime(params.createTime[0])
+    params.endCreateTime = parseTime(params.createTime[1])
+    params.createTime = undefined
   }
   // 接口请求
   const {data} = await sum({...params})
@@ -139,12 +160,18 @@ const refresh = () => {
 
 const search = () => {
   paging.curPage = 1
-  currentStatus.value =  searchForm.status
+  currentStatus.value = searchForm.status
   getList()
   getSum()
 }
 const reset = () => {
   searchRef.value.resetFields()
+  // 无法把空间中的第一时间置空 ，需要高改控件
+  // searchRef.value.createTime = null
+  // searchRef.value.lockTime = null
+  // searchRef.value.payTime = null
+
+
   search()
 }
 const selectStatus = (status) => {
@@ -167,7 +194,6 @@ const getAdvisor = async () => {
   const {data} = await getAdvisorList({shopId: shop().id})
   advisors.value = data
 }
-
 
 
 const selectionChange = (val) => {
@@ -205,16 +231,28 @@ const operCancel = (id) => {
 
 const operExport = async () => {
   const params = {...searchForm}
-  if (params.datetime && params.datetime.length > 1) {
-    params.payStartTime = parseTime(params.datetime[0])
-    params.payEndTime = parseTime(params.datetime[1])
-    params.datetime = undefined
+  if (params.payTime && params.payTime.length > 1) {
+    params.payStartTime = parseTime(params.payTime[0])
+    params.payEndTime = parseTime(params.payTime[1])
+    params.payTime = undefined
   }
-  if (params.locktime && params.locktime.length > 1) {
-    params.lockStartTime = parseTime(params.locktime[0])
-    params.lockEndTime = parseTime(params.locktime[1])
-    params.locktime = undefined
+/*  if (params.lockTime && params.lockTime.length > 1) {
+    params.lockStartTime = parseTime(params.lockTime[0])
+    params.lockEndTime = parseTime(params.lockTime[1])
+    params.lockTime = undefined
+  }*/
+
+  if (params.lockTime && params.lockTime.length > 1) {
+    params.startLockTime = parseTime(params.lockTime[0])
+    params.endLockTime = parseTime(params.lockTime[1])
+    params.lockTime = undefined
   }
+  if (params.createTime && params.createTime.length > 1) {
+    params.startCreateTime = parseTime(params.createTime[0])
+    params.endCreateTime = parseTime(params.createTime[1])
+    params.createTime = undefined
+  }
+
   const res = await orderExport(params)
   const link = document.createElement('a')
   //定义文件名
@@ -369,7 +407,7 @@ const shopCanShow = (order) => {
   // 由当前门店创建的订单
   // 待锁单状态
   // 订单上无user_id
-  const shopId = shop()?shop().id:null
+  const shopId = shop() ? shop().id : null
   if ((order.userId === undefined || order.userId === null || order.userId === 0)
       && order.status === 1
       && order.shopId === shopId) {
@@ -415,18 +453,18 @@ onMounted(() => {
         </el-select>
       </el-form-item>
 
-<!--
-      <el-form-item label="状态" prop="status" v-if="showAll || shopShow" >
-        <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
-          <el-option label="全部" value="-1"/>
-          <el-option label="待锁单" value="1"/>
-          <el-option label="已锁单" value="2"/>
-          <el-option label="已退款" value="3"/>
-          <el-option label="待交付" value="4"/>
-          <el-option label="已交付" value="5"/>
-        </el-select>
-      </el-form-item>
--->
+      <!--
+            <el-form-item label="状态" prop="status" v-if="showAll || shopShow" >
+              <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
+                <el-option label="全部" value="-1"/>
+                <el-option label="待锁单" value="1"/>
+                <el-option label="已锁单" value="2"/>
+                <el-option label="已退款" value="3"/>
+                <el-option label="待交付" value="4"/>
+                <el-option label="已交付" value="5"/>
+              </el-select>
+            </el-form-item>
+      -->
 
       <el-form-item label="可否锁单" prop="lock" v-if="showAll">
         <el-select v-model="searchForm.lock" placeholder="请选择" clearable filterable>
@@ -442,24 +480,47 @@ onMounted(() => {
           <el-option label="未绑定" value="0"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="支付时间" prop="datetime" v-if="showAll">
+      <el-form-item label="支付时间" prop="payTime" v-if="showAll">
         <el-date-picker
-            v-model="searchForm.datetime"
+            v-model="searchForm.payTime"
             type="datetimerange"
             range-separator="-"
             start-placeholder="开始时间"
             end-placeholder="结束时间"
         />
       </el-form-item>
-      <el-form-item label="锁单开始" prop="locktime" v-if="showAll">
+      <!--      <el-form-item label="锁单开始" prop="lockTime" v-if="showAll">
+              <el-date-picker
+                  v-model="searchForm.lockTime"
+                  type="datetimerange"
+                  range-separator="-"
+                  start-placeholder="开始时间"
+                  end-placeholder="结束时间"
+              />
+            </el-form-item>-->
+
+
+      <el-form-item label="锁单时间" prop="lockTime" v-if="showAll">
         <el-date-picker
-            v-model="searchForm.locktime"
+            v-model="searchForm.lockTime"
             type="datetimerange"
             range-separator="-"
             start-placeholder="开始时间"
             end-placeholder="结束时间"
         />
       </el-form-item>
+
+
+      <el-form-item label="创建时间" prop="createTime" v-if="showAll">
+        <el-date-picker
+            v-model="searchForm.createTime"
+            type="datetimerange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+        />
+      </el-form-item>
+
 
     </el-form>
   </div>
@@ -485,7 +546,7 @@ onMounted(() => {
   </div>
   <div class="toolbar">
     <el-form>
-      <el-form-item  label="">
+      <el-form-item label="">
         <el-button-group v-if="showAll || shopShow">
           <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus('-1')">全部（{{ pageSum["-1"] }}）</el-button>
           <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待锁单（{{ pageSum["1"] }}）</el-button>
