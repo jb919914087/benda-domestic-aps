@@ -1,6 +1,6 @@
 <script setup>
 import {shopList} from '@/api/order'
-import {list, drive, cancel} from '@/api/drive'
+import {list, drive, cancel, view} from '@/api/drive'
 import {Constants,desc} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {isAdmin, isCustomer, isShop} from "@/utils/auth";
@@ -26,8 +26,8 @@ const tableData = ref([])
 const multipleSelection = ref([])
 const statusMap = {
   '-1': '全部',
-  '0': '待试驾',
-  '1': '已试驾',
+  '0': '待处理',
+  '1': '已处理',
   '2': '已取消',
 }
 
@@ -77,6 +77,25 @@ const currentChange = () => {
 // 每页显示条数变化
 const sizeChange = () => {
   getList()
+}
+
+const operView = (id) => {
+  ElMessageBox.confirm(
+      '确定要查看手机号吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    const ids = id || multipleSelection.value.map(m => m.id).join(',')
+    const {message} = await view(ids)
+    ElMessage.success(message)
+    multipleSelection.value = []
+    getList()
+  }).catch(() => {
+  })
 }
 
 const operDrive = (id) => {
@@ -132,8 +151,8 @@ onMounted(() => {
       <el-form-item label="状态" prop="status">
         <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
           <el-option label="全部" value="-1"/>
-          <el-option label="待试驾" value="0"/>
-          <el-option label="已试驾" value="1"/>
+          <el-option label="待处理" value="0"/>
+          <el-option label="已处理" value="1"/>
           <el-option label="已取消" value="2"/>
         </el-select>
       </el-form-item>
@@ -185,8 +204,12 @@ onMounted(() => {
           <el-button-group size="small">
           </el-button-group>
           <view  style="display: flex;flex-flow: wrap;">
+            <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operView(scope.row.id)">查看手机号</el-button>
+            <!--
             <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operDrive(scope.row.id)">完成驾驶</el-button>
             <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operCancel(scope.row.id)">取消驾驶</el-button>
+            -->
+
           </view>
         </template>
       </el-table-column>

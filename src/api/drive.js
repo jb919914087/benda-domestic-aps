@@ -12,13 +12,24 @@ export const cancel = async (id) => {
 	})
 }
 /**
- * 取消
+ * 试驾
  *
  * @returns
  */
 export const drive = async (id) => {
 	return await request({
 		url: `/drive/drive/${id}`,
+		method: "get"
+	})
+}
+/**
+ * 查看
+ *
+ * @returns
+ */
+export const view = async (id) => {
+	return await request({
+		url: `/drive/view/${id}`,
 		method: "get"
 	})
 }
