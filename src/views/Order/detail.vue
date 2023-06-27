@@ -123,6 +123,7 @@ export default {
             <label>锁单信息</label><span>{{ order.lockType === 1 ? "B锁: 截止到" : "A锁" }} {{ order.lockStartTime }} {{ order.lockEndTime }}</span>
           </div>
           <div>
+            <label>实际车主</label><span> {{ order.ownerUserName }}  {{ order.ownerPhone }}</span>
           </div>
         </div>
         <div>
