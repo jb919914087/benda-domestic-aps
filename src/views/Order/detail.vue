@@ -125,6 +125,9 @@ export default {
           <div>
             <label>实际车主</label><span> {{ order.ownerUserName }}  {{ order.ownerPhone }}</span>
           </div>
+          <div>
+            <label>交付时间</label><span> {{ order.deliveryTime }}</span>
+          </div>
         </div>
         <div>
           <div>
