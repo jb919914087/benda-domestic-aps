@@ -500,7 +500,7 @@ onMounted(() => {
             </el-form-item>-->
 
 
-      <el-form-item label="锁单时间" prop="lockTime" v-if="showAll">
+      <el-form-item label="锁单时间" prop="lockTime">
         <el-date-picker
             v-model="searchForm.lockTime"
             type="datetimerange"
@@ -511,7 +511,7 @@ onMounted(() => {
       </el-form-item>
 
 
-      <el-form-item label="创建时间" prop="createTime" v-if="showAll">
+      <el-form-item label="创建时间" prop="createTime">
         <el-date-picker
             v-model="searchForm.createTime"
             type="datetimerange"
