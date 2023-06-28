@@ -42,6 +42,7 @@ export default {
         recordList.value = data
       }
       {//url
+        firstOwnerPath.value = null
         if (props.order.status === 2
             || props.order.status === 4
             || props.order.status === 5) {
