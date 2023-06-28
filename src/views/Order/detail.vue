@@ -185,14 +185,14 @@ export default {
 }
 
 .content .record span {
-  padding: 10px;
+  padding: 5px 5px 0 5px ;
   width: 200px;
   display: inline-block;
 }
 
 .content .record .content {
-  padding: 10px;
-  width: 500px;
+  padding: 5px 5px 20px 5px;
+  width: 100%;
   display: inline-block;
 }
 </style>
