@@ -1,7 +1,8 @@
 <script>
 import {ref, reactive} from 'vue'
-import {updateOrderConfig} from '@/api/order'
+import {allCurrentSale, updateOrderConfig} from '@/api/order'
 import {Constants} from '@/api/Constants'
+import {shop} from "@/utils/auth";
 
 export default {
   props: ['showDialog', 'order'],
@@ -19,17 +20,52 @@ export default {
       motorcycleSeries: Constants.MotorcycleSeries_HQ500,
       motorcycleType: null
     })
+
     const rules = reactive({})
+    const preConfig = ref({})
+    const configList = ref([])
+
+
+    const selectPackage = () => {
+      ruleForm.value.package1 = preConfig.value.package1 === 0
+      ruleForm.value.package2 = preConfig.value.package2 === 0
+      ruleForm.value.package3 = preConfig.value.package3 === 0
+      if (ruleForm.value.motorcycleType === "Pro") {
+        ruleForm.value.package3 = false
+      }
+    }
+
 
     const submitForm = (formEl) => {
       if (!formEl) return
       formEl.validate(async (valid) => {
         if (valid) {
+
+          if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+            ruleForm.value.package1 = -1
+            ruleForm.value.package2 = -1
+            ruleForm.value.package3 = -1
+            ruleForm.value.package4 = -1
+            ruleForm.value.motorcycleType = null
+            ruleForm.value.motorcycleConfig = null
+          }
+
+          if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
+            ruleForm.value.package1 = ruleForm.value.package1 === true ? preConfig.value.package1 : -1
+            ruleForm.value.package2 = ruleForm.value.package2 === true ? preConfig.value.package2 : -1
+            ruleForm.value.package3 = ruleForm.value.package3 === true ? preConfig.value.package3 : -1
+            ruleForm.value.package4 = ruleForm.value.motorcycleColor === "驭光蓝" ? preConfig.value.package4 : -1
+          }
+
           const {message} = await updateOrderConfig({
             id: props.order.id,
             motorcycleType: ruleForm.value.motorcycleType,
             motorcycleColor: ruleForm.value.motorcycleColor,
-            motorcycleConfig: ruleForm.value.motorcycleConfig
+            motorcycleConfig: ruleForm.value.motorcycleConfig,
+            package1: ruleForm.value.package1,
+            package2: ruleForm.value.package2,
+            package3: ruleForm.value.package3,
+            package4: ruleForm.value.package4
           })
           ElMessage.success(message)
           handleClose()
@@ -49,22 +85,38 @@ export default {
       resetForm(ruleFormRef.value)
       emit('update:showDialog', false)
     }
-    const beforeDialogOpen = () => {
+    const beforeDialogOpen = async () => {
       const order = props.order
       title.value = "修改配置 " + order.motorcycleSeries
       ruleForm.value.motorcycleColor = order.motorcycleColor
       ruleForm.value.motorcycleConfig = order.motorcycleConfig
       ruleForm.value.motorcycleSeries = order.motorcycleSeries
       ruleForm.value.motorcycleType = order.motorcycleType
+
+      const {data} = await allCurrentSale()
+      configList.value = data
+      for (const c of configList.value) {
+        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
+          preConfig.value = c;
+          break
+        }
+      }
+      ruleForm.value.package1 = order.package1 >= 0
+      ruleForm.value.package2 = order.package2 >= 0
+      ruleForm.value.package3 = order.package3 >= 0
+      ruleForm.value.package4 = order.package4 >= 0
+
     }
     return {
       handleClose,
       title,
       ruleFormRef,
       ruleForm,
+      preConfig,
       submitForm,
       resetForm,
       rules,
+      selectPackage,
       beforeDialogOpen,
       Constants
     }
@@ -81,7 +133,7 @@ export default {
       <div class="elForm" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
         <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
           <el-form-item label="版本" prop="motorcycleType">
-            <el-radio-group v-model="ruleForm.motorcycleType">
+            <el-radio-group v-model="ruleForm.motorcycleType" @change="selectPackage">
               <el-radio label="Pro"></el-radio>
               <el-radio label="Ultra"></el-radio>
             </el-radio-group>
@@ -100,6 +152,20 @@ export default {
               <el-radio label="一体式矩形排气" v-if="ruleForm.motorcycleType === 'Ultra' "></el-radio>
             </el-radio-group>
           </el-form-item>
+          <el-form-item label="选装包">
+
+            <el-checkbox v-if="preConfig.package1 > 0" v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统（+￥{{ preConfig.package1 }}）</el-checkbox>
+            <el-checkbox v-if="preConfig.package1 === 0" v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
+
+            <el-checkbox v-if="ruleForm.motorcycleType === 'Ultra' && preConfig.package3 > 0" v-model="ruleForm.package3" prop="package3">自适应电子可调悬挂系统（+￥{{ preConfig.package3 }}）</el-checkbox>
+            <el-checkbox v-if="ruleForm.motorcycleType === 'Ultra' && preConfig.package3 === 0" v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统）</el-checkbox>
+
+            <el-checkbox v-if="preConfig.package2 > 0" v-model="ruleForm.package2" prop="package2">定速巡航系统（+￥{{ preConfig.package2 }}）</el-checkbox>
+            <el-checkbox v-if="preConfig.package2 === 0" v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
+
+          </el-form-item>
+
+
         </el-form>
       </div>
       <div class="elForm" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_JJL450">
