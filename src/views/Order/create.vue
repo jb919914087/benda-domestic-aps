@@ -304,6 +304,9 @@ export default {
           ruleForm.value.package1 = preConfig.value.package1 === 0
           ruleForm.value.package2 = preConfig.value.package2 === 0
           ruleForm.value.package3 = preConfig.value.package3 === 0
+          if (ruleForm.value.motorcycleType === "Pro"){
+            ruleForm.value.package3 = false
+          }
           break
         }
       }
