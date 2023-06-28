@@ -33,6 +33,7 @@ export default {
       if (ruleForm.value.motorcycleType === "Pro") {
         ruleForm.value.package3 = false
       }
+      ruleForm.value.motorcycleConfig = '阵列式圆形排气'
     }
 
 
@@ -129,7 +130,7 @@ export default {
   <div>
 
 
-    <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+    <el-dialog v-model="showDialog" :title="title" width="50%" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
       <div class="elForm" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
         <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
           <el-form-item label="版本" prop="motorcycleType">
