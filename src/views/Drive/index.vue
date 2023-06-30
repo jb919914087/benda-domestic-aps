@@ -193,6 +193,7 @@ onMounted(() => {
 
       <el-table-column label="实际驾驶时间" prop="driveTime"/>
       <el-table-column label="申请时间" prop="applyTime"/>
+      <el-table-column label="更新时间" prop="updateTime"/>
       <el-table-column label="状态">
         <template #default="scope">
           <div>{{ statusMap[scope.row.status] }}</div>
