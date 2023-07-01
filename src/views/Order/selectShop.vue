@@ -55,12 +55,16 @@ export default {
       emit('update:showDialog', false)
     }
 
-    const beforeDialogOpen = () => {
+    const beforeDialogOpen = async () => {
       const order = props.order
       ruleForm.value.shopId = order.shopId
       ruleForm.value.shopName = order.shopName
       ruleForm.value.advisorId = order.advisorId
       ruleForm.value.advisorName = order.advisorName
+      const {data} = await getAdvisorList({
+        shopId: ruleForm.value.shopId
+      })
+      advisorList.value = data
     }
     return {
       handleClose,
