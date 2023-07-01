@@ -1,6 +1,6 @@
 <script>
 import {ref, reactive} from 'vue'
-import {allCurrentSale, updateOrderConfig} from '@/api/order'
+import {allCurrentSale, getSaleConfig, updateOrderConfig} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {shop} from "@/utils/auth";
 
@@ -94,14 +94,15 @@ export default {
       ruleForm.value.motorcycleSeries = order.motorcycleSeries
       ruleForm.value.motorcycleType = order.motorcycleType
 
-      const {data} = await allCurrentSale()
-      configList.value = data
-      for (const c of configList.value) {
-        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-          preConfig.value = c;
-          break
-        }
-      }
+      const {data} = await getSaleConfig({id:order.preSaleId})
+      preConfig.value = data
+      // configList.value = data
+      // for (const c of configList.value) {
+      //   if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
+      //     preConfig.value = c;
+      //     break
+      //   }
+      // }
       ruleForm.value.package1 = order.package1 >= 0
       ruleForm.value.package2 = order.package2 >= 0
       ruleForm.value.package3 = order.package3 >= 0

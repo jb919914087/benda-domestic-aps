@@ -196,6 +196,14 @@ export const allCurrentSale = async () => {
 	})
 }
 
+export const getSaleConfig = async (params) => {
+	return await request({
+		url: `/preSaleOrder/getSaleConfig`,
+		method: "get",
+		params
+	})
+}
+
 export const sendVcode = async (data) => {
 	return await request({
 		url: "/preSaleOrder/sendVcode",
