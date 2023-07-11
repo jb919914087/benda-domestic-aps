@@ -1,6 +1,7 @@
 import axios from "axios";
 // prettier-ignore
 import { getToken } from "@/utils/auth";
+import {getUrlParam} from "@/utils";
 let loading = null
 
 // prettier-ignore
@@ -51,8 +52,10 @@ service.interceptors.response.use((res) => {
 		if (code === '401') {
 			// ...注销登录并跳转到登录页
 			ElMessage.error(msg)
-			location.href = location.origin + location.pathname + '#/login'
-             // prettier-ignore
+			if(!getUrlParam("token")){
+				location.href = location.origin + location.pathname + '#/login'
+			}
+            // prettier-ignore
 			return Promise.reject("权限不足，或者会话已过期，请重新登录。");
 		} else if (code !== '1') {
 			ElMessage({

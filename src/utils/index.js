@@ -1,3 +1,6 @@
+import {login} from "@/api/login";
+import {setToken} from "@/utils/auth";
+
 /**
  * Parse the time to string
  * @param {(Object|string|number)} time
@@ -112,3 +115,24 @@ export const getUrlParam = (name) => {
   }
   return null
 }
+
+/**
+ * 自动登录，适配dms
+ */
+export const autologin = () => {
+  const url = window.location.href
+  setTimeout(async () => {
+    const token = getUrlParam("token")
+    if (token) {
+      const {data} = await login({token: token})
+      setToken(data.token)
+      localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
+      localStorage.setItem('loginShop', JSON.stringify(data.shop))
+      localStorage.setItem('advisor', JSON.stringify(data.advisor))
+      localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
+      localStorage.setItem('permissions', JSON.stringify(data.permissions))
+      window.location.href = url
+    }
+  }, 100)
+}
+
