@@ -1,9 +1,9 @@
 <script setup>
 import {shopList} from '@/api/order'
 import {list, drive, cancel, view} from '@/api/drive'
-import {Constants,desc} from '@/api/Constants'
+import {Constants, desc, hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {isAdmin, isCustomer, isShop} from "@/utils/auth";
+import {isAdmin, isAdvisor, isCustomer, isDealer, isShop} from "@/utils/auth";
 import {View} from "@element-plus/icons-vue";
 
 const showAll = ref()
@@ -14,6 +14,19 @@ kfShow.value = isCustomer()
 
 const shopShow = ref()
 shopShow.value = isShop()
+
+const advisorShow = ref()
+advisorShow.value = isAdvisor()
+
+
+const dealerShow = ref()
+dealerShow.value = isDealer()
+
+
+const has = hasPermission
+const p = PermissionConstants
+
+
 
 
 const searchRef = ref(null)
@@ -156,7 +169,7 @@ onMounted(() => {
           <el-option label="已取消" value="2"/>
         </el-select>
       </el-form-item>
-      <el-form-item v-if="showAll" label="门店名称" prop="shopId">
+      <el-form-item v-if="showAll || dealerShow " label="门店名称" prop="shopId">
         <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
         </el-select>
@@ -205,12 +218,11 @@ onMounted(() => {
           <el-button-group size="small">
           </el-button-group>
           <view  style="display: flex;flex-flow: wrap;">
-            <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operView(scope.row.id)">查看手机号</el-button>
+            <el-button class="el-button-c" v-if="has(p.DrivePhone) && scope.row.status === 0" type="primary" plain @click="operView(scope.row.id)">查看手机号</el-button>
             <!--
             <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operDrive(scope.row.id)">完成驾驶</el-button>
             <el-button class="el-button-c" v-if="scope.row.status === 0" type="primary" plain @click="operCancel(scope.row.id)">取消驾驶</el-button>
             -->
-
           </view>
         </template>
       </el-table-column>

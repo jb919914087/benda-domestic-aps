@@ -1,6 +1,6 @@
 <script setup>
 import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode, sum} from '@/api/order'
-import {Constants} from '@/api/Constants'
+import {Constants, hasPermission, PermissionConstants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {onMounted, reactive, ref} from 'vue';
 import noticeLock from './noticeLock.vue'
@@ -10,7 +10,7 @@ import detail from './detail.vue'
 import createOrder from './create.vue'
 import batch from './batch.vue'
 import delivery from './delivery.vue'
-import {isShop, isAdmin, isCustomer, shop} from '../../utils/auth'
+import {isShop, isAdmin, isCustomer, shop, isAdvisor, isDealer} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
 
@@ -22,6 +22,18 @@ kfShow.value = isCustomer()
 
 const shopShow = ref()
 shopShow.value = isShop()
+
+const advisorShow = ref()
+advisorShow.value = isAdvisor()
+
+
+const dealerShow = ref()
+dealerShow.value = isDealer()
+
+
+const has = hasPermission
+const p = PermissionConstants
+
 
 const searchRef = ref(null)
 const searchForm = reactive({status: "-1"})
@@ -429,7 +441,7 @@ onMounted(() => {
       <el-form-item label="搜索" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="订单编号/用户姓名/手机号/身份证号" style="width: 270px;"/>
       </el-form-item>
-      <el-form-item label="交付门店" prop="shopId" v-if="showAll">
+      <el-form-item label="交付门店" prop="shopId" v-if="showAll || dealerShow">
         <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
         </el-select>
@@ -444,7 +456,7 @@ onMounted(() => {
         <el-input v-model="searchForm.code" placeholder="请输入"/>
         <!-- <el-select v-model="searchForm.code" placeholder="请选择" clearable filterable></el-select> -->
       </el-form-item>
-      <el-form-item label="车系" prop="status" v-if="showAll || shopShow">
+      <el-form-item label="车系" prop="status" v-if="showAll || shopShow || advisorShow || dealerShow">
         <el-select v-model="searchForm.motorcycleSeries" placeholder="请选择" clearable filterable>
           <el-option label="全部" value=""/>
           <el-option :label="Constants.MotorcycleSeries_HQ500" :value="Constants.MotorcycleSeries_HQ500"/>
@@ -528,11 +540,11 @@ onMounted(() => {
   <div class="toolbar">
     <el-button type="primary" icon="search" @click="search">筛选</el-button>
     <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-    <el-button v-if="( showAll )" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
-    <el-button v-if="( showAll )" type="primary" icon="search" @click="showBatch">批量出厂</el-button>
-    <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
-    <el-button v-if="( shopShow )" type="primary" icon="DocumentAdd" @click="operGetOrderByPickupCode">交付</el-button>
-    <el-button v-if="( showAll || shopShow )" type="primary" icon="Top" @click="operExport">导出</el-button>
+    <el-button v-if="has(p.OrderLockNotify)" type="primary" icon="Lock" @click="setLockOrder">通知锁单</el-button>
+    <el-button v-if="has(p.OrderBatchExfactory)" type="primary" icon="search" @click="showBatch">批量出厂</el-button>
+    <el-button v-if="has(p.OrderCreate)" type="primary" icon="DocumentAdd" @click="showCreateOrder">创建订单</el-button>
+    <el-button v-if="has(p.OrderDelivery)" type="primary" icon="DocumentAdd" @click="operGetOrderByPickupCode">交付</el-button>
+    <el-button v-if="has(p.OrderExport)" type="primary" icon="Top" @click="operExport">导出</el-button>
     <!-- <el-dropdown @command="handleCommand">
         <el-button>
             批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
@@ -547,7 +559,7 @@ onMounted(() => {
   <div class="toolbar">
     <el-form>
       <el-form-item label="">
-        <el-button-group v-if="showAll || shopShow">
+        <el-button-group>
           <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus('-1')">全部（{{ pageSum["-1"] }}）</el-button>
           <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待锁单（{{ pageSum["1"] }}）</el-button>
           <el-button :type="currentStatus === '2'?'primary':''" @click="selectStatus('2')">已锁单（{{ pageSum["2"] }}）</el-button>
@@ -623,12 +635,12 @@ onMounted(() => {
           <el-button-group size="small">
           </el-button-group>
           <view style="display: flex;flex-flow: wrap;">
-            <el-button class="el-button-c" v-if="( showAll || shopCanShow(scope.row)) && (scope.row.status !== 3)" type="primary" plain @click="operCancel(scope.row.id)">取消
+            <el-button class="el-button-c" v-if="( has(p.OrderCancel) || shopCanShow(scope.row)) && (scope.row.status !== 3)" type="primary" plain @click="operCancel(scope.row.id)">取消
             </el-button>
-            <el-button class="el-button-c" v-if="( showAll) && scope.row.status === 2" type="primary" plain @click="operWaitDelivery(scope.row)">出厂</el-button>
-            <el-button class="el-button-c" v-if="( showAll || shopShow ) && (scope.row.status === 4)" type="primary" plain @click="operDoDelivery(scope.row)">交付</el-button>
-            <el-button class="el-button-c" v-if="( showAll || kfShow ||  shopCanShow(scope.row)) && (scope.row.status !== 3)" type="primary" plain @click="showSelectConfig(scope.row)">修改配置</el-button>
-            <el-button class="el-button-c" v-if="( showAll || kfShow ) && (scope.row.status !== 3)" type="primary" plain @click="showSelectShop(scope.row)">修改门店</el-button>
+            <el-button class="el-button-c" v-if="( has(p.OrderExfactory) ) && scope.row.status === 2" type="primary" plain @click="operWaitDelivery(scope.row)">出厂</el-button>
+            <el-button class="el-button-c" v-if="(has(p.OrderDelivery) ) && (scope.row.status === 4)" type="primary" plain @click="operDoDelivery(scope.row)">交付</el-button>
+            <el-button class="el-button-c" v-if="( has(p.OrderUpdateConfig)||  shopCanShow(scope.row)) && (scope.row.status !== 3)" type="primary" plain @click="showSelectConfig(scope.row)">修改配置</el-button>
+            <el-button class="el-button-c" v-if="(has(p.OrderUpdateShop) ) && (scope.row.status !== 3)" type="primary" plain @click="showSelectShop(scope.row)">修改门店</el-button>
           </view>
         </template>
       </el-table-column>
