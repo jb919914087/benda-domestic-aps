@@ -4,6 +4,7 @@ import {login, sendVcode} from '@/api/login'
 import {ref, reactive, nextTick} from 'vue';
 import {useRouter} from 'vue-router'
 import {setToken} from '@/utils/auth'
+import {autologin} from "@/utils";
 
 localStorage.removeItem("loginShop")
 localStorage.removeItem("userInfo")
@@ -131,7 +132,7 @@ const handleLoginByPhone = (formEl) => {
   })
 }
 
-
+autologin()
 </script>
 <template>
   <div class="login-backgroud" style="background-image: url('bg.jpg')">

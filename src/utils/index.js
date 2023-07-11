@@ -120,6 +120,7 @@ export const getUrlParam = (name) => {
  * 自动登录，适配dms
  */
 export const autologin = () => {
+  localStorage.setItem('indms', false)
   const url = window.location.href
   setTimeout(async () => {
     const token = getUrlParam("token")
@@ -131,6 +132,7 @@ export const autologin = () => {
       localStorage.setItem('advisor', JSON.stringify(data.advisor))
       localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
       localStorage.setItem('permissions', JSON.stringify(data.permissions))
+      localStorage.setItem('indms', true)
       window.location.href = url
     }
   }, 100)

@@ -2,13 +2,10 @@
 import Header from './Components/Header.vue'
 import Aside from './Components/Aside.vue'
 import Main from './Components/Main.vue'
-import {getUrlParam} from "@/utils";
 import {ref} from "vue";
 
-
 const indms = ref()
-indms.value = getUrlParam("token") != null
-
+indms.value = localStorage.getItem('indms')
 </script>
 <template>
   <el-container>
