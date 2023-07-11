@@ -31,7 +31,7 @@ const dealerShow = ref()
 dealerShow.value = isDealer()
 
 
-const has = hasPermission
+const has =(c)=> hasPermission(c)
 const p = PermissionConstants
 
 
