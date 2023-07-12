@@ -5,7 +5,7 @@ import Main from './Components/Main.vue'
 import {ref} from "vue";
 
 const indms = ref()
-indms.value = localStorage.getItem('indms')
+indms.value = localStorage.getItem('indms')+"" === "true"
 </script>
 <template>
   <el-container>
