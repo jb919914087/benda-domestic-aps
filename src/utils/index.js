@@ -120,10 +120,11 @@ export const getUrlParam = (name) => {
  * 自动登录，适配dms
  */
 export const autologin = () => {
-  localStorage.setItem('indms', false)
+  localStorage.setItem('indms', true)
   const url = window.location.href
   setTimeout(async () => {
     const token = getUrlParam("token")
+    console.log("dms token",token ,location.href )
     if (token) {
       const {data} = await login({token: token})
       setToken(data.token)
