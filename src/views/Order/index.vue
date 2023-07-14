@@ -10,25 +10,9 @@ import detail from './detail.vue'
 import createOrder from './create.vue'
 import batch from './batch.vue'
 import delivery from './delivery.vue'
-import {isShop, isAdmin, isCustomer, shop, isAdvisor, isDealer} from '../../utils/auth'
+import { shop } from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
-
-const showAll = ref()
-showAll.value = isAdmin()
-
-const kfShow = ref()
-kfShow.value = isCustomer()
-
-const shopShow = ref()
-shopShow.value = isShop()
-
-const advisorShow = ref()
-advisorShow.value = isAdvisor()
-
-
-const dealerShow = ref()
-dealerShow.value = isDealer()
 
 
 const has =(c)=> hasPermission(c)
@@ -200,7 +184,7 @@ const getShop = async () => {
 }
 
 const getAdvisor = async () => {
-  if (!shopShow.value) {
+  if (!shop() || !shop().id) {
     return
   }
   const {data} = await getAdvisorList({shopId: shop().id})
@@ -441,22 +425,22 @@ onMounted(() => {
       <el-form-item label="搜索" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="订单编号/用户姓名/手机号/身份证号" style="width: 270px;"/>
       </el-form-item>
-      <el-form-item label="交付门店" prop="shopId" v-if="showAll || dealerShow">
+      <el-form-item label="交付门店" prop="shopId" v-if="has(p.OrderQueryByShop)">
         <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="服务顾问" prop="advisorId" v-if="shopShow">
+      <el-form-item label="服务顾问" prop="advisorId" v-if="has(p.OrderQueryByAdvisor)">
         <el-select v-model="searchForm.advisorId" placeholder="请选择" clearable filterable>
           <el-option label="选择" value="-1"/>
           <el-option v-for="item in advisors" :key="item.id" :label="item.name" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="预售编号" prop="code" v-if="showAll">
+      <el-form-item label="预售编号" prop="code" v-if="has(p.OrderQueryByPreSaleCode)">
         <el-input v-model="searchForm.code" placeholder="请输入"/>
         <!-- <el-select v-model="searchForm.code" placeholder="请选择" clearable filterable></el-select> -->
       </el-form-item>
-      <el-form-item label="车系" prop="status" v-if="showAll || shopShow || advisorShow || dealerShow">
+      <el-form-item label="车系" prop="status" v-if="has(p.OrderQueryByMotorcycleSeries)">
         <el-select v-model="searchForm.motorcycleSeries" placeholder="请选择" clearable filterable>
           <el-option label="全部" value=""/>
           <el-option :label="Constants.MotorcycleSeries_HQ500" :value="Constants.MotorcycleSeries_HQ500"/>
@@ -465,34 +449,21 @@ onMounted(() => {
         </el-select>
       </el-form-item>
 
-      <!--
-            <el-form-item label="状态" prop="status" v-if="showAll || shopShow" >
-              <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
-                <el-option label="全部" value="-1"/>
-                <el-option label="待锁单" value="1"/>
-                <el-option label="已锁单" value="2"/>
-                <el-option label="已退款" value="3"/>
-                <el-option label="待交付" value="4"/>
-                <el-option label="已交付" value="5"/>
-              </el-select>
-            </el-form-item>
-      -->
-
-      <el-form-item label="可否锁单" prop="lock" v-if="showAll">
+      <el-form-item label="可否锁单" prop="lock" v-if="has(p.OrderQueryByLockStatus)">
         <el-select v-model="searchForm.lock" placeholder="请选择" clearable filterable>
           <el-option label="全部" value="-1"/>
           <el-option label="是" value="1"/>
           <el-option label="否" value="0"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="openid" prop="openid" v-if="showAll">
+      <el-form-item label="openid" prop="openid" v-if="has(p.OrderQueryByOpenId)">
         <el-select v-model="searchForm.openid" placeholder="请选择" clearable filterable>
           <el-option label="全部" value="-1"/>
           <el-option label="已绑定" value="1"/>
           <el-option label="未绑定" value="0"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="支付时间" prop="payTime" v-if="showAll">
+      <el-form-item label="支付时间" prop="payTime" v-if="has(p.OrderQueryByPayTime)">
         <el-date-picker
             v-model="searchForm.payTime"
             type="datetimerange"
@@ -501,18 +472,8 @@ onMounted(() => {
             end-placeholder="结束时间"
         />
       </el-form-item>
-      <!--      <el-form-item label="锁单开始" prop="lockTime" v-if="showAll">
-              <el-date-picker
-                  v-model="searchForm.lockTime"
-                  type="datetimerange"
-                  range-separator="-"
-                  start-placeholder="开始时间"
-                  end-placeholder="结束时间"
-              />
-            </el-form-item>-->
 
-
-      <el-form-item label="锁单时间" prop="lockTime">
+      <el-form-item label="锁单时间" prop="lockTime" v-if="has(p.OrderQueryByLockTime)">
         <el-date-picker
             v-model="searchForm.lockTime"
             type="datetimerange"
@@ -523,7 +484,7 @@ onMounted(() => {
       </el-form-item>
 
 
-      <el-form-item label="创建时间" prop="createTime">
+      <el-form-item label="创建时间" prop="createTime" v-if="has(p.OrderQueryByCreateTime)">
         <el-date-picker
             v-model="searchForm.createTime"
             type="datetimerange"

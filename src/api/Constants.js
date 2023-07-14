@@ -69,6 +69,65 @@ export const PermissionConstants = {
     OrderExfactory: "presale:order:exfactory",
 
     /**
+     *
+     根据门店筛选(原来只有平台和经销商角色有权限)（presale:order:queryByShop）+
+     */
+    OrderQueryByShop: "queryByShop",
+    /**
+     根据服务顾问筛选(原来只有店铺角色有权限)（presale:order:queryByAdvisor）+
+     *
+     */
+    OrderQueryByAdvisor: "queryByAdvisor",
+
+    /**
+     根据预售编号筛选(原来只有平台角色有权限)（presale:order:queryByPreSaleCode）+
+     *
+     */
+    OrderQueryByPreSaleCode: "queryByPreSaleCode",
+
+    /**
+     *
+     根据车系筛选(原来只有平台 店铺 经销商 顾问  角色有权限)（presale:order:queryByMotorcycleSeries）+
+     */
+    OrderQueryByMotorcycleSeries: "queryByMotorcycleSeries",
+
+    /**
+     根据可否锁单筛选(原来只有平台   角色有权限)（presale:order:queryByLockStatus）+
+     *
+     */
+    OrderQueryByLockStatus: "queryByLockStatus",
+
+    /**
+     *
+     根据openId筛选(原来只有平台   角色有权限)（presale:order:queryByOpenId）+
+     */
+    OrderQueryByOpenId: "queryByOpenId",
+
+    /**
+     *
+     根据支付时间筛选(原来只有平台   角色有权限)（presale:order:queryByPayTime）+
+     */
+    OrderQueryByPayTime: "queryByPayTime",
+
+    /**
+     *
+     根据锁单时间筛选(原来只有平台   角色有权限)（presale:order:queryByLockTime）+
+     */
+    OrderQueryByLockTime: "queryByLockTime",
+
+    /**
+     *
+     根据创建时间筛选(原来只有平台   角色有权限)（presale:order:queryByCreateTime）+
+     */
+
+    OrderQueryByCreateTime: "queryByCreateTime",
+
+    /**
+     * 根据是否精确筛选(原来只有客服   角色有权限)（presale:order:queryByEqualMatch）+
+     */
+    OrderQueryByEqualMatch: "queryByEqualMatch",
+
+    /**
      * 查看手机号（presale:drive:query）
      */
     DriveQuery: "presale:drive:qeury",
@@ -76,6 +135,12 @@ export const PermissionConstants = {
      * 查看手机号（presale:drive:phone）
      */
     DrivePhone: "presale:drive:phone",
+    /**
+     *
+     根据门店筛选(原来只有平台和经销商角色有权限)（presale:drive:queryByShop）+
+     */
+    DriveQueryByShop: "presale:drive:queryByShop",
+
 
 }
 export const hasPermission = (p) => {

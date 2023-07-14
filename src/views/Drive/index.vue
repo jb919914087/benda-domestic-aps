@@ -1,33 +1,13 @@
 <script setup>
 import {shopList} from '@/api/order'
 import {list, drive, cancel, view} from '@/api/drive'
-import {Constants, desc, hasPermission, PermissionConstants} from '@/api/Constants'
+import { desc, hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {isAdmin, isAdvisor, isCustomer, isDealer, isShop} from "@/utils/auth";
 import {View} from "@element-plus/icons-vue";
-
-const showAll = ref()
-showAll.value = isAdmin()
-
-const kfShow = ref()
-kfShow.value = isCustomer()
-
-const shopShow = ref()
-shopShow.value = isShop()
-
-const advisorShow = ref()
-advisorShow.value = isAdvisor()
-
-
-const dealerShow = ref()
-dealerShow.value = isDealer()
 
 
 const has =(c)=> hasPermission(c)
 const p = PermissionConstants
-
-
-
 
 const searchRef = ref(null)
 const searchForm = reactive({})
@@ -169,7 +149,7 @@ onMounted(() => {
           <el-option label="已取消" value="2"/>
         </el-select>
       </el-form-item>
-      <el-form-item v-if="showAll || dealerShow " label="门店名称" prop="shopId">
+      <el-form-item v-if="has(p.DriveQueryByShop)" label="门店名称" prop="shopId">
         <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
         </el-select>
