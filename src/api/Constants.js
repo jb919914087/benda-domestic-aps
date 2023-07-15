@@ -72,60 +72,60 @@ export const PermissionConstants = {
      *
      根据门店筛选(原来只有平台和经销商角色有权限)（presale:order:queryByShop）+
      */
-    OrderQueryByShop: "queryByShop",
+    OrderQueryByShop: "presale:order:queryByShop",
     /**
      根据服务顾问筛选(原来只有店铺角色有权限)（presale:order:queryByAdvisor）+
      *
      */
-    OrderQueryByAdvisor: "queryByAdvisor",
+    OrderQueryByAdvisor: "presale:order:queryByAdvisor",
 
     /**
      根据预售编号筛选(原来只有平台角色有权限)（presale:order:queryByPreSaleCode）+
      *
      */
-    OrderQueryByPreSaleCode: "queryByPreSaleCode",
+    OrderQueryByPreSaleCode: "presale:order:queryByPreSaleCode",
 
     /**
      *
      根据车系筛选(原来只有平台 店铺 经销商 顾问  角色有权限)（presale:order:queryByMotorcycleSeries）+
      */
-    OrderQueryByMotorcycleSeries: "queryByMotorcycleSeries",
+    OrderQueryByMotorcycleSeries: "presale:order:queryByMotorcycleSeries",
 
     /**
      根据可否锁单筛选(原来只有平台   角色有权限)（presale:order:queryByLockStatus）+
      *
      */
-    OrderQueryByLockStatus: "queryByLockStatus",
+    OrderQueryByLockStatus: "presale:order:queryByLockStatus",
 
     /**
      *
      根据openId筛选(原来只有平台   角色有权限)（presale:order:queryByOpenId）+
      */
-    OrderQueryByOpenId: "queryByOpenId",
+    OrderQueryByOpenId: "presale:order:queryByOpenId",
 
     /**
      *
      根据支付时间筛选(原来只有平台   角色有权限)（presale:order:queryByPayTime）+
      */
-    OrderQueryByPayTime: "queryByPayTime",
+    OrderQueryByPayTime: "presale:order:queryByPayTime",
 
     /**
      *
      根据锁单时间筛选(原来只有平台   角色有权限)（presale:order:queryByLockTime）+
      */
-    OrderQueryByLockTime: "queryByLockTime",
+    OrderQueryByLockTime: "presale:order:queryByLockTime",
 
     /**
      *
      根据创建时间筛选(原来只有平台   角色有权限)（presale:order:queryByCreateTime）+
      */
 
-    OrderQueryByCreateTime: "queryByCreateTime",
+    OrderQueryByCreateTime: "presale:order:queryByCreateTime",
 
     /**
      * 根据是否精确筛选(原来只有客服   角色有权限)（presale:order:queryByEqualMatch）+
      */
-    OrderQueryByEqualMatch: "queryByEqualMatch",
+    OrderQueryByEqualMatch: "presale:order:queryByEqualMatch",
 
     /**
      * 查看手机号（presale:drive:query）
