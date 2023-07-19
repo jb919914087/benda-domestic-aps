@@ -34,10 +34,12 @@ export default {
     const resetForm = (formEl) => {
       if (!formEl) return
       formEl.resetFields()
+      EditorsRef.value.valueHtml = ""
     }
 
     // 关闭
     const handleClose = () => {
+      EditorsRef.value.valueHtml = ""
       ruleForm.value.id = undefined
       title.value = '添加协议'
       resetForm(ruleFormRef.value)
@@ -52,7 +54,6 @@ export default {
         EditorsRef.value.valueHtml = obj.content
       })
     }
-
     return {
       handleClose,
       title,
