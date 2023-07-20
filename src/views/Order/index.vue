@@ -10,10 +10,13 @@ import detail from './detail.vue'
 import createOrder from './create.vue'
 import batch from './batch.vue'
 import delivery from './delivery.vue'
-import { shop } from '../../utils/auth'
+import {isAdmin, shop} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
 
+
+const  currentIsAdmin = ref(false)
+currentIsAdmin.value = isAdmin()
 
 const has =(c)=> hasPermission(c)
 const p = PermissionConstants
@@ -596,11 +599,11 @@ onMounted(() => {
           <el-button-group size="small">
           </el-button-group>
           <view style="display: flex;flex-flow: wrap;">
-            <el-button class="el-button-c" v-if="( has(p.OrderCancel) || shopCanShow(scope.row)) && (scope.row.status !== 3)" type="primary" plain @click="operCancel(scope.row.id)">取消
+            <el-button class="el-button-c" v-if="( has(p.OrderCancel) && (shopCanShow(scope.row) || currentIsAdmin )) && (scope.row.status !== 3)" type="primary" plain @click="operCancel(scope.row.id)">取消
             </el-button>
             <el-button class="el-button-c" v-if="( has(p.OrderExfactory) ) && scope.row.status === 2" type="primary" plain @click="operWaitDelivery(scope.row)">出厂</el-button>
             <el-button class="el-button-c" v-if="(has(p.OrderDelivery) ) && (scope.row.status === 4)" type="primary" plain @click="operDoDelivery(scope.row)">交付</el-button>
-            <el-button class="el-button-c" v-if="( has(p.OrderUpdateConfig)||  shopCanShow(scope.row)) && (scope.row.status !== 3)" type="primary" plain @click="showSelectConfig(scope.row)">修改配置</el-button>
+            <el-button class="el-button-c" v-if="( has(p.OrderUpdateConfig) && (shopCanShow(scope.row) || currentIsAdmin )) && (scope.row.status !== 3)" type="primary" plain @click="showSelectConfig(scope.row)">修改配置</el-button>
             <el-button class="el-button-c" v-if="(has(p.OrderUpdateShop) ) && (scope.row.status !== 3)" type="primary" plain @click="showSelectShop(scope.row)">修改门店</el-button>
           </view>
         </template>
