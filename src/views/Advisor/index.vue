@@ -98,7 +98,7 @@ onMounted(() => {
   -->
 
   <div class="toolbar">
-    <el-button type="primary" icon="plus" @click="showDialog = true">新增</el-button>
+<!--    <el-button type="primary" icon="plus" @click="showDialog = true">新增</el-button>-->
 
     <!-- <el-button type="primary" icon="Bottom">导入</el-button>
     <el-button type="primary" icon="Top">导出</el-button> -->
@@ -128,7 +128,8 @@ onMounted(() => {
           {{ typeMap[scope.row.employed] }}
         </template>
       </el-table-column>
-      <el-table-column label="操作">
+<!--
+     <el-table-column label="操作">
         <template #default="scope">
           <el-button-group size="small">
             <el-button type="primary" icon="Edit" @click="operEdit(scope.row)">编辑</el-button>
@@ -136,6 +137,7 @@ onMounted(() => {
           </el-button-group>
         </template>
       </el-table-column>
+-->
     </el-table>
   </div>
 
