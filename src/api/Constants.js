@@ -21,125 +21,125 @@ export const PermissionConstants = {
     /**
      * 查看（presale:order:view）
      */
-    OrderView: "presale:order:view",
+    OrderView: "userOrders:order:view",
     /**
      * 创建（presale:drive:create）
      */
-    OrderCreate: "presale:order:create",
+    OrderCreate: "userOrders:order:create",
 
     /**
      * 查看（presale:drive:qeury）
      */
-    OrderQuery: "presale:order:qeury",
+    OrderQuery: "userOrders:order:qeury",
 
     /**
      * 通知锁单（presale:order:locknotify）
      */
-    OrderLockNotify: "presale:order:locknotify",
+    OrderLockNotify: "userOrders:order:locknotify",
     /**
      * 批量出厂（presale:order:batchexfactory）
      */
-    OrderBatchExfactory: "presale:order:batchexfactory",
+    OrderBatchExfactory: "userOrders:order:batchexfactory",
     /**
      * 导出（presale:order:export）
      */
-    OrderExport: "presale:order:export",
+    OrderExport: "userOrders:order:export",
     /**
      * 取消订单（presale:order:cancel）
      */
-    OrderCancel: "presale:order:cancel",
+    OrderCancel: "userOrders:order:cancel",
 
     /**
      * 修改配置（presale:order:updateconfig）
      */
-    OrderUpdateConfig: "presale:order:updateconfig",
+    OrderUpdateConfig: "userOrders:order:updateconfig",
 
     /**
      * 修改门店（presale:order:updateshop）
      */
-    OrderUpdateShop: "presale:order:updateshop",
+    OrderUpdateShop: "userOrders:order:updateshop",
     /**
      * 交付（presale:order:delivery）
      */
-    OrderDelivery: "presale:order:delivery",
+    OrderDelivery: "userOrders:order:delivery",
 
     /**
      * 出厂（presale:order:exfactory）
      */
-    OrderExfactory: "presale:order:exfactory",
+    OrderExfactory: "userOrders:order:exfactory",
 
     /**
      *
      根据门店筛选(原来只有平台和经销商角色有权限)（presale:order:queryByShop）+
      */
-    OrderQueryByShop: "presale:order:queryByShop",
+    OrderQueryByShop: "userOrders:order:queryByShop",
     /**
      根据服务顾问筛选(原来只有店铺角色有权限)（presale:order:queryByAdvisor）+
      *
      */
-    OrderQueryByAdvisor: "presale:order:queryByAdvisor",
+    OrderQueryByAdvisor: "userOrders:order:queryByAdvisor",
 
     /**
      根据预售编号筛选(原来只有平台角色有权限)（presale:order:queryByPreSaleCode）+
      *
      */
-    OrderQueryByPreSaleCode: "presale:order:queryByPreSaleCode",
+    OrderQueryByPreSaleCode: "userOrders:order:queryByPreSaleCode",
 
     /**
      *
      根据车系筛选(原来只有平台 店铺 经销商 顾问  角色有权限)（presale:order:queryByMotorcycleSeries）+
      */
-    OrderQueryByMotorcycleSeries: "presale:order:queryByMotorcycleSeries",
+    OrderQueryByMotorcycleSeries: "userOrders:order:queryByMotorcycleSeries",
 
     /**
      根据可否锁单筛选(原来只有平台   角色有权限)（presale:order:queryByLockStatus）+
      *
      */
-    OrderQueryByLockStatus: "presale:order:queryByLockStatus",
+    OrderQueryByLockStatus: "userOrders:order:queryByLockStatus",
 
     /**
      *
      根据openId筛选(原来只有平台   角色有权限)（presale:order:queryByOpenId）+
      */
-    OrderQueryByOpenId: "presale:order:queryByOpenId",
+    OrderQueryByOpenId: "userOrders:order:queryByOpenId",
 
     /**
      *
      根据支付时间筛选(原来只有平台   角色有权限)（presale:order:queryByPayTime）+
      */
-    OrderQueryByPayTime: "presale:order:queryByPayTime",
+    OrderQueryByPayTime: "userOrders:order:queryByPayTime",
 
     /**
      *
      根据锁单时间筛选(原来只有平台   角色有权限)（presale:order:queryByLockTime）+
      */
-    OrderQueryByLockTime: "presale:order:queryByLockTime",
+    OrderQueryByLockTime: "userOrders:order:queryByLockTime",
 
     /**
      *
      根据创建时间筛选(原来只有平台   角色有权限)（presale:order:queryByCreateTime）+
      */
 
-    OrderQueryByCreateTime: "presale:order:queryByCreateTime",
+    OrderQueryByCreateTime: "userOrders:order:queryByCreateTime",
 
     /**
      * 根据是否精确筛选(原来只有客服   角色有权限)（presale:order:queryByEqualMatch）+
      */
-    OrderQueryByEqualMatch: "presale:order:queryByEqualMatch",
+    OrderQueryByEqualMatch: "userOrders:order:queryByEqualMatch",
 
     /**
      * 查看手机号（presale:drive:query）
      */
-    DriveQuery: "presale:drive:qeury",
+    DriveQuery: "userOrders:drive:qeury",
     /**
      * 查看手机号（presale:drive:phone）
      */
-    DrivePhone: "presale:drive:phone",
+    DrivePhone: "userOrders:drive:phone",
     /**
      *
      根据门店筛选(原来只有平台和经销商角色有权限)（presale:drive:queryByShop）+
      */
-    DriveQueryByShop: "presale:drive:queryByShop",
+    DriveQueryByShop: "userOrders:drive:queryByShop",
 
 
 }
