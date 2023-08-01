@@ -366,9 +366,15 @@ const validatorPickUpCode = (code) => {
 }
 
 const operDoDelivery = (row) => {
+  //  pss中的交付，
   currentOrder.value = row
   currentOrderPickupCode.value = null
   showDeliveryDialog.value = true
+
+  //是用dms中的交付
+  // parent.postMessage({orderNum: row.orderNum},"https://dmstest.bendamotor.cn");
+  // parent.postMessage({orderNum: row.orderNum},"https://dms.bendamotor.cn");
+
 }
 
 const operGetOrderByPickupCode = () => {
