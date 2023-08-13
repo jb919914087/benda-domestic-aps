@@ -168,6 +168,7 @@ export default {
           <el-select v-model="ruleForm.motorcycleSeries" placeholder="请选择车型">
             <el-option :value="Constants.MotorcycleSeries_HQ500" :label="Constants.MotorcycleSeries_HQ500"/>
             <el-option :value="Constants.MotorcycleSeries_JJL450" :label="Constants.MotorcycleSeries_JJL450"/>
+            <el-option :value="Constants.MotorcycleSeries_NPL450" :label="Constants.MotorcycleSeries_NPL450"/>
           </el-select>
         </el-form-item>
 

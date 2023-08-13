@@ -132,6 +132,7 @@ export default {
           <el-select v-model="motorcycleSeries" prop="motorcycleSeries" clearable filterable>
             <el-option :label="Constants.MotorcycleSeries_HQ500" :value="Constants.MotorcycleSeries_HQ500"></el-option>
             <el-option :label="Constants.MotorcycleSeries_JJL450" :value="Constants.MotorcycleSeries_JJL450"></el-option>
+            <el-option :label="Constants.MotorcycleSeries_NPL450" :value="Constants.MotorcycleSeries_NPL450"></el-option>
           </el-select>
         </div>
         <div>

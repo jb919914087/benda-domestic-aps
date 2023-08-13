@@ -54,8 +54,7 @@ export default {
       let v = ""
       if (row.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
         v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
-      }
-      if (row.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+      }else {
         v = row.motorcycleSeries + " - " + row.motorcycleColor
       }
       const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName

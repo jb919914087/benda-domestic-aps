@@ -168,7 +168,10 @@ export default {
       if (!formEl) return
       validate(formEl, async () => {
 
-        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+        if (
+            ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450 ||
+            ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_NPL450
+        ) {
           ruleForm.value.package1 = -1
           ruleForm.value.package2 = -1
           ruleForm.value.package3 = -1
@@ -241,6 +244,10 @@ export default {
           motorcycleSeriesList.value.push(Constants.MotorcycleSeries_JJL450)
           ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
         }
+        if (enableCreateOrder(Constants.MotorcycleSeries_NPL450)) {
+          motorcycleSeriesList.value.push(Constants.MotorcycleSeries_NPL450)
+          ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_NPL450
+        }
       } else if (shop().level === 2) {
         if (enableCreateOrder(Constants.MotorcycleSeries_HQ500)) {
           motorcycleSeriesList.value.push(Constants.MotorcycleSeries_HQ500)
@@ -249,6 +256,10 @@ export default {
         if (enableCreateOrder(Constants.MotorcycleSeries_JJL450)) {
           motorcycleSeriesList.value.push(Constants.MotorcycleSeries_JJL450)
           ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
+        }
+        if (enableCreateOrder(Constants.MotorcycleSeries_NPL450)) {
+          motorcycleSeriesList.value.push(Constants.MotorcycleSeries_NPL450)
+          ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_NPL450
         }
       }
       selectMotorcycleSeries()
@@ -271,6 +282,12 @@ export default {
       }
 
       if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+        motorcycleColorList.value = ["玄夜黑", "月影白", "星空灰", "魂动红", "南星蓝"]
+        ruleForm.value.motorcycleColor = "玄夜黑"
+        ruleForm.value.motorcycleType = null
+        ruleForm.value.motorcycleConfig = null
+      }
+      if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_NPL450) {
         motorcycleColorList.value = ["玄夜黑", "月影白", "星空灰", "魂动红", "南星蓝"]
         ruleForm.value.motorcycleColor = "玄夜黑"
         ruleForm.value.motorcycleType = null

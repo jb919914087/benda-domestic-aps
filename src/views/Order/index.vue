@@ -291,6 +291,11 @@ const showSelectShop = (order) => {
         currentshops.value.push(s)
       }
     }
+    if (order.motorcycleSeries === Constants.MotorcycleSeries_NPL450) {
+      if (s.level === 1 || s.level === 2) {
+        currentshops.value.push(s)
+      }
+    }
   }
   currentOrder.value = order
   showSelectShopDialog.value = true
@@ -328,8 +333,7 @@ const getMessage = (row) => {
   let v = ""
   if (row.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
     v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
-  }
-  if (row.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
+  } else {
     v = row.motorcycleSeries + " - " + row.motorcycleColor
   }
   const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName
@@ -454,6 +458,7 @@ onMounted(() => {
           <el-option label="全部" value=""/>
           <el-option :label="Constants.MotorcycleSeries_HQ500" :value="Constants.MotorcycleSeries_HQ500"/>
           <el-option :label="Constants.MotorcycleSeries_JJL450" :value="Constants.MotorcycleSeries_JJL450"/>
+          <el-option :label="Constants.MotorcycleSeries_NPL450" :value="Constants.MotorcycleSeries_NPL450"/>
 
         </el-select>
       </el-form-item>
