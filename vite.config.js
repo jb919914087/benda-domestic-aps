@@ -5,6 +5,7 @@ import {resolve} from "path";
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import {ElementPlusResolver} from 'unplugin-vue-components/resolvers'
+const Timestamp = new Date().getTime();//随机时间戳
 
 // https://vitejs.dev/config/
 export default defineConfig(({mode}) => {
@@ -39,6 +40,16 @@ export default defineConfig(({mode}) => {
                     rewrite: path => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '')
                 }
             }
-        }
+        },
+        build: {
+            sourcemap: false, // 输出.map文件,默认是false
+            rollupOptions: {
+                output: {
+                    chunkFileNames: `static/js/[name].[hash].${Timestamp}.js`,
+                    entryFileNames: `static/js/[name].[hash].${Timestamp}.js`,
+                    assetFileNames: `static/[ext]/[name].[hash].${Timestamp}.[ext]`,
+                },
+            }
+        },
     }
 })
