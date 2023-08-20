@@ -30,9 +30,9 @@ export const del = async (id) => {
  *
  * @returns
  */
-export const edit = async (id, data) => {
+export const edit = async (data) => {
 	return await request({
-		url: `/preSaleConfig/edit/${id}`,
+		url: `/preSaleConfig/edit/`,
 		method: "post",
         data
 	})
@@ -52,13 +52,13 @@ export const list = async (params) => {
 }
 
 /**
- * 详情
+ * 所有车型
  *
  * @returns
  */
-export const detail = async (id) => {
+export const getAllModel = async () => {
 	return await request({
-		url: `/preSaleConfig/detail/${id}`,
+		url: `/preSaleConfig/getAllModel`,
 		method: "get"
 	})
 }

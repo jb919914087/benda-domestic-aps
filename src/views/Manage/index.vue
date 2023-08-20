@@ -13,7 +13,7 @@ const lockProtocolList = ref([])
 const preSaleProtocolList = ref([])
 const multipleSelection = ref([])
 
-const EditRef = ref(null)
+const editRef = ref(null)
 
 const paging = reactive({
   curPage: 1,
@@ -105,7 +105,7 @@ const operDel = (id) => {
 }
 
 const operEdit = (row) => {
-  EditRef.value.getDetail(row.id)
+  editRef.value.getDetail(row)
 }
 
 const handleCommand = (command) => {
@@ -127,49 +127,27 @@ onMounted(() => {
 })
 </script>
 <template>
-  <!-- <div class="searchbar">
-      <el-form ref="searchRef" :inline="true" :model="searchForm">
-          <el-form-item label="名称" prop="name">
-              <el-input v-model="searchForm.name" placeholder="请输入" />
-          </el-form-item>
-          <el-form-item>
-              <el-button type="primary" icon="search" @click="search">筛选</el-button>
-              <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-          </el-form-item>
-      </el-form>
-  </div> -->
-
   <div class="toolbar">
     <el-button type="primary" icon="plus"
                @click="showDialog = true">新增
     </el-button>
-    <!-- <el-button type="primary" icon="Bottom">导入</el-button>
-    <el-button type="primary" icon="Top">导出</el-button> -->
-    <!-- <el-dropdown @command="handleCommand">
-        <el-button>
-            批量操作<el-icon class="el-icon--right"><arrow-down /></el-icon>
-        </el-button>
-        <template #dropdown>
-            <el-dropdown-menu>
-                <el-dropdown-item command="del">删除</el-dropdown-item>
-                <el-dropdown-item command="export">导出</el-dropdown-item>
-            </el-dropdown-menu>
-        </template>
-    </el-dropdown> -->
   </div>
-
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="预售编号" prop="code"/>
-      <el-table-column label="预售车型" prop="motorcycleSeries"/>
+      <el-table-column label="预售编号">
+        <template #default="scope">
+          {{ scope.row.id }} （dms id:{{ scope.row.model.id }}）<br>
+        </template>
+      </el-table-column>
+      <el-table-column label="预售车型" prop="model.seriesModel"/>
       <el-table-column label="开始时间" prop="startTime"/>
       <el-table-column label="锁单方式">
         <template #default="scope">
-          {{ scope.row.lockType === '0' ? '方式A' : '方式B' }}<br>
-          {{ scope.row.lockType === '1' ? `T + ${scope.row.lockTime} hour` : '' }}
-          {{ scope.row.lockType === '0' ? `${scope.row.lockStartTime}  ` : '' }}<br>
-          {{ scope.row.lockType === '0' ? `  ${scope.row.lockEndTime} ` : '' }}
+          {{ scope.row.lockType ===  0  ? '方式A' : ( scope.row.lockType === 1 ? '方式B' : '方式N' )}}<br>
+          {{ scope.row.lockType ===  1  ? `T + ${scope.row.lockTime} hour` : '' }}
+          {{ scope.row.lockType ===  0  ? `${scope.row.lockStartTime}  ` : '' }}<br>
+          {{ scope.row.lockType ===  0  ? `  ${scope.row.lockEndTime} ` : '' }}
         </template>
       </el-table-column>
       <el-table-column label="订金" prop="deposit"/>
@@ -197,7 +175,5 @@ onMounted(() => {
                    @current-change="currentChange" @size-change="sizeChange"/>
   </div>
 
-  <!-- 新增/编辑 -->
-  <edit ref="EditRef" v-model:showDialog="showDialog" v-model:lockProtocolList="lockProtocolList" v-model:preSaleProtocolList="preSaleProtocolList" @refresh="getList"/>
-
+  <edit ref="editRef" v-model:showDialog="showDialog" v-model:lockProtocolList="lockProtocolList" v-model:preSaleProtocolList="preSaleProtocolList" @refresh="getList"/>
 </template>

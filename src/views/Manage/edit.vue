@@ -1,7 +1,6 @@
 <script>
-import {ref, reactive, nextTick} from 'vue'
-import {add, edit, detail} from '@/api/manage'
-import Editors from '@/components/Editors/index.vue'
+import {nextTick, reactive, ref} from 'vue'
+import {add, getAllModel, edit} from '@/api/manage'
 import {Constants} from '@/api/Constants'
 
 export default {
@@ -9,15 +8,11 @@ export default {
   emits: ['update:showDialog', 'refresh'],
   setup(props, {emit}) {
     const title = ref('预售配置')
-    const preCopywritingEditorsRef = ref(null)
-    const delCopywritingEditorsRef = ref(null)
-
+    const allModelRef = ref(null)
+    const selectModelRef = ref({types: []})
+    const editConfigRef = ref(null)
     const ruleFormRef = ref(null)
-    const ruleForm = ref({
-      motorcycleSeries: Constants.MotorcycleSeries_HQ500,
-      preCopywriting: '',
-      delCopywriting: ''
-    })
+    const ruleForm = ref()
 
     const validateLockStart = (rule, value, callback) => {
       if (ruleForm.value.lockType === 0) {
@@ -66,8 +61,10 @@ export default {
       callback()
     }
 
-
     const rules = reactive({
+      mcSeriesModelId: [
+        {required: true, message: '请选择预售车型', trigger: 'change'},
+      ],
       startTime: [
         {required: true, message: '请选择预售开始时间', trigger: 'change'},
       ],
@@ -89,24 +86,17 @@ export default {
         {required: true, message: '请选择预售结束时间', trigger: 'change'},
         {validator: validateEnd, trigger: 'change'},
       ]
-
     })
 
     const submitForm = (formEl) => {
       if (!formEl) return
       formEl.validate(async (valid) => {
         if (valid) {
-          if (!ruleForm.value.staAmount) {
-            ruleForm.value.staAmount = ''
-          }
-          if (!ruleForm.value.proAmount) {
-            ruleForm.value.proAmount = ''
-          }
-          if (!ruleForm.value.ultraAmount) {
-            ruleForm.value.ultraAmount = ''
+          {
+            ruleForm.value.highlight = JSON.stringify(ruleForm.value.highlightArray)
           }
           if (ruleForm.value.id) {
-            const {message} = await edit(ruleForm.value.id, ruleForm.value)
+            const {message} = await edit(ruleForm.value)
             ElMessage.success(message)
           } else {
             const {message} = await add(ruleForm.value)
@@ -118,43 +108,98 @@ export default {
       })
     }
 
+    const init = () => {
+      ruleForm.value = {
+        highlightArray: [{name: '', value: ''}, {name: '', value: ''}, {name: '', value: ''}],
+        configTypes: []
+      }
+    }
     const resetForm = (formEl) => {
       if (!formEl) return
       formEl.resetFields()
+      init()
     }
 
     // 关闭
     const handleClose = () => {
-      ruleForm.value.id = undefined
+      init()
+      selectModelRef.value = null
+      editConfigRef.value = null
       title.value = '预售配置'
       resetForm(ruleFormRef.value)
       emit('update:showDialog', false)
     }
 
-    const getDetail = async (id) => {
+    const getDetail = async (data) => {
       emit('update:showDialog', true)
       title.value = '修改预售配置'
-      const {data} = await detail(id)
-      ruleForm.value = data
-      nextTick(() => {
-        data.preCopywriting = data.preCopywriting || ""
-        data.delCopywriting = data.delCopywriting || ""
-        preCopywritingEditorsRef.value.valueHtml = data.preCopywriting
-        delCopywritingEditorsRef.value.valueHtml = data.delCopywriting
+      editConfigRef.value = data
+      selectModel(data.mcSeriesModelId)
+    }
+
+    const selectModel = (id) => {
+      console.log('selectModel', id)
+      for (const model of allModelRef.value) {
+        if (model.id === id) {
+          selectModelRef.value = model
+          break;
+        }
+      }
+      let edit = editConfigRef.value && editConfigRef.value.mcSeriesModelId === selectModelRef.value.id;
+      console.log('edit', edit)
+      if (edit) {
+        ruleForm.value = JSON.parse(JSON.stringify(editConfigRef.value))
+      } else {
+        init()
+        ruleForm.value.mcSeriesModelId = id
+      }
+
+      if (edit) {
+        ruleForm.value.highlightArray = JSON.parse(editConfigRef.value.highlight)
+      }
+      if (!edit || !ruleForm.value.highlightArray) {
+        ruleForm.value.highlightArray = [{name: '', value: ''}, {name: '', value: ''}, {name: '', value: ''}]
+      }
+
+      if (edit) {
+        ruleForm.value.configTypes = editConfigRef.value.configTypes
+      }
+      if (!edit || ruleForm.value.configTypes.length !== selectModelRef.value.types.length) {
+        ruleForm.value.configTypes = []
+        for (const type of selectModelRef.value.types) {
+          ruleForm.value.configTypes.push({
+            type: {modeltype: type.modeltype},
+            mcSeriesModelTypeId: type.id,
+            highlight: "",
+            previewImg: ""
+          })
+        }
+      }
+
+    }
+
+    {//获取所有的 model
+      nextTick(async () => {
+        const {data} = await getAllModel();
+        console.log("getAllModel", data)
+        allModelRef.value = data
       })
     }
+    init()
 
     return {
       handleClose,
       title,
+      allModelRef,
+      selectModelRef,
+      editConfigRef,
       ruleFormRef,
-      preCopywritingEditorsRef,
-      delCopywritingEditorsRef,
       ruleForm,
       submitForm,
       resetForm,
       rules,
       getDetail,
+      selectModel,
       Constants
     }
   },
@@ -164,32 +209,50 @@ export default {
   <el-dialog v-model="showDialog" :title="title" width="900px" :before-close="handleClose" :fullscreen="false">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" label-position="left">
-        <el-form-item label="预售车型" prop="motorcycleSeries">
-          <el-select v-model="ruleForm.motorcycleSeries" placeholder="请选择车型">
-            <el-option :value="Constants.MotorcycleSeries_HQ500" :label="Constants.MotorcycleSeries_HQ500"/>
-            <el-option :value="Constants.MotorcycleSeries_JJL450" :label="Constants.MotorcycleSeries_JJL450"/>
-            <el-option :value="Constants.MotorcycleSeries_NPL450" :label="Constants.MotorcycleSeries_NPL450"/>
-          </el-select>
+        <el-form-item label="预售车型" prop="mcSeriesModelId">
+          <el-col :span="8">
+            <el-select v-model="ruleForm.mcSeriesModelId" placeholder="请选择车型" @change="selectModel($event)" :disabled="editConfigRef">
+              <el-option v-for="model in allModelRef" :value="model.id" :label="model.seriesModel"/>
+            </el-select>
+          </el-col>
+          <el-col :span="2" prop="themeColor">主题颜色</el-col>
+          <el-col :span="6">
+            <el-input v-model="ruleForm.themeColor" controls-position="right" placeholder="请输入"/>
+          </el-col>
         </el-form-item>
 
         <el-form-item label="预售开始" prop="startTime">
-          <el-date-picker
-              v-model="ruleForm.startTime"
-              type="datetime"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              placeholder="请选择开始时间"
-          />
+          <el-col :span="8">
+            <el-date-picker
+                v-model="ruleForm.startTime"
+                type="datetime"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                placeholder="请选择开始时间"
+            />
+          </el-col>
+          <el-col :span="2" prop="endTime">预售结束</el-col>
+          <el-col :span="6">
+            <el-date-picker
+                v-model="ruleForm.endTime"
+                type="datetime"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                placeholder="请选择结束时间"
+            />
+          </el-col>
         </el-form-item>
 
         <el-form-item label="预售文案" prop="preCopywriting">
-          <Editors ref="preCopywritingEditorsRef" v-model="ruleForm.preCopywriting"/>
-        </el-form-item>
-        <el-form-item label="交付文案" prop="delCopywriting">
-          <Editors ref="delCopywritingEditorsRef" v-model="ruleForm.delCopywriting"/>
+          <el-col :span="8">
+            <el-input v-model="ruleForm.preCopywriting" :autosize="{ minRows: 1, maxRows: 10}" type="textarea" style="width: 90%"/>
+          </el-col>
+          <el-col :span="2" prop="delCopywriting">交付文案</el-col>
+          <el-col :span="8">
+            <el-input v-model="ruleForm.delCopywriting" :autosize="{ minRows: 1, maxRows: 10}" type="textarea" style="width: 90%"/>
+          </el-col>
         </el-form-item>
 
         <el-form-item label="锁单方式" prop="lockType">
-          <el-form-item label="锁单开始" prop="lockStartTime">
+          <el-form-item label="开始时间" prop="lockStartTime">
             <el-date-picker
                 v-model="ruleForm.lockStartTime"
                 type="datetime"
@@ -199,125 +262,107 @@ export default {
           </el-form-item>
           <el-radio-group v-model="ruleForm.lockType">
             <div class="lockType">
-              <el-radio :label="0">方式A</el-radio>
-              <el-form-item label="锁单截止" prop="lockEndTime">
-                <el-date-picker
-                    v-model="ruleForm.lockEndTime"
-                    type="datetime"
-                    value-format="YYYY-MM-DD HH:mm:ss"
-                    placeholder="请选择锁单开始时间"
-                    :disabled="ruleForm.lockType!==0"
-                />
-              </el-form-item>
+              <el-col :span="5" prop="lockEndTime">
+                <el-radio :label="0">方式 <b>A</b> 锁单截止到</el-radio>
+              </el-col>
+              <el-col :span="8">
+                <el-date-picker v-model="ruleForm.lockEndTime" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" placeholder="请选择锁单开始时间" :disabled="ruleForm.lockType!==0"/>
+              </el-col>
             </div>
             <div class="lockType">
-              <el-radio :label="1">方式B-开始后（当前时间 至 支付后几小时）</el-radio>
-              <el-form-item label="支付后" prop="lockTime">
-                <el-input-number v-model="ruleForm.lockTime"
-                                 :min="1"
-                                 controls-position="right"
-                                 placeholder="请输入"
-                                 :disabled="ruleForm.lockType!==1"
-                />
-                小时
-              </el-form-item>
+              <el-col :span="4" prop="lockTime">
+                <el-radio :label="1">方式 <b>B</b> 下单后</el-radio>
+              </el-col>
+              <el-col :span="7">
+                <el-input-number v-model="ruleForm.lockTime" :min="1" controls-position="right" placeholder="请输入" :disabled="ruleForm.lockType!==1"/>
+                <span style="font-size: 14px">小时</span>
+              </el-col>
+            </div>
+            <div class="lockType">
+              <el-col :span="6" prop="">
+                <el-radio :label="2">方式 <b>N</b> 无需锁单</el-radio>
+              </el-col>
             </div>
           </el-radio-group>
-
         </el-form-item>
 
-        <el-form-item label="订金" prop="deposit">
-          <el-input-number v-model="ruleForm.deposit" :min="0.01" controls-position="right" placeholder="请输入"/>
-        </el-form-item>
-        <el-form-item label="预售结束" prop="endTime">
-          <el-date-picker
-              v-model="ruleForm.endTime"
-              type="datetime"
-              value-format="YYYY-MM-DD HH:mm:ss"
-              placeholder="请选择结束时间"
-          />
-        </el-form-item>
-        <el-form-item label="总价">
-
-          <el-row style="width: 100%" v-if="ruleForm.motorcycleSeries===Constants.MotorcycleSeries_HQ500">
-            <el-col :span="2">Pro</el-col>
-            <el-col :span="10">
-              <el-input-number v-model="ruleForm.proAmount" controls-position="right" placeholder="请输入"/>
-            </el-col>
-            <el-col :span="2">Ultra</el-col>
-            <el-col :span="10">
-              <el-input-number v-model="ruleForm.ultraAmount" controls-position="right" placeholder="请输入"/>
-            </el-col>
-          </el-row>
-
-          <el-row style="width: 100%" v-else>
-            <el-col :span="2">Sta</el-col>
-            <el-col :span="10">
-              <el-input-number v-model="ruleForm.staAmount" controls-position="right" placeholder="请输入"/>
-            </el-col>
-          </el-row>
-
-        </el-form-item>
-        <el-form-item label="数量" prop="quantity">
-          <el-input-number v-model="ruleForm.quantity" :min="1" controls-position="right" placeholder="请输入"/>
+        <el-form-item label="意向金" prop="deposit">
+          <el-col :span="4">
+            <el-input v-model="ruleForm.deposit"/>
+          </el-col>
+          <el-col :span="2" prop="quantity">&nbsp;&nbsp;&nbsp;&nbsp;数量</el-col>
+          <el-col :span="4">
+            <el-input v-model="ruleForm.quantity"/>
+          </el-col>
         </el-form-item>
 
         <el-form-item label="预售协议" prop="preProtocolId">
-          <el-select v-model="ruleForm.preProtocolId" placeholder="请选择">
-            <el-option v-for="item in preSaleProtocolList" :key="item.id" :label="item.name" :value="item.id"/>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="锁单协议" prop="lockProtocolId">
-          <el-select v-model="ruleForm.lockProtocolId" placeholder="请选择">
-            <el-option v-for="item in lockProtocolList" :key="item.id" :label="item.name" :value="item.id"/>
-          </el-select>
+          <el-col :span="8">
+            <el-select v-model="ruleForm.preProtocolId" placeholder="请选择">
+              <el-option v-for="item in preSaleProtocolList" :key="item.id" :label="item.name" :value="item.id"/>
+            </el-select>
+          </el-col>
+          <el-col :span="2" prop="lockProtocolId">锁单协议</el-col>
+          <el-col :span="6">
+            <el-select v-model="ruleForm.lockProtocolId" placeholder="请选择">
+              <el-option v-for="item in lockProtocolList" :key="item.id" :label="item.name" :value="item.id"/>
+            </el-select>
+          </el-col>
         </el-form-item>
 
-        <el-form-item label="预售权益" prop="rights">
-          <el-input v-model="ruleForm.rights" type="textarea" placeholder="请输入"/>
+        <el-form-item label="其它">
+          <el-col :span="3">
+            <el-checkbox v-model="ruleForm.configDetail" :true-label="1" :false-label="0">配置明细</el-checkbox>
+          </el-col>
+          <el-col :span="3">
+            <el-checkbox v-model="ruleForm.shopCreateOrder" :true-label="1" :false-label="0">门店创建</el-checkbox>
+          </el-col>
+          <el-col :span="2">
+            <el-checkbox v-model="ruleForm.appTestDriver" :true-label="1" :false-label="0">试驾</el-checkbox>
+          </el-col>
+          <el-col :span="2">
+            <el-checkbox v-model="ruleForm.buyLimit" :true-label="1" :false-label="0">限购</el-checkbox>
+          </el-col>
+          <el-col :span="2">
+            <el-input v-model="ruleForm.quantityLimit" :disabled="ruleForm.buyLimit !== 1 "></el-input>
+          </el-col>
+          <el-col :span="4.8">
+            &nbsp;&nbsp;<el-checkbox v-model="ruleForm.status" :true-label="1" :false-label="0" style="color:red">开启预售,顺序为</el-checkbox>&nbsp;
+          </el-col>
+          <el-col :span="2">
+            <el-input v-model="ruleForm.sortNum"></el-input>
+          </el-col>
         </el-form-item>
-        <el-form-item label="配置明细" prop="configDetail">
-          <el-radio-group v-model="ruleForm.configDetail">
-            <el-radio :label="1">展示</el-radio>
-            <el-radio :label="0">不展示</el-radio>
-          </el-radio-group>
+
+        <el-form-item label="Logo" prop="logoImg">
+          <el-input v-model="ruleForm.logoImg" placeholder="url" style="width: 300px;"/>
         </el-form-item>
-        <el-form-item label="是否开启" prop="status">
-          <el-radio-group v-model="ruleForm.status">
-            <el-radio :label="1">开启</el-radio>
-            <el-radio :label="0">关闭</el-radio>
-          </el-radio-group>
+
+        <el-form-item :label="'车款亮点'+(index+1)" v-for="(hl ,index) in ruleForm.highlightArray">
+          <el-col :span="5">
+            <el-input v-model="hl.name"/>
+          </el-col>
+          &nbsp;&nbsp;&nbsp;
+          <el-col :span="5">
+            <el-input v-model="hl.value"/>
+          </el-col>
         </el-form-item>
-        <el-form-item label="预约试驾" prop="appTestDriver">
-          <el-radio-group v-model="ruleForm.appTestDriver">
-            <el-radio :label="1">开启</el-radio>
-            <el-radio :label="0">关闭</el-radio>
-          </el-radio-group>
+
+        <el-form-item label="车型配置" v-if="selectModelRef && selectModelRef.types && selectModelRef.types.length > 0">
+          <el-row v-for=" (type,index) in ruleForm.configTypes" style="width: 100%;display: flex;margin-bottom: 4px;">
+            <el-col :span="2">
+              {{ ruleForm.configTypes[index] && ruleForm.configTypes[index].type.modeltype }}
+            </el-col>
+            <el-col :span="8">
+              <el-input v-model="ruleForm.configTypes[index].highlight" :autosize="{ minRows: 1, maxRows: 5}" type="textarea" style="width: 100%"/>
+            </el-col>
+            &nbsp;&nbsp;预览图&nbsp;&nbsp;
+            <el-col :span="8">
+              <el-input v-model="ruleForm.configTypes[index].previewImg"/>
+            </el-col>
+          </el-row>
         </el-form-item>
-        <el-form-item label="门店创建" prop="shopCreateOrder">
-          <el-radio-group v-model="ruleForm.shopCreateOrder">
-            <el-radio :label="1">开启</el-radio>
-            <el-radio :label="0">关闭</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item v-if="false" label="包含权益" prop="includeRights">
-          <el-radio-group v-model="ruleForm.includeRights">
-            <el-radio :label="1">开启</el-radio>
-            <el-radio :label="0">关闭</el-radio>
-          </el-radio-group>
-        </el-form-item>
-        <el-form-item label="package1 " prop="rights">
-          <el-input v-model="ruleForm.package1" type="textarea" placeholder="请输入，进口Brembo品牌前制动系"/>
-        </el-form-item>
-        <el-form-item label="package2 " prop="rights">
-          <el-input v-model="ruleForm.package2" type="textarea" placeholder="请输入，定速巡航系统"/>
-        </el-form-item>
-        <el-form-item label="package3 " prop="rights">
-          <el-input v-model="ruleForm.package3" type="textarea" placeholder="请输入，自适应电子可调悬挂系统"/>
-        </el-form-item>
-        <el-form-item label="package4 " prop="rights">
-          <el-input v-model="ruleForm.package4" type="textarea" placeholder="请输入，驭光蓝价格"/>
-        </el-form-item>
+
       </el-form>
     </div>
     <template #footer>
@@ -334,11 +379,10 @@ export default {
 }
 
 .lockType {
-  margin-top: 20px;
-  margin-right: 20px;
-  border: #cccccc solid 1px;
-  padding: 10px;
-  border-radius: 15px;
-  height: 100px
+  padding-top: 5px;
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+
 }
 </style>
