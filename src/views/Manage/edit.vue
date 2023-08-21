@@ -211,7 +211,7 @@ export default {
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" label-position="left">
         <el-form-item label="预售车型" prop="mcSeriesModelId">
           <el-col :span="8">
-            <el-select v-model="ruleForm.mcSeriesModelId" placeholder="请选择车型" @change="selectModel($event)" :disabled="editConfigRef">
+            <el-select v-model="ruleForm.mcSeriesModelId" placeholder="请选择车型" @change="selectModel($event)" :disabled="editConfigRef!==null">
               <el-option v-for="model in allModelRef" :value="model.id" :label="model.seriesModel"/>
             </el-select>
           </el-col>
@@ -335,7 +335,7 @@ export default {
         </el-form-item>
 
         <el-form-item label="Logo" prop="logoImg">
-          <el-input v-model="ruleForm.logoImg" placeholder="url" style="width: 300px;"/>
+          <el-input v-model="ruleForm.logoImg" placeholder="url" style="width: 600px;"/>
         </el-form-item>
 
         <el-form-item :label="'车款亮点'+(index+1)" v-for="(hl ,index) in ruleForm.highlightArray">
@@ -383,6 +383,9 @@ export default {
   width: 100%;
   display: flex;
   flex-direction: row;
+}
 
+.el-form-item--default {
+  margin-bottom: 5px;
 }
 </style>
