@@ -14,12 +14,12 @@ import {isAdmin, shop} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
 import {getAllModel} from "@/api/manage";
+import {desc} from "@/api/Constants";
 
-
-const  currentIsAdmin = ref(false)
+const currentIsAdmin = ref(false)
 currentIsAdmin.value = isAdmin()
 
-const has =(c)=> hasPermission(c)
+const has = (c) => hasPermission(c)
 const p = PermissionConstants
 
 const allModelRef = ref(null)
@@ -129,11 +129,11 @@ const getSum = async () => {
     params.payEndTime = parseTime(params.payTime[1])
     params.payTime = undefined
   }
-/*  if (params.lockTime && params.lockTime.length > 1) {
-    params.lockStartTime = parseTime(params.lockTime[0])
-    params.lockEndTime = parseTime(params.lockTime[1])
-    params.lockTime = undefined
-  }*/
+  /*  if (params.lockTime && params.lockTime.length > 1) {
+      params.lockStartTime = parseTime(params.lockTime[0])
+      params.lockEndTime = parseTime(params.lockTime[1])
+      params.lockTime = undefined
+    }*/
   if (params.lockTime && params.lockTime.length > 1) {
     params.startLockTime = parseTime(params.lockTime[0])
     params.endLockTime = parseTime(params.lockTime[1])
@@ -237,11 +237,11 @@ const operExport = async () => {
     params.payEndTime = parseTime(params.payTime[1])
     params.payTime = undefined
   }
-/*  if (params.lockTime && params.lockTime.length > 1) {
-    params.lockStartTime = parseTime(params.lockTime[0])
-    params.lockEndTime = parseTime(params.lockTime[1])
-    params.lockTime = undefined
-  }*/
+  /*  if (params.lockTime && params.lockTime.length > 1) {
+      params.lockStartTime = parseTime(params.lockTime[0])
+      params.lockEndTime = parseTime(params.lockTime[1])
+      params.lockTime = undefined
+    }*/
 
   if (params.lockTime && params.lockTime.length > 1) {
     params.startLockTime = parseTime(params.lockTime[0])
@@ -460,7 +460,7 @@ onMounted(() => {
       </el-form-item>
 
       <el-form-item label="车系" prop="status" v-if="has(p.OrderQueryByMotorcycleSeries)">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="请选择" >
+        <el-select v-model="searchForm.mcSeriesModelId" placeholder="请选择">
           <el-option v-for="model in allModelRef" :value="model.id" :label="model.seriesModel"/>
         </el-select>
       </el-form-item>
@@ -569,13 +569,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="配置">
         <template #default="scope">
-          <span>{{ scope.row.motorcycleSeries }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "-" : "" }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleType : "" }}</span>
-          <span>-</span>
-          <span>{{ scope.row.motorcycleColor }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "-" : "" }}</span>
-          <span>{{ scope.row.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? scope.row.motorcycleConfig : "" }}</span>
+          <span>{{ desc(scope.row) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="交付门店">

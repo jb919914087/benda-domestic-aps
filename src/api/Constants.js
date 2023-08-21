@@ -9,12 +9,7 @@ export const desc = (order) => {
     function t(s) {
         return s ? '-' + s : ''
     }
-
-    if (order.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-        return order.motorcycleSeries + t(order.motorcycleType) + t(order.motorcycleColor) + t(order.motorcycleConfig)
-    } else  {
-        return order.motorcycleSeries + t(order.motorcycleColor)
-    }
+    return order.motorcycleModel + t(order.motorcycleType) + t(order.motorcycleColor) + t(order.motorcycleConfig)
 }
 
 export const PermissionConstants = {
