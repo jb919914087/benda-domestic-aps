@@ -33,8 +33,19 @@ export default {
     const handleClose = () => {
       emit('update:showDialog', false)
     }
-    const beforeDialogOpen = async () => {
+    const getPackageDescription = (option) => {
+      if (option == null) return "";
+      if (option.price === 0) {
+        return option.value;
+      } else {
+        return option.value + "（￥" + option.price + "）";
+      }
+    }
 
+    const beforeDialogOpen = async () => {
+      {
+        props.order.optionsMap = JSON.parse(props.order.optionPackage)
+      }
       {//record
         const {data} = await getRecordList({
           orderId: props.order.id
@@ -56,8 +67,6 @@ export default {
     }
 
 
-
-
     return {
       title,
       statusMap,
@@ -68,7 +77,8 @@ export default {
       beforeDialogOpen,
       Constants,
       desc,
-      firstOwnerPath
+      firstOwnerPath,
+      getPackageDescription
     }
   }
 }
@@ -80,26 +90,20 @@ export default {
       <div class="detail">
         <div>
           <div style="display: flex;align-items: center;">
-            <label>订单编号</label><span>{{ order.orderNum }}</span>
+            <label style="width: 76px">订单编号</label><span>{{ order.orderNum }}</span>
             <img v-if="firstOwnerPath" :src="firstOwnerPath" style="height: 30px ;width: 30px"/>
           </div>
           <div>
-            <label>车型配置</label><span>{{ desc(order) + (order.package4 > 0 && order.motorcycleColor === '驭光蓝' && order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ? "（+￥" + order.package4 + "）" : "") }}</span>
+            <label>车型配置</label><span>{{ desc(order) }}</span>
           </div>
 
-          <div v-if="order.motorcycleSeries === Constants.MotorcycleSeries_HQ500 ">
-            <label>选装包</label>
+          <div v-for="(options , name) in order.optionsMap" style="display: flex; justify-content: left">
+            <label style="width: 76px">{{ name }}</label>
             <span style="display: flex;flex-direction: column">
-              <span v-if="order.package1 >0" style="padding: 5px 20px;"> Brembo品牌前制动系统（+￥{{ order.package1 }}）</span>
-              <span v-if="order.package1 === 0" style="padding: 5px 20px;"> Brembo品牌前制动系统</span>
-
-              <span v-if="order.motorcycleType === 'Ultra' && order.package3 >0" style="padding: 5px 20px;"> 自适应电子可调悬挂系统（+￥{{ order.package3 }}）</span>
-              <span v-if="order.motorcycleType === 'Ultra' && order.package3 === 0" style="padding: 5px 20px;"> 自适应电子可调悬挂系统</span>
-
-              <span v-if="order.package2 >0" style="padding: 5px 20px;"> 定速巡航系统（+￥{{ order.package2 }}）</span>
-              <span v-if="order.package2 === 0" style="padding: 5px 20px;"> 定速巡航系统</span>
+              <span v-for="option in options" style="padding: 0;"> {{ getPackageDescription(option) }}</span>
             </span>
           </div>
+
           <div>
             <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
           </div>
@@ -112,7 +116,7 @@ export default {
         </div>
         <div>
           <div>
-            <label>预售编号</label><span>{{ order.preSaleCode }}</span>
+            <label>预售编号</label><span>{{ order.preSaleId }}</span>
           </div>
           <div>
             <label>订车用户</label><span>{{ order.username }} {{ order.phone }} {{ order.idCard }}</span>
@@ -185,7 +189,7 @@ export default {
 }
 
 .content .record span {
-  padding: 5px 5px 0 5px ;
+  padding: 5px 5px 0 5px;
   width: 200px;
   display: inline-block;
 }
