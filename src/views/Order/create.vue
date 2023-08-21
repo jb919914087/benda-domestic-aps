@@ -22,8 +22,6 @@ export default {
       advisorId: null,
       phone: null,
       captcha: null,
-      mcSeriesModelId: null,
-      mcSeriesModelTypeId: null,
       deposit: null,
       checkboxOptions: [],
       radioOptions: {},
@@ -157,7 +155,6 @@ export default {
             ruleForm.value.modelOptions.push(option)
           }
         }
-        console.log(ruleForm.value.checkboxOptions, ruleForm.value.radioOptions, ruleForm.value.modelOptions)
         const {message} = await createOrder({...ruleForm.value})
         ElMessage.success(message)
         handleClose()
@@ -293,12 +290,6 @@ export default {
           </el-select>
           <el-select v-if="selectSaleRef.configTypes" v-model="ruleForm.preSaleTypeId" prop="preSaleTypeId" placeholder="请选择" clearable filterable @change="selectSaleTypeId($event)" class="custom-input">
             <el-option v-for="configType in selectSaleRef.configTypes" :value="configType.id" :label="configType.type.modeltype"/>
-          </el-select>
-        </el-form-item>
-
-        <el-form-item v-if="motorcycleColorList" label="颜色" prop="motorcycleColor">
-          <el-select v-model="ruleForm.motorcycleColor" prop="motorcycleColor" placeholder="请选择" clearable filterable class="custom-input">
-            <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
 
