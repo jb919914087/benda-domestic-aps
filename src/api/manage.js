@@ -39,6 +39,32 @@ export const edit = async (data) => {
 }
 
 /**
+ * 编辑
+ *
+ * @returns
+ */
+export const decorate = async (data) => {
+	return await request({
+		url: `/preSaleConfig/decorate/`,
+		method: "post",
+        data
+	})
+}
+
+/**
+ * 修改版本差异
+ *
+ * @returns
+ */
+export const compare = async (data) => {
+	return await request({
+		url: `/preSaleConfig/compare/`,
+		method: "post",
+        data
+	})
+}
+
+/**
  * 分页列表
  *
  * @returns

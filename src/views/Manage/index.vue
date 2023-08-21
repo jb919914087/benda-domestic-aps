@@ -2,6 +2,8 @@
 import {list as protocolList} from '@/api/protocol'
 import {list, del} from '@/api/manage'
 import edit from './edit.vue'
+import decorate from './decorate.vue'
+import compare from './compare.vue'
 import {ref, reactive, onMounted} from 'vue'
 
 const searchRef = ref(null)
@@ -14,6 +16,8 @@ const preSaleProtocolList = ref([])
 const multipleSelection = ref([])
 
 const editRef = ref(null)
+const decorateRef = ref(null)
+const compareRef = ref(null)
 
 const paging = reactive({
   curPage: 1,
@@ -22,6 +26,8 @@ const paging = reactive({
 })
 
 const showDialog = ref(false)
+const showDecorateDialog = ref(false)
+const showCompareDialog = ref(false)
 
 // 列表请求
 const getList = async () => {
@@ -104,6 +110,13 @@ const operDel = (id) => {
   })
 }
 
+const operCompare = (row) => {
+  compareRef.value.getDetail(row)
+}
+const operDecorate = (row) => {
+  decorateRef.value.getDetail(row)
+}
+
 const operEdit = (row) => {
   editRef.value.getDetail(row)
 }
@@ -160,7 +173,9 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small">
+          <el-button-group size="small" style="display: flex;flex-direction: column; width: 50%">
+            <el-button type="primary" icon="Setting" @click="operCompare(scope.row)">差异</el-button>
+            <el-button type="primary" icon="Setting" @click="operDecorate(scope.row)">装修</el-button>
             <el-button type="primary" icon="Edit" @click="operEdit(scope.row)">编辑</el-button>
             <el-button type="danger" icon="Delete" @click="operDel(scope.row.id)">删除</el-button>
           </el-button-group>
@@ -176,4 +191,11 @@ onMounted(() => {
   </div>
 
   <edit ref="editRef" v-model:showDialog="showDialog" v-model:lockProtocolList="lockProtocolList" v-model:preSaleProtocolList="preSaleProtocolList" @refresh="getList"/>
+  <decorate ref="decorateRef" v-model:showDialog="showDecorateDialog" @refresh="getList"/>
+  <compare ref="compareRef" v-model:showDialog="showCompareDialog" @refresh="getList"/>
 </template>
+<style lang="less" scoped>
+.el-button {
+  margin-bottom: 5px;
+}
+</style>
