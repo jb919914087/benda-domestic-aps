@@ -2,7 +2,7 @@
 import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode, sum} from '@/api/order'
 import {Constants, hasPermission, PermissionConstants} from '@/api/Constants'
 import {parseTime} from '@/utils'
-import {onMounted, reactive, ref} from 'vue';
+import {nextTick, onMounted, reactive, ref} from 'vue';
 import noticeLock from './noticeLock.vue'
 import selectConfig from './selectConfig.vue'
 import selectShop from './selectShop.vue'
@@ -13,6 +13,7 @@ import delivery from './delivery.vue'
 import {isAdmin, shop} from '../../utils/auth'
 import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
 import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
+import {getAllModel} from "@/api/manage";
 
 
 const  currentIsAdmin = ref(false)
@@ -21,6 +22,7 @@ currentIsAdmin.value = isAdmin()
 const has =(c)=> hasPermission(c)
 const p = PermissionConstants
 
+const allModelRef = ref(null)
 
 const searchRef = ref(null)
 const searchForm = reactive({status: "-1"})
@@ -429,6 +431,13 @@ onMounted(() => {
   search()
   getShop()
   getAdvisor()
+  {//获取所有的 model
+    nextTick(async () => {
+      const {data} = await getAllModel();
+      console.log("getAllModel", data)
+      allModelRef.value = data
+    })
+  }
 })
 
 </script>
@@ -449,17 +458,10 @@ onMounted(() => {
           <el-option v-for="item in advisors" :key="item.id" :label="item.name" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="预售编号" prop="code" v-if="has(p.OrderQueryByPreSaleCode)">
-        <el-input v-model="searchForm.code" placeholder="请输入"/>
-        <!-- <el-select v-model="searchForm.code" placeholder="请选择" clearable filterable></el-select> -->
-      </el-form-item>
-      <el-form-item label="车系" prop="status" v-if="has(p.OrderQueryByMotorcycleSeries)">
-        <el-select v-model="searchForm.motorcycleSeries" placeholder="请选择" clearable filterable>
-          <el-option label="全部" value=""/>
-          <el-option :label="Constants.MotorcycleSeries_HQ500" :value="Constants.MotorcycleSeries_HQ500"/>
-          <el-option :label="Constants.MotorcycleSeries_JJL450" :value="Constants.MotorcycleSeries_JJL450"/>
-          <el-option :label="Constants.MotorcycleSeries_NPL450" :value="Constants.MotorcycleSeries_NPL450"/>
 
+      <el-form-item label="车系" prop="status" v-if="has(p.OrderQueryByMotorcycleSeries)">
+        <el-select v-model="searchForm.mcSeriesModelId" placeholder="请选择" >
+          <el-option v-for="model in allModelRef" :value="model.id" :label="model.seriesModel"/>
         </el-select>
       </el-form-item>
 
