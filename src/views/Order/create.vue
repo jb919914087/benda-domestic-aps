@@ -1,8 +1,9 @@
 <script>
-import {ref, reactive} from 'vue'
-import {getAdvisorList, createOrder, allCurrentSale, sendVcode} from '@/api/order'
+import {nextTick, reactive, ref} from 'vue'
+import {allCurrentSale, createOrder, getAdvisorList} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {shop} from '../../utils/auth'
+
 
 export default {
   props: ['showDialog'],
@@ -11,32 +12,24 @@ export default {
 
   setup: function (props, {emit}) {
     const title = ref('创建订单')
+    const allSaleRef = ref(null)
+    const selectSaleRef = ref({model: {}})
+    const selectSaleTypeRef = ref(null)
     const ruleFormRef = ref(null)
     const ruleForm = ref({
-      preSaleId: null,
       username: null,
       idCard: null,
       advisorId: null,
       phone: null,
       captcha: null,
-      motorcycleSeries: null,
-      motorcycleType: null,
-      motorcycleColor: null,
-      motorcycleConfig: null,
-      package4: null,
-      package3: null,
-      package2: null,
-      package1: null,
+      mcSeriesModelId: null,
+      mcSeriesModelTypeId: null,
       deposit: null,
+      checkboxOptions: [],
+      radioOptions: {},
     })
     const validateMotorcycleSeries = () => {
-      // 7.	校验预售状态，必须有对应车型，开启的，在预售时间范围内，有库存，允许门店创建的的预售（错误提示：该车型暂时无法创建订单）
-      for (const c of configList) {
-        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-          return (c.preSaleStatus === 1) // 后台创建字段
-        }
-      }
-      return false
+      return selectSaleRef.value.preSaleStatus === 1 // 后台创建字段
     }
     const validateIDCard = (v) => {
       // const idCardRegex = /^[1-9]\d{5}(19|20)\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\d{3}([0-9Xx])$/;
@@ -119,46 +112,31 @@ export default {
       deposit: [{required: false, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额不能大于10000', trigger: 'blur'}],
       // captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
       idCard: [{required: true, message: '请填写证件号', trigger: 'blur'}, {message: '身份证格式错误，请校验', validator: validateIDCard, trigger: 'blur'}],
-      motorcycleSeries: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
-      motorcycleColor: [{required: true, message: '请选择颜色', trigger: 'change'},],
+      preSaleId: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
     })
-
 
     const loading = ref(false)
     const sendCodeTimeOut = ref()
     const advisorList = ref([])
-    const configList = ref([])
-    const preConfig = ref({})
-    const motorcycleSeriesList = ref([])
-    const motorcycleTypeList = ref([])
-    const motorcycleColorList = ref([])
-    const motorcycleConfigList = ref([])
 
     const validate = (formEl, calback) => {
       formEl.validate(async (valid) => {
         if (!valid) return
 
-        if (!ruleForm.value.motorcycleSeries) {
+        if (!ruleForm.value.preSaleId) {
           ElMessage.error("请选择车系")
           return
         }
-        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-          if (!ruleForm.value.motorcycleType) {
-            ElMessage.error("请选择车型")
-            return
-          }
-          if (!ruleForm.value.motorcycleConfig) {
-            ElMessage.error("请选择配置")
-            return
-          }
-        }
 
-
-        if (preConfig.value.status !== 1) {
-          ElMessage.error("该车型暂时无法创建订单!")
+        if (!ruleForm.value.preSaleTypeId) {
+          ElMessage.error("请选择车型")
           return
         }
 
+        if (selectSaleRef.value.status !== 1) {
+          ElMessage.error("该车型暂时无法创建订单!")
+          return
+        }
 
         await calback()
       })
@@ -168,31 +146,18 @@ export default {
       if (!formEl) return
       validate(formEl, async () => {
 
-        if (
-            ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450 ||
-            ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_NPL450
-        ) {
-          ruleForm.value.package1 = -1
-          ruleForm.value.package2 = -1
-          ruleForm.value.package3 = -1
-          ruleForm.value.package4 = -1
-          ruleForm.value.motorcycleType = null
-          ruleForm.value.motorcycleConfig = null
+        ruleForm.value.modelOptions = [];
+        for (const option of selectSaleRef.value.model.options) {
+          if (ruleForm.value.checkboxOptions.includes(option.id)) {
+            option.select = true;
+            ruleForm.value.modelOptions.push(option)
+          }
+          if (ruleForm.value.radioOptions[option.name] === option.id) {
+            option.select = true;
+            ruleForm.value.modelOptions.push(option)
+          }
         }
-
-        if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-          ruleForm.value.package1 = ruleForm.value.package1 === true ? preConfig.value.package1 : -1
-          ruleForm.value.package2 = ruleForm.value.package2 === true ? preConfig.value.package2 : -1
-          ruleForm.value.package3 = ruleForm.value.package3 === true ? preConfig.value.package3 : -1
-          ruleForm.value.package4 = ruleForm.value.motorcycleColor === "驭光蓝" ? preConfig.value.package4 : -1
-          console.log("ruleForm.value.package1", ruleForm.value.package1)
-          console.log("ruleForm.value.package2", ruleForm.value.package2)
-          console.log("ruleForm.value.package3", ruleForm.value.package3)
-          console.log("ruleForm.value.package4", ruleForm.value.package4)
-        }
-
-        ruleForm.value.preSaleId = preConfig.value.id
-
+        console.log(ruleForm.value.checkboxOptions, ruleForm.value.radioOptions, ruleForm.value.modelOptions)
         const {message} = await createOrder({...ruleForm.value})
         ElMessage.success(message)
         handleClose()
@@ -224,121 +189,78 @@ export default {
       }
     }
 
-    const selectConfig = async () => {
-      const {data} = await allCurrentSale()
-      configList.value = data
-      const enableCreateOrder = (ms) => {
-        for (const c of configList.value) {
-          if (c.motorcycleSeries === ms) {
-            return c.shopCreateOrder === 1
-          }
-        }
-      }
-      ruleForm.value.motorcycleSeries = null
-      motorcycleSeriesList.value = []
-      //1.0的门店只能创建金吉拉450的订单
-      // 2.0的门店可以创建金吉拉450和黑旗500的订单
-      // 1.0的门店创建订单页面，下拉框不让选黑旗500就行了
-      if (shop().level === 1) {
-        if (enableCreateOrder(Constants.MotorcycleSeries_JJL450)) {
-          motorcycleSeriesList.value.push(Constants.MotorcycleSeries_JJL450)
-          ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
-        }
-        if (enableCreateOrder(Constants.MotorcycleSeries_NPL450)) {
-          motorcycleSeriesList.value.push(Constants.MotorcycleSeries_NPL450)
-          ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_NPL450
-        }
-      } else if (shop().level === 2) {
-        if (enableCreateOrder(Constants.MotorcycleSeries_HQ500)) {
-          motorcycleSeriesList.value.push(Constants.MotorcycleSeries_HQ500)
-          ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_HQ500
-        }
-        if (enableCreateOrder(Constants.MotorcycleSeries_JJL450)) {
-          motorcycleSeriesList.value.push(Constants.MotorcycleSeries_JJL450)
-          ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_JJL450
-        }
-        if (enableCreateOrder(Constants.MotorcycleSeries_NPL450)) {
-          motorcycleSeriesList.value.push(Constants.MotorcycleSeries_NPL450)
-          ruleForm.value.motorcycleSeries = Constants.MotorcycleSeries_NPL450
-        }
-      }
-      selectMotorcycleSeries()
-    }
-
-    const selectMotorcycleSeries = () => {
-      motorcycleTypeList.value = null
-      motorcycleColorList.value = null
-      motorcycleConfigList.value = null
-      ruleForm.value.motorcycleColor = null
-      ruleForm.value.motorcycleType = null
-      ruleForm.value.motorcycleConfig = null
-      if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-        motorcycleTypeList.value = ["Pro", "Ultra"]
-        motorcycleColorList.value = ["曜夜黑", "辰曦金", "星霁灰", "驭光蓝"]
-        motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
-        ruleForm.value.motorcycleType = "Ultra"
-        ruleForm.value.motorcycleColor = "曜夜黑"
-        ruleForm.value.motorcycleConfig = "阵列式圆形排气"
-      }
-
-      if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-        motorcycleColorList.value = ["玄夜黑", "月影白", "星空灰", "魂动红", "南星蓝"]
-        ruleForm.value.motorcycleColor = "玄夜黑"
-        ruleForm.value.motorcycleType = null
-        ruleForm.value.motorcycleConfig = null
-      }
-      if (ruleForm.value.motorcycleSeries === Constants.MotorcycleSeries_NPL450) {
-        motorcycleColorList.value = ["玄夜黑", "月影白", "星空灰", "魂动红", "南星蓝"]
-        ruleForm.value.motorcycleColor = "玄夜黑"
-        ruleForm.value.motorcycleType = null
-        ruleForm.value.motorcycleConfig = null
-      }
-      selectmotorcycleType()
-
-    }
-
-    const selectmotorcycleType = () => {
-      ruleForm.value.motorcycleConfig = "阵列式圆形排气"
-      if (ruleForm.value.motorcycleType === "Pro") {
-        motorcycleConfigList.value = ["阵列式圆形排气"]
-      } else if (ruleForm.value.motorcycleType === "Ultra") {
-        motorcycleConfigList.value = ["阵列式圆形排气", "一体式矩形排气"]
-      } else {
-        motorcycleConfigList.value = null
-      }
-      selectPackage()
-    }
-
-    const selectPackage = () => {
-      ruleForm.value.package1 = false
-      ruleForm.value.package2 = false
-      ruleForm.value.package3 = false
-      ruleForm.value.package4 = false
-
-      for (const c of configList.value) {
-        if (c.motorcycleSeries === ruleForm.value.motorcycleSeries) {
-          preConfig.value = c;
-          ruleForm.value.package1 = preConfig.value.package1 === 0
-          ruleForm.value.package2 = preConfig.value.package2 === 0
-          ruleForm.value.package3 = preConfig.value.package3 === 0
-          if (ruleForm.value.motorcycleType === "Pro"){
-            ruleForm.value.package3 = false
-          }
-          break
-        }
-      }
-    }
-
     const beforeDialogOpen = async () => {
       await selectAdvisor()
       await selectConfig()
 
     }
 
+    const selectSaleId = (id) => {
+      for (const model of allSaleRef.value) {
+        if (model.id === id) {
+          selectSaleRef.value = model
+          selectSaleTypeRef.value = null
+          ruleForm.value.preSaleTypeId = null
+          break;
+        }
+      }
+      ruleForm.value.checkboxOptions = []
+      ruleForm.value.radioOptions = {}
+    }
+
+    const selectSaleTypeId = (id) => {
+      for (const configType of selectSaleRef.value.configTypes) {
+        if (configType.id === id) {
+          selectSaleTypeRef.value = configType
+          console.log('selectSaleTypeId', selectSaleTypeRef.value)
+          break;
+        }
+      }
+
+      ruleForm.value.checkboxOptions = []
+      ruleForm.value.radioOptions = {}
+      for (const option of selectSaleRef.value.model.options) {
+        if(!showOption(option))continue
+        if (option.selectType === 2 && option.include === 1) { //多选 包含
+          ruleForm.value.checkboxOptions.push(option.id)
+        }
+        if (option.selectType === 1) { //单选
+          ruleForm.value.radioOptions[option.name] = option.id
+        }
+      }
+    }
+
+    const getPackageDescription = (option) => {
+      if (option == null) return "";
+      if (option.price === 0) {
+        return option.value;
+      } else {
+        return option.value + "（￥" + option.price + "）";
+      }
+    }
+
+    const showOption = (option) => {
+      if (!selectSaleTypeRef.value) {
+        return false;
+      }
+      const typeIds = JSON.parse(option.mcSeriesModelTypeIds)
+      return typeIds.includes(selectSaleTypeRef.value.mcSeriesModelTypeId + "")
+    }
+
+    {//获取所有的 model
+      nextTick(async () => {
+        const {data} = await allCurrentSale();
+        console.log("allCurrentSale", data)
+        allSaleRef.value = data
+      })
+    }
 
     return {
       handleClose,
       title,
+      allSaleRef,
+      selectSaleRef,
+      selectSaleTypeRef,
       ruleFormRef,
       ruleForm,
       submitForm,
@@ -346,18 +268,14 @@ export default {
       rules,
       beforeDialogOpen,
       selectAdvisor,
-      selectMotorcycleSeries,
-      selectmotorcycleType,
+      getPackageDescription,
+      showOption,
       Constants,
       loading,
       sendCodeTimeOut,
       advisorList,
-      configList,
-      preConfig,
-      motorcycleSeriesList,
-      motorcycleTypeList,
-      motorcycleColorList,
-      motorcycleConfigList,
+      selectSaleId,
+      selectSaleTypeId,
     }
   },
 }
@@ -368,34 +286,35 @@ export default {
   <el-dialog v-model="showDialog" :title="title" width="850px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="130px" status-icon>
+
         <el-form-item label="车型">
-          <el-select v-model="ruleForm.motorcycleSeries" prop="motorcycleSeries" placeholder="请选择" clearable filterable @change="selectMotorcycleSeries" class="custom-input">
-            <el-option v-for="item in motorcycleSeriesList" :label="item" :value="item"/>
+          <el-select v-model="ruleForm.preSaleId" prop="preSaleId" placeholder="请选择" @change="selectSaleId($event)" class="custom-input">
+            <el-option v-for="sale in allSaleRef" :value="sale.id" :label="sale.model.seriesModel"/>
           </el-select>
-          <el-select v-if="motorcycleTypeList" v-model="ruleForm.motorcycleType" prop="motorcycleType" placeholder="请选择" clearable filterable @change="selectmotorcycleType" class="custom-input">
-            <el-option v-for="item in motorcycleTypeList" :label="item" :value="item"/>
-          </el-select>
-          <el-select v-if="motorcycleConfigList" v-model="ruleForm.motorcycleConfig" prop="motorcycleConfig" placeholder="请选择" clearable filterable class="custom-input">
-            <el-option v-for="item in motorcycleConfigList" :label="item" :value="item"/>
+          <el-select v-if="selectSaleRef.configTypes" v-model="ruleForm.preSaleTypeId" prop="preSaleTypeId" placeholder="请选择" clearable filterable @change="selectSaleTypeId($event)" class="custom-input">
+            <el-option v-for="configType in selectSaleRef.configTypes" :value="configType.id" :label="configType.type.modeltype"/>
           </el-select>
         </el-form-item>
+
         <el-form-item v-if="motorcycleColorList" label="颜色" prop="motorcycleColor">
           <el-select v-model="ruleForm.motorcycleColor" prop="motorcycleColor" placeholder="请选择" clearable filterable class="custom-input">
             <el-option v-for="item in motorcycleColorList" :label="item" :value="item"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="选装包" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_HQ500">
 
-          <el-checkbox v-if="preConfig.package1 > 0" v-model="ruleForm.package1" prop="package1">Brembo品牌前制动系统（+￥{{ preConfig.package1 }}）</el-checkbox>
-          <el-checkbox v-if="preConfig.package1 === 0" v-model="ruleForm.package1" prop="package1" disabled>Brembo品牌前制动系统</el-checkbox>
-
-          <el-checkbox v-if="ruleForm.motorcycleType === 'Ultra' && preConfig.package3 > 0" v-model="ruleForm.package3" prop="package3">自适应电子可调悬挂系统（+￥{{ preConfig.package3 }}）</el-checkbox>
-          <el-checkbox v-if="ruleForm.motorcycleType === 'Ultra' && preConfig.package3 === 0" v-model="ruleForm.package3" prop="package3" disabled>自适应电子可调悬挂系统）</el-checkbox>
-
-          <el-checkbox v-if="preConfig.package2 > 0" v-model="ruleForm.package2" prop="package2">定速巡航系统（+￥{{ preConfig.package2 }}）</el-checkbox>
-          <el-checkbox v-if="preConfig.package2 === 0" v-model="ruleForm.package2" prop="package2" disabled>定速巡航系统</el-checkbox>
-
+        <el-form-item :label="name" v-for="(options , name) in selectSaleRef.model.optionsMap" v-if="selectSaleTypeRef">
+          <el-radio-group v-model="ruleForm.radioOptions[name]">
+            <div v-for="option in options">
+              <el-radio v-if="option.selectType === 1  && showOption(option)" :label="option.id">{{ getPackageDescription(option) }}&nbsp;&nbsp;&nbsp;&nbsp;</el-radio>
+            </div>
+          </el-radio-group>
+          <el-checkbox-group v-model="ruleForm.checkboxOptions">
+            <div v-for="option in options">
+              <el-checkbox v-if="option.selectType === 2 && showOption(option)" :label="option.id" :disabled="option.include === 1">{{ getPackageDescription(option) }}</el-checkbox>
+            </div>
+          </el-checkbox-group>
         </el-form-item>
+
         <el-form-item label="已收意向金" prop="deposit">
           <el-input v-model="ruleForm.deposit" class="custom-input"></el-input>
         </el-form-item>
