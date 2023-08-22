@@ -194,32 +194,7 @@ export default {
 
         </el-form>
       </div>
-      <div class="elForm" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_JJL450">
-        <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
-          <el-form-item label="颜色" prop="motorcycleColor">
-            <el-radio-group v-model="ruleForm.motorcycleColor">
-              <el-radio label="玄夜黑"></el-radio>
-              <el-radio label="月影白"></el-radio>
-              <el-radio label="星空灰"></el-radio>
-              <el-radio label="魂动红"></el-radio>
-              <el-radio label="南星蓝"></el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-form>
-      </div>
-      <div class="elForm" v-if="ruleForm.motorcycleSeries === Constants.MotorcycleSeries_NPL450">
-        <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
-          <el-form-item label="颜色" prop="motorcycleColor">
-            <el-radio-group v-model="ruleForm.motorcycleColor">
-              <el-radio label="玄夜黑"></el-radio>
-              <el-radio label="月影白"></el-radio>
-              <el-radio label="星空灰"></el-radio>
-              <el-radio label="魂动红"></el-radio>
-              <el-radio label="南星蓝"></el-radio>
-            </el-radio-group>
-          </el-form-item>
-        </el-form>
-      </div>
+
       <template #footer>
             <span class="dialog-footer">
                 <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>

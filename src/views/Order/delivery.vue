@@ -51,12 +51,7 @@ export default {
       emit('update:showDialog', false)
     }
     const getMessage = (row) => {
-      let v = ""
-      if (row.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-        v = row.motorcycleSeries + row.motorcycleType + " - " + row.motorcycleColor + "-" + row.motorcycleConfig
-      }else {
-        v = row.motorcycleSeries + " - " + row.motorcycleColor
-      }
+      let v = desc(row)
       const s = row.province + "-" + row.city + "-" + row.district + " " + row.shopName
       const u = row.username + row.phone
       let message = `
