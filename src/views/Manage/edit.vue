@@ -334,6 +334,15 @@ export default {
           </el-col>
         </el-form-item>
 
+        <el-form-item label="首款">
+          <el-col :span="1">
+            &nbsp;&nbsp;<el-checkbox v-model="ruleForm.firstModel" :true-label="1" :false-label="0" style="color:red">首款图片</el-checkbox>&nbsp;
+          </el-col>
+          <el-col :span="10">
+            <el-input v-model="ruleForm.firstModelImg"></el-input>
+          </el-col>
+        </el-form-item>
+
         <el-form-item label="Logo" prop="logoImg">
           <el-input v-model="ruleForm.logoImg" placeholder="url" style="width: 600px;"/>
         </el-form-item>
