@@ -1,7 +1,7 @@
 <script>
 import {ref, reactive} from 'vue'
 import {getRecordList} from '@/api/order'
-import {Constants, desc} from '@/api/Constants'
+import {Constants, desc, descType} from '@/api/Constants'
 import {View} from "@element-plus/icons-vue";
 
 export default {
@@ -76,7 +76,7 @@ export default {
       handleClose,
       beforeDialogOpen,
       Constants,
-      desc,
+      descType,
       firstOwnerPath,
       getPackageDescription
     }
@@ -94,7 +94,7 @@ export default {
             <img v-if="firstOwnerPath" :src="firstOwnerPath" style="height: 30px ;width: 30px"/>
           </div>
           <div>
-            <label>车型配置</label><span>{{ desc(order) }}</span>
+            <label>车型配置</label><span>{{ descType(order) }}</span>
           </div>
 
           <div v-for="(options , name) in order.optionsMap" style="display: flex; justify-content: left">
