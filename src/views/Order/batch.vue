@@ -1,8 +1,9 @@
 <script>
-import {ref} from 'vue'
+import {nextTick, ref} from 'vue'
 import {batchCheck, batchDo, cancel} from '@/api/order'
 import {Constants, desc} from '@/api/Constants'
 import {View} from "@element-plus/icons-vue";
+import {getAllModel} from "@/api/manage";
 
 
 export default {
@@ -11,7 +12,9 @@ export default {
   emits: ['update:showDialog', 'refresh', 'showDetail'],
   setup(props, {emit}) {
     const title = ref('批量出厂')
-    const motorcycleSeries = ref(Constants.MotorcycleSeries_HQ500)
+    const allModelRef = ref(null)
+    const mcSeriesModelId = ref(null)
+    const motorcycleSeries = ref(null)
     const orderNums = ref("")
     const showInputInfo = ref(true)
     const showErrorInfo = ref(false)
@@ -80,7 +83,7 @@ export default {
           return
         }
         const ret = await batchDo({
-          motorcycleSeries: motorcycleSeries.value,
+          mcSeriesModelId: mcSeriesModelId.value,
           orderNums: orderNums.value.trim().split("\n")
         })
 
@@ -100,6 +103,10 @@ export default {
     const showDetail = (order) => {
       emit('showDetail', order)
     }
+    nextTick(async () => {
+      const {data} = await getAllModel();
+      allModelRef.value = data
+    })
     return {
       title,
       handleClose,
@@ -109,6 +116,8 @@ export default {
       beforeDialogOpen,
       Constants,
       desc,
+      allModelRef,
+      mcSeriesModelId,
       motorcycleSeries,
       orderNums,
       showInputInfo,
@@ -129,10 +138,8 @@ export default {
       <div class="inputInfo" v-if="showInputInfo">
         <div>
           <label>出厂车型：</label>
-          <el-select v-model="motorcycleSeries" prop="motorcycleSeries" clearable filterable>
-            <el-option :label="Constants.MotorcycleSeries_HQ500" :value="Constants.MotorcycleSeries_HQ500"></el-option>
-            <el-option :label="Constants.MotorcycleSeries_JJL450" :value="Constants.MotorcycleSeries_JJL450"></el-option>
-            <el-option :label="Constants.MotorcycleSeries_NPL450" :value="Constants.MotorcycleSeries_NPL450"></el-option>
+          <el-select placeholder="请选择" @change="mcSeriesModelId=$event.mcSeriesModelId;motorcycleSeries=$event.motorcycleSeries">
+            <el-option v-for="model in allModelRef" :value="model.id" :label="model.seriesModel"/>
           </el-select>
         </div>
         <div>
@@ -164,7 +171,7 @@ export default {
       </div>
       <div class="confirmInfo" v-if="showConfirmInfo">
         <div>
-          <label  style="font-weight: bold;color: red; font-size: large"><span>请仔细校对出厂车辆版本，交车省份和门店数据</span></label>
+          <label style="font-weight: bold;color: red; font-size: large"><span>请仔细校对出厂车辆版本，交车省份和门店数据</span></label>
         </div>
         <div class="line">
           <label>出厂车型：<span>{{ motorcycleSeries }}</span></label>
@@ -232,7 +239,8 @@ export default {
   display: flex;
 
 }
-.batchContent .containInfo >div{
+
+.batchContent .containInfo > div {
   width: 100%;
 }
 
@@ -242,20 +250,20 @@ export default {
   margin: 10px 10px 10px 0;
   border-radius: 10px;
   padding: 15px;
-  overflow-y:auto
+  overflow-y: auto
 }
 
-.batchContent .sumInfo >div {
+.batchContent .sumInfo > div {
   margin: 5px;
   display: flex;
   justify-content: space-between;
 }
 
-.batchContent .sumInfo > div >span:nth-of-type(2) {
+.batchContent .sumInfo > div > span:nth-of-type(2) {
   font-weight: bold;
 }
 
-.batchContent .errorInfo .sumInfo   {
+.batchContent .errorInfo .sumInfo {
   max-width: 50%;
 }
 
