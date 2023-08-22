@@ -90,3 +90,16 @@ export const getAllModel = async () => {
 }
 
 
+/**
+ * 所有车款选装包
+ *
+ * @returns
+ */
+export const getAllModelOptions = async () => {
+	return await request({
+		url: `/preSaleConfig/getAllModelOptions`,
+		method: "get"
+	})
+}
+
+

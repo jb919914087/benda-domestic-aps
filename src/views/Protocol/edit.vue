@@ -2,6 +2,7 @@
 import {ref, reactive, nextTick} from 'vue'
 import {addOrUpdate} from '@/api/protocol'
 import Editors from '@/components/Editors/index.vue'
+import {getAllModelOptions} from "@/api/manage";
 
 export default {
   props: ['showDialog'],
@@ -10,6 +11,7 @@ export default {
     const title = ref('添加协议')
     const EditorsRef = ref(null)
 
+    const allModelOptionsRef = ref(null)
     const ruleFormRef = ref(null)
     const ruleForm = ref({})
 
@@ -23,6 +25,12 @@ export default {
       if (!formEl) return
       formEl.validate(async (valid) => {
         if (valid) {
+          if (ruleForm.type === 6 && !ruleForm.mcSeriesModelOptionId) {
+            ElMessage.fail("请选择对应的选装包")
+            return
+          }
+
+
           const {message} = await addOrUpdate(ruleForm.value)
           ElMessage.success(message)
           handleClose()
@@ -54,6 +62,15 @@ export default {
         EditorsRef.value.valueHtml = obj.content
       })
     }
+
+
+    {//获取所有的车款选装包
+      nextTick(async () => {
+        const {data} = await getAllModelOptions()
+        allModelOptionsRef.value = data
+      })
+
+    }
     return {
       handleClose,
       title,
@@ -82,6 +99,11 @@ export default {
             <el-radio :label="5">帮助中心</el-radio>
             <el-radio :label="6">选装包协议</el-radio>
           </el-radio-group>
+        </el-form-item>
+        <el-form-item label="选装包" prop="mcSeriesModelOptionId">
+          <el-select v-if="ruleForm.type === 6" v-model="ruleForm.mcSeriesModelOptionId" prop="mcSeriesModelOptionId" placeholder="请选择" clearable filterable class="custom-input">
+            <el-option v-for="option in allModelOptionsRef" :value="option.id" :label="option.seriesModel +'-' + option.name +':' +option.value "/>
+          </el-select>
         </el-form-item>
         <el-form-item label="协议名称" prop="name">
           <el-input v-model="ruleForm.name"/>
