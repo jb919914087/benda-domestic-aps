@@ -1,8 +1,7 @@
 <script>
-import {ref, reactive, nextTick} from 'vue'
-import {allCurrentSale, getSaleConfig, updateOrderConfig} from '@/api/order'
+import {ref, reactive} from 'vue'
+import {getSaleConfig, updateOrderConfig} from '@/api/order'
 import {Constants} from '@/api/Constants'
-import {shop} from "@/utils/auth";
 
 export default {
   props: ['showDialog', 'order'],

@@ -1,5 +1,5 @@
 <script setup>
-import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode, sum} from '@/api/order'
+import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode, sum, allCurrentSale} from '@/api/order'
 import {Constants, hasPermission, PermissionConstants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {nextTick, onMounted, reactive, ref} from 'vue';
@@ -11,10 +11,9 @@ import createOrder from './create.vue'
 import batch from './batch.vue'
 import delivery from './delivery.vue'
 import {isAdmin, shop} from '../../utils/auth'
-import {View, DocumentAdd, MessageBox} from "@element-plus/icons-vue";
-import {MessageBoxInputValidator} from "element-plus/es/components/message-box/src/message-box.type";
 import {getAllModel} from "@/api/manage";
 import {desc} from "@/api/Constants";
+import {ElMessageBox} from "element-plus";
 
 const currentIsAdmin = ref(false)
 currentIsAdmin.value = isAdmin()
@@ -23,6 +22,7 @@ const has = (c) => hasPermission(c)
 const p = PermissionConstants
 
 const allModelRef = ref(null)
+const allSaleRef = ref(null)
 
 const searchRef = ref(null)
 const searchForm = reactive({status: "-1"})
@@ -279,26 +279,9 @@ const setLockOrder = () => {
   showDialog.value = true
 }
 
-const showSelectShop = (order) => {
-  //过滤门店
-  currentshops.value = []
-  for (const s of shops.value) {
-    if (order.motorcycleSeries === Constants.MotorcycleSeries_HQ500) {
-      if (s.level === 2) {
-        currentshops.value.push(s)
-      }
-    }
-    if (order.motorcycleSeries === Constants.MotorcycleSeries_JJL450) {
-      if (s.level === 1 || s.level === 2) {
-        currentshops.value.push(s)
-      }
-    }
-    if (order.motorcycleSeries === Constants.MotorcycleSeries_NPL450) {
-      if (s.level === 1 || s.level === 2) {
-        currentshops.value.push(s)
-      }
-    }
-  }
+const showSelectShop = async (order) => {
+  const {data} = await shopList({preSaleId: order.preSaleId})
+  currentshops.value = data
   currentOrder.value = order
   showSelectShopDialog.value = true
 }
@@ -434,8 +417,11 @@ onMounted(() => {
   {//获取所有的 model
     nextTick(async () => {
       const {data} = await getAllModel();
-      console.log("getAllModel", data)
       allModelRef.value = data
+    })
+    nextTick(async () => {
+      const {data} = await allCurrentSale();
+      allSaleRef.value = data
     })
   }
 })

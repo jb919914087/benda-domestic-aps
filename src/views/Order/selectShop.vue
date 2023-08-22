@@ -1,5 +1,5 @@
 <script>
-import {ref, reactive} from 'vue'
+import {ref, reactive, nextTick} from 'vue'
 import {getAdvisorList, updateOrderShop} from '@/api/order'
 import {Constants} from '@/api/Constants'
 
@@ -10,6 +10,8 @@ export default {
 
   setup(props, {emit}) {
     const title = ref('选择门店')
+    const shoplistRef = ref(null)
+    const advisorListRef = ref([])
     const ruleFormRef = ref(null)
     const ruleForm = ref({
       shopId: null,
@@ -18,7 +20,6 @@ export default {
       advisorName: null,
     })
     const rules = reactive({})
-    const advisorList = ref([])
 
     const submitForm = (formEl) => {
       if (!formEl) return
@@ -37,11 +38,10 @@ export default {
     }
     const selectAdvisor = async () => {
       ruleForm.value.advisorId = null
-      ruleForm.value.advisorName = null
       const {data} = await getAdvisorList({
         shopId: ruleForm.value.shopId
       })
-      advisorList.value = data
+      advisorListRef.value = data
     }
     const resetForm = (formEl) => {
       if (!formEl) return
@@ -57,14 +57,13 @@ export default {
 
     const beforeDialogOpen = async () => {
       const order = props.order
+      shoplistRef.value = props.shoplist
       ruleForm.value.shopId = order.shopId
-      ruleForm.value.shopName = order.shopName
       ruleForm.value.advisorId = order.advisorId
-      ruleForm.value.advisorName = order.advisorName
       const {data} = await getAdvisorList({
-        shopId: ruleForm.value.shopId
+        shopId: order.shopId
       })
-      advisorList.value = data
+      advisorListRef.value = data
     }
     return {
       handleClose,
@@ -76,7 +75,8 @@ export default {
       rules,
       beforeDialogOpen,
       selectAdvisor,
-      advisorList,
+      shoplistRef,
+      advisorListRef,
       Constants
     }
   },
@@ -89,13 +89,16 @@ export default {
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
         <el-form-item label="门店" prop="shopId">
+
           <el-select v-model="ruleForm.shopId" placeholder="请选择" clearable filterable @change="selectAdvisor">
-            <el-option v-for="item in shoplist" :key="item.id" :label="item.shopName" :value="item.id"/>
+            <el-option v-for="item in shoplistRef" :value="item.id" :label="item.shopName"/>
           </el-select>
+
+
         </el-form-item>
         <el-form-item label="顾问" prop="advisorId">
-          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable >
-            <el-option v-for="item in advisorList" :key="item.id" :label="item.name" :value="item.id"/>
+          <el-select v-model="ruleForm.advisorId" placeholder="请选择" clearable filterable>
+            <el-option v-for="item in advisorListRef" :value="item.id" :label="item.name"/>
           </el-select>
         </el-form-item>
       </el-form>
