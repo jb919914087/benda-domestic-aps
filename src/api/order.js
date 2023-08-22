@@ -91,6 +91,30 @@ export const list = async (params) => {
 	})
 }
 /**
+ * 我的推广订单
+ *
+ * @returns
+ */
+export const listMyPromote = async (params) => {
+	return await request({
+		url: `/preSaleOrder/pageListMyPromote`,
+		method: "get",
+        params
+	})
+}
+/**
+ * 他人推广订单
+ *
+ * @returns
+ */
+export const listOtherPromote = async (params) => {
+	return await request({
+		url: `/preSaleOrder/pageListOtherPromote`,
+		method: "get",
+        params
+	})
+}
+/**
  * 查询统计
  *
  * @returns

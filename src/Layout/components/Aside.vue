@@ -36,6 +36,7 @@ for (const r of routes) {
           || cr.path === "order"
           || cr.path === "protocol"
           || cr.path === "drive"
+
       ) {
         cr.hidden = false
       }
@@ -48,6 +49,7 @@ for (const r of routes) {
           || cr.path === "drive"
           || cr.path === "advisor"
           || cr.path === "help"
+          || cr.path === "promote"
       ) {
         cr.hidden = false
       }
