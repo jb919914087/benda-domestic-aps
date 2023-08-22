@@ -568,7 +568,7 @@ onMounted(() => {
       </el-form-item>
     </el-form>
   </div>
-
+  <div class="title">使用抖音直播，短视频挂载奔达靡托小程序进行推广，用户通过挂载的小程序下单后即可互相展示订单</div>
   <div class="toolbar">
     <el-form>
       <el-form-item label="">
@@ -676,3 +676,11 @@ onMounted(() => {
   <batch ref="createBatchRef" v-model:showDialog="showBatchDialog" @refresh="refresh" @showDetail="showDetail"/>
   <delivery ref="deliveryRef" v-model:showDialog="showDeliveryDialog" @refresh="refresh" :order="currentOrder" :pickupCode="currentOrderPickupCode"/>
 </template>
+<style lang="less" scoped>
+.title {
+  margin: 15px 0;
+  font-weight: bold;
+  font-size: small;
+}
+
+</style>
