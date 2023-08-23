@@ -33,9 +33,9 @@ export const routes = [
                 meta: { title: '预售订单', icon: 'List' }
             },
             {
-                path: 'promote',
+                path: 'Promote',
                 name: 'PromoteOrder',
-                component: () => import('../views/promote/index.vue'),
+                component: () => import('../views/Promote/index.vue'),
                 meta: { title: '推广订单', icon: 'List' }
             },
             {
