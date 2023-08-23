@@ -76,6 +76,7 @@ export default {
       title,
       ruleFormRef,
       ruleForm,
+      allModelOptionsRef,
       submitForm,
       resetForm,
       rules,
@@ -100,8 +101,8 @@ export default {
             <el-radio :label="6">选装包协议</el-radio>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="选装包" prop="mcSeriesModelOptionId">
-          <el-select v-if="ruleForm.type === 6" v-model="ruleForm.mcSeriesModelOptionId" prop="mcSeriesModelOptionId" placeholder="请选择" clearable filterable class="custom-input">
+        <el-form-item label="选装包" prop="mcSeriesModelOptionId" v-if="ruleForm.type === 6">
+          <el-select v-model="ruleForm.mcSeriesModelOptionId" prop="mcSeriesModelOptionId" placeholder="请选择" clearable filterable class="custom-input">
             <el-option v-for="option in allModelOptionsRef" :value="option.id" :label="option.seriesModel +'-' + option.name +':' +option.value "/>
           </el-select>
         </el-form-item>
