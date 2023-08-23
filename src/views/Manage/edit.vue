@@ -133,8 +133,8 @@ export default {
     const getDetail = async (data) => {
       emit('update:showDialog', true)
       title.value = '修改预售配置'
-      editConfigRef.value = data
-      selectModel(data.mcSeriesModelId)
+      editConfigRef.value = JSON.parse(JSON.stringify(data))
+      selectModel(editConfigRef.value.mcSeriesModelId)
     }
 
     const selectModel = (id) => {

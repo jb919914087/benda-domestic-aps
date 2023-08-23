@@ -147,7 +147,6 @@ onMounted(() => {
   </div>
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
-      <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="预售编号">
         <template #default="scope">
           {{ scope.row.id }} （dms id:{{ scope.row.model.id }}）<br>

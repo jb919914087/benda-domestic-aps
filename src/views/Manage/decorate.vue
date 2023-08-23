@@ -35,32 +35,28 @@ export default {
       ruleForm.value = {
         homeContent: ''
       }
-      homeContentEditorsRef.value.valueHtml = ruleForm.value.homeContent
+      homeContentEditorsRef.value.valueHtml = ''
     }
 
     const resetForm = (formEl) => {
+      init()
       if (!formEl) return
       formEl.resetFields()
-      init()
     }
 
     // 关闭
     const handleClose = () => {
-      init()
       resetForm(ruleFormRef.value)
       emit('update:showDialog', false)
     }
 
     const getDetail = async (data) => {
-      console.log("getDetail", data)
       emit('update:showDialog', true)
-      data.homeContent = data.homeContent || ""
-      ruleForm.value = data
+      ruleForm.value = JSON.parse(JSON.stringify(data))
       nextTick(async () => {
-        homeContentEditorsRef.value.valueHtml = data.homeContent
+        homeContentEditorsRef.value.valueHtml = ruleForm.value.homeContent
       })
      }
-
 
     init()
 

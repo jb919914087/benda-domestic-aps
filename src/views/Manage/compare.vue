@@ -47,18 +47,15 @@ export default {
 
     // 关闭
     const handleClose = () => {
-      init()
       resetForm(ruleFormRef.value)
       emit('update:showDialog', false)
     }
 
     const getDetail = async (data) => {
-      console.log("getDetail", data)
       emit('update:showDialog', true)
-      data.compareContent = data.compareContent || ""
-      ruleForm.value = data
+      ruleForm.value = JSON.parse(JSON.stringify(data))
       nextTick(async () => {
-        compareContentEditorsRef.value.valueHtml = data.compareContent
+        compareContentEditorsRef.value.valueHtml = ruleForm.value.compareContent
       })
     }
 
