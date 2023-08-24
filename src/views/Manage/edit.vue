@@ -334,9 +334,9 @@ export default {
           </el-col>
         </el-form-item>
 
-        <el-form-item label="首款">
+        <el-form-item label="首期">
           <el-col :span="5">
-            &nbsp;&nbsp;<el-checkbox v-model="ruleForm.firstModel" :true-label="1" :false-label="0" style="color:red">是否首款，图片URL</el-checkbox>&nbsp;
+            &nbsp;&nbsp;<el-checkbox v-model="ruleForm.firstModel" :true-label="1" :false-label="0" style="color:red">是否首期，图片URL</el-checkbox>&nbsp;
           </el-col>
           <el-col :span="10">
             <el-input v-model="ruleForm.firstModelImg" :disabled="ruleForm.firstModel===0"></el-input>
