@@ -92,12 +92,12 @@ export default {
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" label-position="left">
         <el-form-item label="协议类型" prop="type">
           <el-radio-group v-model="ruleForm.type">
-            <el-radio :label="0">用户隐私协议</el-radio>
+<!--            <el-radio :label="0">用户隐私协议</el-radio>-->
             <el-radio :label="1">锁单协议</el-radio>
             <el-radio :label="2">预售协议</el-radio>
-            <el-radio :label="3">定速巡航系统使用说明</el-radio>
-            <el-radio :label="4">自适应电子可调悬挂系统使用说明</el-radio>
-            <el-radio :label="5">帮助中心</el-radio>
+<!--            <el-radio :label="3">定速巡航系统使用说明</el-radio>-->
+<!--            <el-radio :label="4">自适应电子可调悬挂系统使用说明</el-radio>-->
+<!--            <el-radio :label="5">帮助中心</el-radio>-->
             <el-radio :label="6">选装包协议</el-radio>
           </el-radio-group>
         </el-form-item>
