@@ -65,6 +65,7 @@ const handleLogin = (formEl) => {
       })
       setToken(data.token)
       localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
+      localStorage.setItem('indms', false)
       ElMessage.success('登录成功')
       setTimeout(() => {
         router.push({

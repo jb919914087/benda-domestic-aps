@@ -44,7 +44,7 @@ export function parseTime(time, cFormat) {
     })
     return time_str
   }
-  
+
   /**
    * @param {number} time
    * @param {string} option
@@ -58,9 +58,9 @@ export function parseTime(time, cFormat) {
     }
     const d = new Date(time)
     const now = Date.now()
-  
+
     const diff = (now - d) / 1000
-  
+
     if (diff < 30) {
       return '刚刚'
     } else if (diff < 3600) {
@@ -87,7 +87,7 @@ export function parseTime(time, cFormat) {
       )
     }
   }
-  
+
   /**
    * @param {string} url
    * @returns {Object}
@@ -120,7 +120,7 @@ export const getUrlParam = (name) => {
  * 自动登录，适配dms
  */
 export const autologin = () => {
-  localStorage.setItem('indms', true)
+  localStorage.setItem('indms', false)
   const url = window.location.href
   setTimeout(async () => {
     const token = getUrlParam("token")
@@ -133,6 +133,9 @@ export const autologin = () => {
       localStorage.setItem('advisor', JSON.stringify(data.advisor))
       localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
       localStorage.setItem('permissions', JSON.stringify(data.permissions))
+      localStorage.setItem('indms', true)
+      localStorage.setItem('indms', true)
+      localStorage.setItem('indms', true)
       localStorage.setItem('indms', true)
       window.location.href = url
     }
