@@ -116,9 +116,6 @@ export default {
         </div>
         <div>
           <div>
-            <label>预售编号</label><span>{{ order.preSaleId }}</span>
-          </div>
-          <div>
             <label>订车用户</label><span>{{ order.username }} {{ order.phone }} {{ order.idCard }}</span>
           </div>
           <div>
