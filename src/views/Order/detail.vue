@@ -96,13 +96,25 @@ export default {
           <div>
             <label>车型配置</label><span>{{ descType(order) }}</span>
           </div>
+          <div>
+            <label>颜色</label><span>{{ order.motorcycleColor }}</span>
+          </div>
 
-          <div v-for="(options , name) in order.optionsMap" style="display: flex; justify-content: left">
+<!--     <div v-for="(options , name) in order.optionsMap" style="display: flex; justify-content: left">
             <label style="width: 76px">{{ name }}</label>
             <span style="display: flex;flex-direction: column">
               <span v-for="option in options" style="padding: 0;"> {{ getPackageDescription(option) }}</span>
             </span>
+          </div>-->
+
+
+          <div  style="display: flex; justify-content: left">
+            <label style="width: 76px">选装包</label>
+            <span style="display: flex;flex-direction: column">
+              <span v-for="option in order.options" v-if="option.name !== '颜色'" style="padding: 0;"> {{ getPackageDescription(option) }}</span>
+            </span>
           </div>
+
 
           <div>
             <label>交付门店</label><span>{{ order.province }}-{{ order.city }}-{{ order.district }} {{ order.shopName }} </span>
