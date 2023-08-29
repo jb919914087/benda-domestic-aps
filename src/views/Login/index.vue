@@ -120,7 +120,10 @@ const handleLoginByPhone = (formEl) => {
         code: loginPhoneForm.code,
       })
       setToken(data.token)
+      localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
       localStorage.setItem('loginShop', JSON.stringify(data.shop))
+      localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
+      localStorage.setItem('permissions', JSON.stringify(data.permissions))
       ElMessage.success('登录成功')
       setTimeout(() => {
         router.push({
