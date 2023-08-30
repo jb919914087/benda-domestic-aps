@@ -367,7 +367,7 @@ export default {
 }
 
 .custom-input {
-  width: 200px;
+  margin-left: 10px;
   margin-right: 5px;
   margin-bottom: 5px;
 }
