@@ -38,13 +38,15 @@ export default {
       if (option.price === 0) {
         return option.value;
       } else {
-        return option.value + "（￥" + option.price + "）";
+        return option.value;
+        //return option.value + "（￥" + option.price + "）";
       }
     }
 
     const beforeDialogOpen = async () => {
       {
         props.order.optionsMap = JSON.parse(props.order.optionPackage)
+        console.log(props.order.optionsMap)
       }
       {//record
         const {data} = await getRecordList({
@@ -100,18 +102,21 @@ export default {
             <label>颜色</label><span>{{ order.motorcycleColor }}</span>
           </div>
 
-<!--     <div v-for="(options , name) in order.optionsMap" style="display: flex; justify-content: left">
-            <label style="width: 76px">{{ name }}</label>
-            <span style="display: flex;flex-direction: column">
-              <span v-for="option in options" style="padding: 0;"> {{ getPackageDescription(option) }}</span>
-            </span>
-          </div>-->
-
-
-          <div  style="display: flex; justify-content: left">
+          <div style="display: flex; justify-content: left">
             <label style="width: 76px">选装包</label>
             <span style="display: flex;flex-direction: column">
-              <span v-for="option in order.options" v-if="option.name !== '颜色'" style="padding: 0;"> {{ getPackageDescription(option) }}</span>
+              <view v-for="(options , name)  in order.optionsMap" :key="name">
+                  <view v-if="!options[0].colour"  style="display: flex;flex-direction: column">
+                    <view v-for="option in options" :key="option.id" style="padding: 0;">{{ getPackageDescription(option) }}
+                        <text v-if="option.price <= 0"></text>
+                        <text v-else-if="option.include === 1">
+                          <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                          （限时免费）
+                        </text>
+                        <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
+                    </view>
+                  </view>
+              </view>
             </span>
           </div>
 
