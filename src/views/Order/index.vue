@@ -541,6 +541,7 @@ onMounted(() => {
         <template #default="scope">
           <div>
             <span>{{ scope.row.username }}</span>
+            <br>
             <span>{{ scope.row.phone }}</span>
           </div>
           <div>
