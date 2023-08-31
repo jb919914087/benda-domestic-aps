@@ -111,7 +111,7 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false">
+  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false" :closeOnClickModal="false">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
         <el-form-item label="锁单开始" prop="lockStartTime">

@@ -104,7 +104,7 @@ export default {
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="650px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+  <el-dialog v-model="showDialog" :title="title" width="650px" :before-close="handleClose" :fullscreen="false" :closeOnClickModal="false" @opened="beforeDialogOpen">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="130px" status-icon>
         <div v-html="ruleForm.desc" style="padding-left: 70px ;padding-bottom: 5px;line-height: 2em;font-weight: 600"></div>

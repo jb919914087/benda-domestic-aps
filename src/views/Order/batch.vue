@@ -132,7 +132,7 @@ export default {
 </script>
 
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="900px" :before-close="handleClose" :fullscreen="false" @opened="beforeDialogOpen">
+  <el-dialog v-model="showDialog" :title="title" width="900px" :before-close="handleClose" :fullscreen="false" :closeOnClickModal="false" @opened="beforeDialogOpen">
     <div class="batchContent">
       <hr>
       <div class="inputInfo" v-if="showInputInfo">
