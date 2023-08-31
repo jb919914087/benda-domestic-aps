@@ -9,6 +9,7 @@ import {autologin} from "@/utils";
 localStorage.removeItem("loginShop")
 localStorage.removeItem("userInfo")
 
+const canLogin = ref(false)
 const ruleFormRef = ref()
 const loginForm = reactive({
   activeTab: 'phoneLogin',
@@ -136,50 +137,101 @@ const handleLoginByPhone = (formEl) => {
   })
 }
 
+
 autologin()
+
+
+{
+  const password = "37373939"
+  let input = ""
+  let timer = 0
+
+  function handleWatchEnter(e) {
+    var key = window.event ? e.keyCode : e.which;
+
+    if (key === 27) {
+      canLogin.value = false
+      input = ""
+      clearTimeout(timer)
+      return
+    }
+
+    if (key !== 37 && key !== 39) {
+      return
+    }
+    if (canLogin.value) {
+      return
+    }
+    console.log("pipei")
+
+    input += "" + key
+    if (input === password) {
+      canLogin.value = true
+    }
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      input = ""
+    }, 3 * 10000)
+  }
+
+  document.addEventListener('keydown', handleWatchEnter);
+}
+
+
 </script>
 <template>
   <div class="login-backgroud" style="background-image: url('bg.jpg')">
-  <div class="login-container">
-    <div class="title-container"><h3 class="title">奔达摩托 车辆预售管理系统</h3></div>
+    <div class="login-container" v-if="canLogin">
+      <div class="title-container"><h3 class="title">奔达摩托 车辆预售管理系统</h3></div>
+      <el-tabs class="login-tabs" v-model="loginForm.activeTab">
 
-    <el-tabs class="login-tabs" v-model="loginForm.activeTab">
+        <el-tab-pane label="门店登录" name="phoneLogin">
+          <el-form ref="rulePhoneFormRef" :model="loginPhoneForm" :rules="loginPhoneRules" class="login-form" auto-complete="on" label-position="left">
 
-      <el-tab-pane label="门店登录" name="phoneLogin">
-        <el-form ref="rulePhoneFormRef" :model="loginPhoneForm" :rules="loginPhoneRules" class="login-form" auto-complete="on" label-position="left">
+            <el-form-item prop="phone" style="display: flex;padding-right: 5px">
+              <span class="svg-container"><el-icon><User/></el-icon></span>
+              <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="手机号" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 66%"/>
+              <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
+            </el-form-item>
+            <el-form-item prop="code">
+              <span class="svg-container"><el-icon><Lock/></el-icon></span>
+              <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="验证码" name="code" type="text" tabindex="1" auto-complete="on" @keyup.enter="handleLoginByPhone(rulePhoneFormRef)"/>
+            </el-form-item>
+            <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLoginByPhone(rulePhoneFormRef)">登&nbsp;&nbsp;录
+            </el-button>
+          </el-form>
+        </el-tab-pane>
+        <el-tab-pane label="奔达员工登录" name="accountLogin" class="accountLogin">
+          <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
+            <el-form-item prop="username">
+              <span class="svg-container"><el-icon><User/></el-icon></span>
+              <el-input ref="username" v-model="loginForm.username" placeholder="账号" name="username" type="text" tabindex="1" auto-complete="on"/>
+            </el-form-item>
+            <el-form-item prop="password">
+              <span class="svg-container"><el-icon><Lock/></el-icon></span>
+              <el-input :key="passwordType" ref="password" v-model="loginForm.password" :type="passwordType" placeholder="密码" name="password" tabindex="2" auto-complete="on" @keyup.enter="handleLogin(ruleFormRef)"/>
+              <span class="show-pwd" @click="showPwd"><el-icon><Hide v-if="passwordType === 'password'"/><View v-else/></el-icon></span>
+            </el-form-item>
+            <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录</el-button>
+          </el-form>
+        </el-tab-pane>
+      </el-tabs>
+    </div>
 
-          <el-form-item prop="phone" style="display: flex;padding-right: 5px">
-            <span class="svg-container"><el-icon><User/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.phone" placeholder="手机号" name="Phone" type="text" tabindex="1" auto-complete="on" style="width: 66%"/>
-            <el-button :loading="loading" type="primary" @click.prevent="handleSendCode(rulePhoneFormRef)">{{ sendCodeTimeOut > 0 ? `等待 ${sendCodeTimeOut} 秒` : '发送验证码' }}</el-button>
-          </el-form-item>
-          <el-form-item prop="code">
-            <span class="svg-container"><el-icon><Lock/></el-icon></span>
-            <el-input ref="phone" v-model="loginPhoneForm.code" placeholder="验证码" name="code" type="text" tabindex="1" auto-complete="on"  @keyup.enter="handleLoginByPhone(rulePhoneFormRef)"/>
-          </el-form-item>
-          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLoginByPhone(rulePhoneFormRef)">登&nbsp;&nbsp;录
-          </el-button>
-        </el-form>
-      </el-tab-pane>
-      <el-tab-pane label="奔达员工登录" name="accountLogin" class="accountLogin">
-        <el-form ref="ruleFormRef" :model="loginForm" :rules="loginRules" class="login-form" auto-complete="on" label-position="left">
-          <el-form-item prop="username">
-            <span class="svg-container"><el-icon><User/></el-icon></span>
-            <el-input ref="username" v-model="loginForm.username" placeholder="账号" name="username" type="text" tabindex="1" auto-complete="on"/>
-          </el-form-item>
-          <el-form-item prop="password">
-            <span class="svg-container"><el-icon><Lock/></el-icon></span>
-            <el-input :key="passwordType" ref="password" v-model="loginForm.password" :type="passwordType" placeholder="密码" name="password" tabindex="2" auto-complete="on" @keyup.enter="handleLogin(ruleFormRef)"/>
-            <span class="show-pwd" @click="showPwd"><el-icon><Hide v-if="passwordType === 'password'"/><View v-else/></el-icon></span>
-          </el-form-item>
-          <el-button :loading="loading" type="primary" style="width:100%;margin-bottom:30px;" @click.prevent="handleLogin(ruleFormRef)">登&nbsp;&nbsp;录</el-button>
-        </el-form>
-      </el-tab-pane>
-    </el-tabs>
-
-  </div>
+    <div class="visit" v-if="!canLogin">
+      <div class="content">
+        <div class="title">尊敬的奔达摩托经销商</div>
+        <div class="tip">登录入口已迁移至奔达摩托DMS，请点击下方链接打开</div>
+        <div class="links">
+          <a id="dms" href="http://dms.bendamotor.cn" target="_blank">http://dms.bendamotor.cn</a>
+          <el-button type="primary" onclick="document.getElementById('dms').click()">立即访问</el-button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
+
+
 <style lang="less">
 
 
@@ -187,13 +239,14 @@ autologin()
 @light_gray: #fff;
 @cursor: #fff;
 
-.login-backgroud{
+.login-backgroud {
   height: 100%;
   width: 100%;
   background-repeat: no-repeat;
   background-position: center center;
-  background-size: cover ;
+  background-size: cover;
 }
+
 @supports (-webkit-mask: none) and (not (cater-color: @cursor)) {
   .login-container .el-input input {
     color: @cursor;
@@ -260,7 +313,7 @@ autologin()
 
   .login-tabs {
     width: 500px;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0, 0, 0, 0.6);
     padding: 30px;
 
     .accountLogin {
@@ -306,8 +359,9 @@ autologin()
   .title-container {
     position: relative;
     width: 500px;
-    background: rgba(0,0,0,0.6);
+    background: rgba(0, 0, 0, 0.6);
     padding-top: 30px;
+
     .title {
       font-size: 26px;
       color: @light_gray;
@@ -325,6 +379,63 @@ autologin()
     color: @dark_gray;
     cursor: pointer;
     user-select: none;
+  }
+}
+</style>
+
+<style lang="less">
+.visit {
+  box-sizing: border-box;
+  min-height: 100%;
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-sizing: border-box;
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 50px;
+    color: white;
+
+    .title {
+      box-sizing: border-box;
+      font-size: 30px;
+      padding: 20px;
+    }
+
+    .tip {
+      box-sizing: border-box;
+      font-size: 16px;
+      padding: 20px;
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+
+      #dms {
+        box-sizing: border-box;
+        color: #4c8fd9;
+        padding: 20px;
+        font-size: 18px;
+      }
+
+      el-button {
+        box-sizing: border-box;
+        background-color: #66b1ff;
+        padding: 10px 30px;
+        border-radius: 5px;
+        border: 0;
+      }
+    }
   }
 }
 </style>
