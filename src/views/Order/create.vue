@@ -142,7 +142,7 @@ export default {
 
     const submitForm = (formEl) => {
       if (selectSaleRef.value.shopCreateOrder !== 1) {
-        ElMessage.error("预售不允许门店创建订单")
+        ElMessage.error("暂不允许创建该车型的预售订单")
         setTimeout(() => {
           selectSaleRef.value = {}
         }, 1000)
