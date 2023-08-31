@@ -107,6 +107,18 @@ export default {
       const {data} = await getAllModel();
       allModelRef.value = data
     })
+
+    const selectModel = (id) => {
+      mcSeriesModelId.value = id;
+      for (const m of allModelRef.value) {
+        if (m.id === id) {
+          console.log(m)
+          motorcycleSeries.value = m.seriesModel
+          break;
+        }
+      }
+    }
+
     return {
       title,
       handleClose,
@@ -126,6 +138,7 @@ export default {
       orderBatchVo,
       statusMap,
       showDetail,
+      selectModel
     }
   }
 }
@@ -138,7 +151,7 @@ export default {
       <div class="inputInfo" v-if="showInputInfo">
         <div>
           <label>出厂车型：</label>
-          <el-select placeholder="请选择" @change="mcSeriesModelId=$event.mcSeriesModelId;motorcycleSeries=$event.motorcycleSeries">
+          <el-select v-model="mcSeriesModelId" placeholder="请选择" @change="selectModel">
             <el-option v-for="model in allModelRef" :value="model.id" :label="model.seriesModel"/>
           </el-select>
         </div>
