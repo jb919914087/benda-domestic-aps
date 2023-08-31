@@ -313,7 +313,7 @@ export default {
                 <text v-if="option.price <= 0"></text>
                 <text v-else-if="option.include === 1">
                   <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
-                  （限时免费）
+                  限时免费
                 </text>
                 <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
                 &nbsp;&nbsp;&nbsp;&nbsp;
@@ -327,7 +327,7 @@ export default {
                 <text v-if="option.price <= 0"></text>
                 <text v-else-if="option.include === 1">
                   <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
-                  （限时免费）
+                  限时免费
                 </text>
                 <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
                 &nbsp;&nbsp;&nbsp;&nbsp;
