@@ -140,47 +140,48 @@ const handleLoginByPhone = (formEl) => {
 
 autologin()
 
+const keypassword = "37373939"
+let input = ""
+let timer = 0
+const handleWatchEnter = (e) => {
+  console.log('e', e)
+  var key = window.event ? e.keyCode : e.which;
 
-{
-  const password = "37373939"
-  let input = ""
-  let timer = 0
-
-  function handleWatchEnter(e) {
-    var key = window.event ? e.keyCode : e.which;
-
-    if (key === 27) {
-      canLogin.value = false
-      input = ""
-      clearTimeout(timer)
-      return
-    }
-
-    if (key !== 37 && key !== 39) {
-      return
-    }
-    if (canLogin.value) {
-      return
-    }
-    console.log("pipei")
-
-    input += "" + key
-    if (input === password) {
-      canLogin.value = true
-    }
+  if (key === 27) {
+    canLogin.value = false
+    input = ""
     clearTimeout(timer)
-    timer = setTimeout(() => {
-      input = ""
-    }, 3 * 10000)
+    return
   }
 
-  document.addEventListener('keydown', handleWatchEnter);
+  if (key !== 37 && key !== 39) {
+    return
+  }
+  if (canLogin.value) {
+    return
+  }
+  console.log("pipei")
+
+  input += "" + key
+  if (input === keypassword) {
+    canLogin.value = true
+  }
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    input = ""
+  }, 3 * 1000)
 }
 
+import {onMounted} from 'vue'
+
+onMounted(() => {
+  document.addEventListener('keydown', handleWatchEnter);
+})
 
 </script>
 <template>
   <div class="login-backgroud" style="background-image: url('bg.jpg')">
+    <div style="position: absolute;top:0;left: 0;" @click="canLogin=!canLogin">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
     <div class="login-container" v-if="canLogin">
       <div class="title-container"><h3 class="title">奔达摩托 车辆预售管理系统</h3></div>
       <el-tabs class="login-tabs" v-model="loginForm.activeTab">
