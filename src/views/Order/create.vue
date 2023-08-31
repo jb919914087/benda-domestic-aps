@@ -141,6 +141,13 @@ export default {
     }
 
     const submitForm = (formEl) => {
+      if (selectSaleRef.value.shopCreateOrder !== 1) {
+        ElMessage.error("预售不允许门店创建订单")
+        setTimeout(() => {
+          selectSaleRef.value = {}
+        }, 1000)
+      }
+
       if (!formEl) return
       validate(formEl, async () => {
 
@@ -188,8 +195,6 @@ export default {
 
     const beforeDialogOpen = async () => {
       await selectAdvisor()
-      await selectConfig()
-
     }
 
     const selectSaleId = (id) => {
@@ -203,6 +208,13 @@ export default {
       }
       ruleForm.value.checkboxOptions = []
       ruleForm.value.radioOptions = {}
+
+      if (selectSaleRef.value.shopCreateOrder !== 1) {
+        ElMessage.error("预售不允许门店创建订单")
+        setTimeout(() => {
+          selectSaleRef.value = {}
+        }, 1000)
+      }
     }
 
     const selectSaleTypeId = (id) => {
@@ -217,7 +229,7 @@ export default {
       ruleForm.value.checkboxOptions = []
       ruleForm.value.radioOptions = {}
       for (const option of selectSaleRef.value.model.options) {
-        if(!showOption(option))continue
+        if (!showOption(option)) continue
         if (option.selectType === 2 && option.include === 1) { //多选 包含
           ruleForm.value.checkboxOptions.push(option.id)
         }
@@ -232,7 +244,7 @@ export default {
       if (option.price === 0) {
         return option.value;
       } else {
-        return option.value ;
+        return option.value;
         //return option.value + "（￥" + option.price + "）";
       }
     }
@@ -298,14 +310,12 @@ export default {
           <el-radio-group v-model="ruleForm.radioOptions[name]">
             <div v-for="option in options">
               <el-radio v-if="option.selectType === 1  && showOption(option)" :label="option.id">{{ getPackageDescription(option) }}
-                <block>
-                  <text  v-if="option.price <= 0"></text>
-                  <text  v-else-if="option.include === 1">
-                    <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
-                    （限时免费）
-                  </text>
-                  <text  v-else-if="option.include !== 1">{{ '（+￥' +option.price + '）' }}</text>
-                </block>
+                <text v-if="option.price <= 0"></text>
+                <text v-else-if="option.include === 1">
+                  <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                  （限时免费）
+                </text>
+                <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
                 &nbsp;&nbsp;&nbsp;&nbsp;
               </el-radio>
             </div>
@@ -314,14 +324,12 @@ export default {
             <div v-for="option in options">
               <el-checkbox v-if="option.selectType === 2 && showOption(option)" :label="option.id" :disabled="option.include === 1">
                 {{ getPackageDescription(option) }}
-                <block>
-                  <text  v-if="option.price <= 0"></text>
-                  <text  v-else-if="option.include === 1">
-                    <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
-                    （限时免费）
-                  </text>
-                  <text  v-else-if="option.include !== 1">{{ '（+￥' +option.price + '）' }}</text>
-                </block>
+                <text v-if="option.price <= 0"></text>
+                <text v-else-if="option.include === 1">
+                  <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                  （限时免费）
+                </text>
+                <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
                 &nbsp;&nbsp;&nbsp;&nbsp;
               </el-checkbox>
             </div>
