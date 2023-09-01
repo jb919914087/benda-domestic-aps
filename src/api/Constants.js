@@ -11,6 +11,12 @@ export const desc = (order) => {
     }
     return order.motorcycleModel + t(order.motorcycleType) + t(order.motorcycleColor) + t(order.motorcycleConfig)
 }
+export const descColor = (order) => {
+    function t(s) {
+        return s ? '-' + s : ''
+    }
+    return order.motorcycleModel + t(order.motorcycleType) + t(order.motorcycleColor)
+}
 export const descType = (order) => {
     function t(s) {
         return s ? '-' + s : ''

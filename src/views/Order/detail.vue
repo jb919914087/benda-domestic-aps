@@ -46,7 +46,6 @@ export default {
     const beforeDialogOpen = async () => {
       {
         props.order.optionsMap = JSON.parse(props.order.optionPackage)
-        console.log(props.order.optionsMap)
       }
       {//record
         const {data} = await getRecordList({

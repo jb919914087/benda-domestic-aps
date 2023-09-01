@@ -12,7 +12,7 @@ import batch from './batch.vue'
 import delivery from './delivery.vue'
 import {isAdmin, shop} from '../../utils/auth'
 import {getAllModel} from "@/api/manage";
-import {desc} from "@/api/Constants";
+import {desc, descColor} from "@/api/Constants";
 import {ElMessageBox} from "element-plus";
 
 const currentIsAdmin = ref(false)
@@ -119,6 +119,11 @@ const getList = async () => {
   })
   tableData.value = data.list || []
   paging.total = +data.total || 0
+
+  for (const order of tableData.value) {
+    order.optionsMap = JSON.parse(order.optionPackage)
+  }
+
 }
 
 const getSum = async () => {
@@ -551,7 +556,15 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="配置">
         <template #default="scope">
-          <span>{{ desc(scope.row) }}</span>
+          <span>{{ descColor(scope.row) }}</span>
+          <div style="margin-top:6px;display: flex;flex-direction: column">
+              <view v-for="(options , name)  in scope.row.optionsMap" :key="name">
+                  <view v-if="!options[0].colour" style="display: flex;flex-direction: column">
+                    <view v-for="option in options" :key="option.id" style="padding: 0;">{{ option.value }}
+                    </view>
+                  </view>
+              </view>
+            </div>
         </template>
       </el-table-column>
       <el-table-column label="交付门店">
