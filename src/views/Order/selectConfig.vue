@@ -84,7 +84,6 @@ export default {
       for (const configType of selectSaleRef.value.configTypes) {
         if (configType.id === id) {
           selectSaleTypeRef.value = configType
-          console.log('selectSaleTypeId', selectSaleTypeRef.value)
           break;
         }
       }
@@ -100,8 +99,6 @@ export default {
           ruleForm.value.radioOptions[option.name] = option.id
         }
       }
-
-
     }
 
     const getPackageDescription = (option) => {
@@ -128,10 +125,16 @@ export default {
       selectSaleRef.value = data
       ruleForm.value.preSaleTypeId = order.preSaleTypeId
       selectSaleTypeId(order.preSaleTypeId)
-      //单选按钮 复制
       const optionMap = JSON.parse(order.optionPackage);
-      for (const key in ruleForm.value.radioOptions) {
-        ruleForm.value.radioOptions[key] = optionMap[key][0].id
+      for (const key in optionMap) {
+        const options = optionMap[key]
+        if (options[0].selectType === 1) {
+          ruleForm.value.radioOptions[key] = options[0].id
+        } else {
+          for (const option of options) {
+            ruleForm.value.checkboxOptions.push(option.id)
+          }
+        }
       }
 
     }
@@ -164,7 +167,7 @@ export default {
   <div>
 
 
-    <el-dialog v-model="showDialog" :title="title" width="50%" :before-close="handleClose" :fullscreen="false"  :closeOnClickModal="false" @opened="beforeDialogOpen">
+    <el-dialog v-model="showDialog" :title="title" width="50%" :before-close="handleClose" :fullscreen="false" :closeOnClickModal="false" @opened="beforeDialogOpen">
       <div class="elForm">
         <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
 
@@ -173,8 +176,8 @@ export default {
           </el-form-item>
 
           <el-form-item label="车型">
-            {{ selectSaleRef.model.seriesModel }}
-            <el-select v-if="selectSaleRef.configTypes" v-model="ruleForm.preSaleTypeId" prop="preSaleTypeId" placeholder="请选择" clearable filterable @change="selectSaleTypeId($event)" class="custom-input">
+            {{ selectSaleRef.model.seriesModel }}&nbsp;&nbsp;&nbsp;&nbsp;
+            <el-select v-if="selectSaleRef && selectSaleRef.configTypes" v-model="ruleForm.preSaleTypeId" prop="preSaleTypeId" placeholder="请选择" clearable filterable @change="selectSaleTypeId($event)" class="custom-input">
               <el-option v-for="configType in selectSaleRef.configTypes" :value="configType.id" :label="configType.type.modeltype"/>
             </el-select>
           </el-form-item>
