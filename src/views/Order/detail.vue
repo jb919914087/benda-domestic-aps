@@ -93,7 +93,7 @@ export default {
         <div>
           <div style="display: flex;align-items: center;">
             <label style="width: 76px">订单编号</label><span>{{ order.orderNum }}</span>
-            <img v-if="firstOwnerPath" :src="firstOwnerPath" style="height: 30px ;width: 30px"/>
+            <img v-if="order.config.firstModelImg" :src="order.config.firstModelImg" style="height: 30px ;width: 30px"/>
           </div>
           <div>
             <label>车型配置</label><span>{{ descType(order) }}</span>
