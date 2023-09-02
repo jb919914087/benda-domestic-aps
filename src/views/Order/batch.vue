@@ -47,7 +47,7 @@ export default {
         return
       }
       const ret = await batchCheck({
-        motorcycleSeries: motorcycleSeries.value,
+        mcSeriesModelId: mcSeriesModelId.value,
         orderNums: orderNums.value.trim().split("\n")
       })
       orderBatchVo.value = ret.data
