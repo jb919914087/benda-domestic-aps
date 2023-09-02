@@ -8,6 +8,10 @@ import {autologin} from "@/utils";
 
 localStorage.removeItem("loginShop")
 localStorage.removeItem("userInfo")
+localStorage.removeItem("shopIds")
+localStorage.removeItem("permissions")
+localStorage.removeItem("indms")
+localStorage.removeItem("adminToken")
 
 const canLogin = ref(false)
 const ruleFormRef = ref()
@@ -60,13 +64,13 @@ const handleLogin = (formEl) => {
     if (valid) {
       // 登录逻辑
       const {data} = await login({
-        code: loginForm.code,
         username: loginForm.username,
         password: md5(loginForm.password)
       })
       setToken(data.token)
-      localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
       localStorage.setItem('indms', false)
+      localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
+      localStorage.setItem('permissions', JSON.stringify(data.permissions))
       ElMessage.success('登录成功')
       setTimeout(() => {
         router.push({
@@ -121,10 +125,12 @@ const handleLoginByPhone = (formEl) => {
         code: loginPhoneForm.code,
       })
       setToken(data.token)
+      localStorage.setItem('indms', false)
       localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
       localStorage.setItem('loginShop', JSON.stringify(data.shop))
       localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
       localStorage.setItem('permissions', JSON.stringify(data.permissions))
+      console.log(data)
       ElMessage.success('登录成功')
       setTimeout(() => {
         router.push({
