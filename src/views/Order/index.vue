@@ -586,7 +586,7 @@ onMounted(() => {
         <template #default="scope">
           <div>{{ scope.row.lockStartTime }}</div>
           <div>{{ scope.row.lockEndTime }}</div>
-          <div>{{ scope.row.lockType === 1 ? "B锁" : "A锁" }}</div>
+          <div>{{ scope.row.lockType === 1 ? "B锁" : (scope.row.lockType === 2 ? "N锁" : "A锁") }}</div>
         </template>
       </el-table-column>
       <el-table-column label="锁单时间" prop="lockTime"/>
