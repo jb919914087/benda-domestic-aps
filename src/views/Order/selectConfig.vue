@@ -106,7 +106,7 @@ export default {
       if (option.price === 0) {
         return option.value;
       } else {
-        return option.value + "（￥" + option.price + "）";
+        return option.value  ;
       }
     }
 
@@ -185,12 +185,29 @@ export default {
           <el-form-item :label="name" v-for="(options , name) in selectSaleRef.model.optionsMap" v-if="selectSaleTypeRef">
             <el-radio-group v-model="ruleForm.radioOptions[name]">
               <div v-for="option in options">
-                <el-radio v-if="option.selectType === 1  && showOption(option)" :label="option.id">{{ getPackageDescription(option) }}&nbsp;&nbsp;&nbsp;&nbsp;</el-radio>
+                <el-radio v-if="option.selectType === 1  && showOption(option)" :label="option.id">{{ getPackageDescription(option) }}
+                  <text v-if="option.price <= 0"></text>
+                  <text v-else-if="option.include === 1">
+                    <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                    限时免费
+                  </text>
+                  <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
+                  &nbsp;&nbsp;&nbsp;&nbsp;
+                </el-radio>
               </div>
             </el-radio-group>
             <el-checkbox-group v-model="ruleForm.checkboxOptions">
               <div v-for="option in options">
-                <el-checkbox v-if="option.selectType === 2 && showOption(option)" :label="option.id" :disabled="option.include === 1">{{ getPackageDescription(option) }}</el-checkbox>
+                <el-checkbox v-if="option.selectType === 2 && showOption(option)" :label="option.id" :disabled="option.include === 1">
+                  {{ getPackageDescription(option) }}
+                  <text v-if="option.price <= 0"></text>
+                  <text v-else-if="option.include === 1">
+                    <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                    限时免费
+                  </text>
+                  <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
+                  &nbsp;&nbsp;&nbsp;&nbsp;
+                </el-checkbox>
               </div>
             </el-checkbox-group>
           </el-form-item>
