@@ -299,7 +299,7 @@ export default {
 
         <el-form-item label="车型">
           <el-select v-model="ruleForm.preSaleId" prop="preSaleId" placeholder="请选择" @change="selectSaleId($event)" class="custom-input">
-            <el-option v-for="sale in allSaleRef" :value="sale.id" :label="sale.model.seriesModel"/>
+            <el-option v-for="sale in allSaleRef" :value="sale.id" :label="sale.model.seriesModel" v-if="sale.shopCreateOrder === 1"/>
           </el-select>
           <el-select v-if="selectSaleRef.configTypes" v-model="ruleForm.preSaleTypeId" prop="preSaleTypeId" placeholder="请选择" clearable filterable @change="selectSaleTypeId($event)" class="custom-input">
             <el-option v-for="configType in selectSaleRef.configTypes" :value="configType.id" :label="configType.type.modeltype"/>
