@@ -98,21 +98,34 @@ export default {
             <label>车型配置</label><span>{{ descType(order) }}</span>
           </div>
           <div>
-            <label>颜色</label><span>{{ order.motorcycleColor }}</span>
+            <label>颜色</label>
+            <view v-for="(options , name)  in order.optionsMap" :key="name">
+              <view v-for="option in options" :key="option.id" style="padding: 0;">
+                <view v-if="option.colour && option.select && option.value === order.motorcycleColor">
+                  {{ getPackageDescription(option) }}
+                  <text v-if="option.price <= 0"></text>
+                  <text v-else-if="option.include === 1">
+                    <text style="text-decoration: line-through; text-decoration-color: #AAAAAA; color: #AAAAAA">{{ '（+￥' + option.price + '）' }}</text>
+                    限时免费
+                  </text>
+                  <text v-else-if="option.include !== 1" style=" color: #AAAAAA">{{ '（+￥' + option.price + '）' }}</text>
+                </view>
+              </view>
+            </view>
           </div>
 
           <div style="display: flex; justify-content: left">
             <label style="width: 76px">选装包</label>
             <span style="display: flex;flex-direction: column">
               <view v-for="(options , name)  in order.optionsMap" :key="name">
-                  <view v-if="!options[0].colour"  style="display: flex;flex-direction: column">
+                  <view v-if="!options[0].colour" style="display: flex;flex-direction: column">
                     <view v-for="option in options" :key="option.id" style="padding: 0;">{{ getPackageDescription(option) }}
                         <text v-if="option.price <= 0"></text>
                         <text v-else-if="option.include === 1">
-                          <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                          <text  style="text-decoration: line-through; text-decoration-color: #AAAAAA;color: #AAAAAA">{{ '（+￥' + option.price + '）' }}</text>
                           限时免费
                         </text>
-                        <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
+                        <text v-else-if="option.include !== 1"  style="color: #AAAAAA">{{ '（+￥' + option.price + '）' }}</text>
                     </view>
                   </view>
               </view>

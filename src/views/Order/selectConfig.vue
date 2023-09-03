@@ -188,10 +188,10 @@ export default {
                 <el-radio v-if="option.selectType === 1  && showOption(option)" :label="option.id">{{ getPackageDescription(option) }}
                   <text v-if="option.price <= 0"></text>
                   <text v-else-if="option.include === 1">
-                    <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                    <text style="text-decoration: line-through; text-decoration-color: #AAAAAA; color: #AAAAAA">{{ '（+￥' + option.price + '）' }}</text>
                     限时免费
                   </text>
-                  <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
+                  <text v-else-if="option.include !== 1" style="color: #AAAAAA" >{{ '（+￥' + option.price + '）' }}</text>
                   &nbsp;&nbsp;&nbsp;&nbsp;
                 </el-radio>
               </div>
@@ -202,10 +202,10 @@ export default {
                   {{ getPackageDescription(option) }}
                   <text v-if="option.price <= 0"></text>
                   <text v-else-if="option.include === 1">
-                    <text style="text-decoration: line-through">{{ '（+￥' + option.price + '）' }}</text>
+                    <text style="text-decoration: line-through; text-decoration-color: #AAAAAA; color: #AAAAAA">{{ '（+￥' + option.price + '）' }}</text>
                     限时免费
                   </text>
-                  <text v-else-if="option.include !== 1">{{ '（+￥' + option.price + '）' }}</text>
+                  <text v-else-if="option.include !== 1" style="color: #AAAAAA">{{ '（+￥' + option.price + '）' }}</text>
                   &nbsp;&nbsp;&nbsp;&nbsp;
                 </el-checkbox>
               </div>
