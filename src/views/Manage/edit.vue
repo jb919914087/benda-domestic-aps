@@ -336,10 +336,18 @@ export default {
 
         <el-form-item label="首期">
           <el-col :span="5">
-            &nbsp;&nbsp;<el-checkbox v-model="ruleForm.firstModel" :true-label="1" :false-label="0" style="color:red">是否首期，图片URL</el-checkbox>&nbsp;
+            <el-checkbox v-model="ruleForm.firstModel" :true-label="1" :false-label="0" style="color:red">是否首期，图片URL</el-checkbox>
           </el-col>
           <el-col :span="10">
-            <el-input v-model="ruleForm.firstModelImg" :disabled="ruleForm.firstModel===0"></el-input>
+            <el-input v-model="ruleForm.firstModelImg" :disabled="ruleForm.firstModel===0" style="margin-left: 10px" placeholder="链接"></el-input>
+          </el-col>
+        </el-form-item>
+        <el-form-item label="分享">
+          <el-col :span="5">
+            <el-input v-model="ruleForm.shareText" placeholder="分享文字"></el-input>
+          </el-col>
+          <el-col :span="10">
+            <el-input v-model="ruleForm.shareImg" placeholder="分享图链接" style="margin-left: 10px"></el-input>
           </el-col>
         </el-form-item>
 
