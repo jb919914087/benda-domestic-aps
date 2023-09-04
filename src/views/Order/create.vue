@@ -3,9 +3,11 @@ import {nextTick, reactive, ref} from 'vue'
 import {allCurrentSale, createOrder, getAdvisorList} from '@/api/order'
 import {Constants} from '@/api/Constants'
 import {shop} from '../../utils/auth'
+import {View} from "@element-plus/icons-vue";
 
 
 export default {
+  components: {View},
   props: ['showDialog'],
   emits: ['update:showDialog', 'refresh'],
 
@@ -299,7 +301,9 @@ export default {
 
         <el-form-item label="车型">
           <el-select v-model="ruleForm.preSaleId" prop="preSaleId" placeholder="请选择" @change="selectSaleId($event)" class="custom-input">
-            <el-option v-for="sale in allSaleRef" :value="sale.id" :label="sale.model.seriesModel" v-if="sale.shopCreateOrder === 1"/>
+            <view v-for="sale in allSaleRef">
+              <el-option :value="sale.id" :label="sale.model.seriesModel" v-if="sale.shopCreateOrder === 1"/>
+            </view>
           </el-select>
           <el-select v-if="selectSaleRef.configTypes" v-model="ruleForm.preSaleTypeId" prop="preSaleTypeId" placeholder="请选择" clearable filterable @change="selectSaleTypeId($event)" class="custom-input">
             <el-option v-for="configType in selectSaleRef.configTypes" :value="configType.id" :label="configType.type.modeltype"/>
