@@ -559,7 +559,7 @@ onMounted(() => {
           <span>{{ descColor(scope.row) }}</span>
           <div style="margin-top:6px;display: flex;flex-direction: column">
               <view v-for="(options , name)  in scope.row.optionsMap" :key="name">
-                  <view v-if="!options[0].colour" style="display: flex;flex-direction: column">
+                  <view v-if="options && options.length > 0 && !options[0].colour" style="display: flex;flex-direction: column">
                     <view v-for="option in options" :key="option.id" style="padding: 0;">{{ option.value }}
                     </view>
                   </view>

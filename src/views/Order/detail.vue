@@ -46,6 +46,7 @@ export default {
     const beforeDialogOpen = async () => {
       {
         props.order.optionsMap = JSON.parse(props.order.optionPackage)
+        console.log(props.order)
       }
       {//record
         const {data} = await getRecordList({
@@ -118,7 +119,7 @@ export default {
             <label style="width: 76px">选装包</label>
             <span style="display: flex;flex-direction: column">
               <view v-for="(options , name)  in order.optionsMap" :key="name">
-                  <view v-if="!options[0].colour" style="display: flex;flex-direction: column">
+                  <view v-if="options && options.length > 0 && !options[0].colour" style="display: flex;flex-direction: column">
                     <view v-for="option in options" :key="option.id" style="padding: 0;">{{ getPackageDescription(option) }}
                         <text v-if="option.price <= 0"></text>
                         <text v-else-if="option.include === 1" style=" color: #AAAAAA">
