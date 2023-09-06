@@ -59,7 +59,7 @@ export default {
       const order = props.order
       shoplistRef.value = props.shoplist
       ruleForm.value.shopId = order.shopId
-      ruleForm.value.advisorId = order.advisorId
+      ruleForm.value.advisorId = order.advisorId === 0 ? null : order.advisorId
       const {data} = await getAdvisorList({
         shopId: order.shopId
       })
@@ -85,7 +85,7 @@ export default {
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false"  :closeOnClickModal="false" @opened="beforeDialogOpen">
+  <el-dialog v-model="showDialog" :title="title" width="25%" :before-close="handleClose" :fullscreen="false" :closeOnClickModal="false" @opened="beforeDialogOpen">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="80px" status-icon>
         <el-form-item label="门店" prop="shopId">
