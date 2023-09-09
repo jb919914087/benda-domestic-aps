@@ -29,6 +29,7 @@ export default defineConfig(({mode}) => {
         base: './',
         server: {
             host: '0.0.0.0',
+            port: 4000,
             proxy: {
                 // 本地开发环境通过代理实现跨域，生产环境使用 nginx 转发
                 "/dev-api": {
