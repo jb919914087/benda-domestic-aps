@@ -103,13 +103,13 @@ export default {
 
 
     const validateAmount = () => {
-      return Number(ruleForm.value.deposit) >= 0 && Number(ruleForm.value.deposit) <= 10000
+      return Number(ruleForm.value.deposit) >= 1 && Number(ruleForm.value.deposit) <= 10000
     }
 
     const rules = reactive({
       username: [{required: true, message: '请填写用户姓名', trigger: 'blur'}, {max: 10, message: '用户姓名至多10个字符', trigger: 'blur'}],
       phone: [{required: true, message: '请填手机号', trigger: 'blur'}, {min: 10, max: 11, message: '手机号格式错误，请校验', trigger: 'blur'}],
-      deposit: [{required: false, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额不能大于10000', trigger: 'blur'}],
+      deposit: [{required: true, message: '请填写金额', trigger: 'blur'}, {validator: validateAmount, message: '金额最小1元，最大10000元', trigger: 'blur'}],
       // captcha: [{required: true, message: '请输入验证码', trigger: 'blur'}, {min: 6, max: 6, message: '验证码错误', trigger: 'blur'}],
       idCard: [{required: true, message: '请填写证件号', trigger: 'blur'}, {message: '身份证格式错误，请校验', validator: validateIDCard, trigger: 'blur'}],
       preSaleId: [{required: true, message: '该车型暂时无法创建订单', trigger: 'change'}, {validator: validateMotorcycleSeries, trigger: 'change'}],
