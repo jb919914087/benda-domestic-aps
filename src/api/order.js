@@ -132,6 +132,19 @@ export const sum = async (params) => {
  *
  * @returns
  */
+export const provinceList = async (params) => {
+	return await request({
+		url: `/preSaleOrder/provinces`,
+		method: "get",
+        params
+	})
+}
+
+/**
+ * 分页列表
+ *
+ * @returns
+ */
 export const shopList = async (params) => {
 	return await request({
 		url: `/preSaleOrder/shopList`,

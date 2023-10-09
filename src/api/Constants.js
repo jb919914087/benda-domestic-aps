@@ -9,18 +9,21 @@ export const desc = (order) => {
     function t(s) {
         return s ? '-' + s : ''
     }
+
     return order.motorcycleModel + t(order.motorcycleType) + t(order.motorcycleColor) + t(order.motorcycleConfig)
 }
 export const descColor = (order) => {
     function t(s) {
         return s ? '-' + s : ''
     }
+
     return order.motorcycleModel + t(order.motorcycleType) + t(order.motorcycleColor)
 }
 export const descType = (order) => {
     function t(s) {
         return s ? '-' + s : ''
     }
+
     return order.motorcycleModel + t(order.motorcycleType)
 }
 
@@ -75,11 +78,25 @@ export const PermissionConstants = {
      */
     OrderExfactory: "userOrders:order:exfactory",
 
+
+    /**
+     *
+     根据来源筛选(presale:order:queryBySource）+
+     */
+    OrderQueryBySource: "userOrders:order:queryBySource",
+
+    /**
+     *
+     根据省份筛选（presale:order:queryByProvince）+
+     */
+    OrderQueryByProvince: "userOrders:order:queryByProvince",
+
     /**
      *
      根据门店筛选(原来只有平台和经销商角色有权限)（presale:order:queryByShop）+
      */
     OrderQueryByShop: "userOrders:order:queryByShop",
+
     /**
      根据服务顾问筛选(原来只有店铺角色有权限)（presale:order:queryByAdvisor）+
      *
@@ -128,6 +145,13 @@ export const PermissionConstants = {
      */
 
     OrderQueryByCreateTime: "userOrders:order:queryByCreateTime",
+
+    /**
+     *
+     根据交付时间筛选presale:order:queryByDeliveryTime）+
+     */
+
+    OrderQueryByDeliveryTime: "userOrders:order:queryByDeliveryTime",
 
     /**
      * 根据是否精确筛选(原来只有客服   角色有权限)（presale:order:queryByEqualMatch）+

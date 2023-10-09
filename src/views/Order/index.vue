@@ -1,5 +1,17 @@
 <script setup>
-import {cancel, list, orderExport, shopList, waitDelivery, doDelivery, getAdvisorList, getOrderByPickupCode, sum, allCurrentSale} from '@/api/order'
+import {
+  cancel,
+  list,
+  orderExport,
+  shopList,
+  waitDelivery,
+  doDelivery,
+  getAdvisorList,
+  getOrderByPickupCode,
+  sum,
+  allCurrentSale,
+  provinceList
+} from '@/api/order'
 import {Constants, hasPermission, PermissionConstants} from '@/api/Constants'
 import {parseTime} from '@/utils'
 import {nextTick, onMounted, reactive, ref} from 'vue';
@@ -75,6 +87,7 @@ const payStatusMap = {
   0: '创建', 1: '支付成功', 2: '关闭', 3: '退款',
 }
 const shops = ref([])
+const provinces = ref([])
 const currentshops = ref([]) //根据车型过滤
 const advisors = ref([])
 
@@ -109,6 +122,11 @@ const getList = async () => {
     params.startCreateTime = parseTime(params.createTime[0])
     params.endCreateTime = parseTime(params.createTime[1])
     params.createTime = undefined
+  }
+  if (params.deliveryTime && params.deliveryTime.length > 1) {
+    params.startDeliveryTime = parseTime(params.deliveryTime[0])
+    params.endDeliveryTime = parseTime(params.deliveryTime[1])
+    params.deliveryTime = undefined
   }
   // 接口请求
   const {curPage, pageSize} = paging
@@ -148,6 +166,11 @@ const getSum = async () => {
     params.startCreateTime = parseTime(params.createTime[0])
     params.endCreateTime = parseTime(params.createTime[1])
     params.createTime = undefined
+  }
+  if (params.deliveryTime && params.deliveryTime.length > 1) {
+    params.startDeliveryTime = parseTime(params.deliveryTime[0])
+    params.endDeliveryTime = parseTime(params.deliveryTime[1])
+    params.deliveryTime = undefined
   }
   // 接口请求
   const {data} = await sum({...params})
@@ -191,6 +214,10 @@ const selectStatus = (status) => {
 const getShop = async () => {
   const {data} = await shopList()
   shops.value = data
+}
+const getProvinces = async () => {
+  const {data} = await provinceList()
+  provinces.value = data
 }
 
 const getAdvisor = async () => {
@@ -412,6 +439,7 @@ const shopCanShow = (order) => {
 
 onMounted(() => {
   search()
+  getProvinces()
   getShop()
   getAdvisor()
   {//获取所有的 model
@@ -436,6 +464,12 @@ onMounted(() => {
       <el-form-item label="交付门店" prop="shopId" v-if="has(p.OrderQueryByShop)">
         <el-select v-model="searchForm.shopId" placeholder="请选择" clearable filterable>
           <el-option v-for="item in shops" :key="item.id" :label="item.shopName" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="省份" prop="shopId" v-if="has(p.OrderQueryByProvince)">
+        <el-select v-model="searchForm.province" placeholder="请选择" clearable filterable>
+          <el-option key="全部" label="全部" value=""/>
+          <el-option v-for="item in provinces" :key="item" :label="item" :value="item"/>
         </el-select>
       </el-form-item>
       <el-form-item label="服务顾问" prop="advisorId" v-if="has(p.OrderQueryByAdvisor)">
@@ -496,6 +530,25 @@ onMounted(() => {
         />
       </el-form-item>
 
+      <el-form-item label="来源" prop="souruce" v-if="has(p.OrderQueryBySource)">
+        <el-select v-model="searchForm.source" placeholder="请选择" clearable filterable>
+          <el-option label="全部" value="-1"/>
+          <el-option label="微信" value="1"/>
+          <el-option label="抖音" value="4"/>
+          <el-option label="门店" value="2"/>
+          <el-option label="管理员" value="3"/>
+        </el-select>
+      </el-form-item>
+
+      <el-form-item label="交付时间" prop="deliveryTime" v-if="has(p.OrderQueryByDeliveryTime)">
+        <el-date-picker
+            v-model="searchForm.deliveryTime"
+            type="datetimerange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+        />
+      </el-form-item>
 
     </el-form>
   </div>
