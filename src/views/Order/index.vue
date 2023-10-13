@@ -285,7 +285,11 @@ const operExport = async () => {
     params.endCreateTime = parseTime(params.createTime[1])
     params.createTime = undefined
   }
-
+  if (params.deliveryTime && params.deliveryTime.length > 1) {
+    params.startDeliveryTime = parseTime(params.deliveryTime[0])
+    params.endDeliveryTime = parseTime(params.deliveryTime[1])
+    params.deliveryTime = undefined
+  }
   const res = await orderExport(params)
   const link = document.createElement('a')
   //定义文件名
