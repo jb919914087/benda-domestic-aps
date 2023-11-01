@@ -1,5 +1,5 @@
 <script setup>
-const title = '奔达摩托-预售管理'
+const title = '奔达摩托-售后管理'
 const logo = 'logo.png'
 defineProps({
     collapse: Boolean

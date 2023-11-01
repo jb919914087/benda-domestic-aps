@@ -22,21 +22,17 @@ window.onresize = (e) => {
 }
 
 //门店客服菜单隐藏
+/*
 for (const r of routes) {
   if (!r.children) {
     continue
   }
   for (const cr of r.children) {
-    cr.hidden = true
+    cr.hidden = false
   }
-
   for (const cr of r.children) {
     if (isAdmin()) {
-      if (cr.path === "manage"
-          || cr.path === "order"
-          || cr.path === "protocol"
-          || cr.path === "drive"
-
+      if (cr.path === "help"
       ) {
         cr.hidden = false
       }
@@ -45,11 +41,7 @@ for (const r of routes) {
 
   for (const cr of r.children) {
     if (isShop()) {
-      if (cr.path === "order"
-          || cr.path === "drive"
-          || cr.path === "advisor"
-          || cr.path === "help"
-          || cr.path === "promote"
+      if (cr.path === "help"
       ) {
         cr.hidden = false
       }
@@ -58,13 +50,14 @@ for (const r of routes) {
 
   for (const cr of r.children) {
     if (isCustomer()) {
-      if (cr.path === "order") {
+      if (cr.path === "help") {
         cr.hidden = false
       }
     }
   }
-
 }
+*/
+
 </script>
 <template>
   <el-aside :width="isCollapse ? '64px' : '200px'" class="nav">

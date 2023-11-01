@@ -33,9 +33,9 @@ export default defineConfig(({mode}) => {
             proxy: {
                 // 本地开发环境通过代理实现跨域，生产环境使用 nginx 转发
                 "/dev-api": {
-                    // target: 'https://sale.bendamotor.cn/bendaTestWeb',
-                    // target: 'https://sale.bendamotor.cn/bendaWeb',
-                    target: 'http://127.0.0.1:8080',
+                    // target: 'https://sale.bendamotor.cn/bendaServiceTestWeb',
+                    // target: 'https://sale.bendamotor.cn/bendaServiceWeb',
+                    target: 'http://127.0.0.1:8060',
                     changeOrigin: true,
                     // rewrite: (path) => path.replace(/^\/dev-api/, ""),
                     rewrite: path => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '')

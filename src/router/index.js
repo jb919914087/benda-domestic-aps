@@ -9,22 +9,72 @@ export const routes = [
     {
         path: '/login',
         name: 'Login',
-        meta: { title: '登录', icon: 'Login'  },
+        meta: {title: '登录', icon: 'Login'},
         component: () => import('@/Views/Login/index.vue'),
         hidden: true
     },
     {
         path: '/',
-        name: '/',
+        name: '',
         redirect: '/help',
         component: Layout,
-        meta: { title: '账户', icon: 'Menu' },
+        meta: {title: '配件管理', icon: 'Menu'},
         children: [
             {
                 path: 'help',
                 name: 'Help',
                 component: () => import('../views/Help/index.vue'),
-                meta: { title: '帮助中心', icon: 'Help' }
+                meta: {title: '配件分类', icon: 'Help'}
+            }, {
+                path: 'help2',
+                name: 'Help2',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '配件列表', icon: 'Help'}
+            }, {
+                path: 'help3',
+                name: 'Help3',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '配件订单', icon: 'Help'}
+            }, {
+                path: 'help4',
+                name: 'Help4',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '订单详情', icon: 'Help'}
+            }
+        ]
+    },
+    {
+        path: '/',
+        name: '',
+        redirect: '/bhelp',
+        component: Layout,
+        meta: {title: '售后管理', icon: 'Menu'},
+        children: [
+            {
+                path: 'bhelp',
+                name: 'bHelp',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '工时配置', icon: 'Help'}
+            }, {
+                path: 'bhelp2',
+                name: 'bHelp2',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '活动管理', icon: 'Help'}
+            }, {
+                path: 'bhelp22',
+                name: 'bHelp22',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '添加活动', icon: 'Help'}
+            }, {
+                path: 'bhelp3',
+                name: 'bHelp3',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '索赔订单', icon: 'Help'}
+            }, {
+                path: 'bhelp3',
+                name: 'bHelp3',
+                component: () => import('../views/Help/index.vue'),
+                meta: {title: '订单详情', icon: 'Help'}
             }
         ]
     }
