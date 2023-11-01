@@ -16,14 +16,14 @@ export const routes = [
     {
         path: '/',
         name: '',
-        redirect: '/help',
+        redirect: '/PartCategory',
         component: Layout,
         meta: {title: '配件管理', icon: 'Menu'},
         children: [
             {
-                path: 'help',
-                name: 'Help',
-                component: () => import('../views/Help/index.vue'),
+                path: 'PartCategory',
+                name: 'PartCategory',
+                component: () => import('../views/PartCategory/index.vue'),
                 meta: {title: '配件分类', icon: 'Help'}
             }, {
                 path: 'help2',

@@ -1,10 +1,9 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {View} from "@element-plus/icons-vue";
-import {listAccType, listEntityType} from "@/api/dict";
 import {queryAccList} from "@/api/acc";
-import {useRoute, useRouter} from "vue-router";
+import {useRouter} from "vue-router";
+import {listMcSeriesModels} from "@/api/dict";
 
 const router = useRouter()
 
@@ -21,14 +20,13 @@ const paging = reactive({
   total: 0
 })
 const statusMap = {'-1': '冻结', '1': '正常'}
-const entityTypes = ref([])
-const accTypes = ref([])
-const accTypeMap = {}
+
+const mcSeriesModels = ref([])
+const mcSeriesModelMap = {}
 const initData = async () => {
-  entityTypes.value = (await listEntityType()).data
-  accTypes.value = (await listAccType()).data
-  for (const o of accTypes.value) {
-    accTypeMap[o.id] = o
+  mcSeriesModels.value = (await listMcSeriesModels()).data
+  for (const o of mcSeriesModels.value) {
+    mcSeriesModelMap[o.id] = o
   }
   setTimeout(getList, 0)
 }
@@ -59,9 +57,9 @@ const exportExcel = () => {
 }
 const openAccView = (accId) => {
   router.push({
-    path:"/account",
-    query:{
-      accId:accId
+    path: "/account",
+    query: {
+      accId: accId
     }
   })
 }
@@ -73,80 +71,57 @@ onMounted(() => {
 <template>
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
-      <el-form-item label="用户" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="经销商名称/门店名称/用户手机号" style="width: 270px;"/>
+      <el-form-item label="分类名称" prop="searchKey">
+        <el-input v-model="searchForm.searchKey" placeholder="分类名称" style="width: 270px;"/>
       </el-form-item>
-      <el-form-item label="用户类型" prop="entityTypeId">
-        <el-select v-model="searchForm.entityTypeId" placeholder="请选择" clearable filterable>
-          <el-option v-for="item in entityTypes" :key="item.id" :label="item.name" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="账号类型" prop="accTypeId">
-        <el-select v-model="searchForm.accTypeId" placeholder="请选择" clearable filterable>
-          <el-option v-for="item in accTypes" :key="item.id" :label="item.name" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="冻结类型" prop="status">
-        <el-select v-model="searchForm.status" placeholder="请选择" clearable filterable>
-          <el-option label="全部" value="0"/>
-          <el-option label="冻结" value="-1"/>
-          <el-option label="正常" value="1"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="余额" prop="balance">
-        <el-select v-model="searchForm.balance" placeholder="请选择" clearable filterable>
-          <el-option label="全部" value="0"/>
-          <el-option label="负值" value="-1"/>
-          <el-option label="正值" value="1"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="授信状态" prop="creditStatus">
-        <el-select v-model="searchForm.creditStatus" placeholder="请选择" clearable filterable>
-          <el-option label="全部" value="-1"/>
-          <el-option label="未授信" value="0"/>
-          <el-option label="已授信" value="1"/>
+      <el-form-item label="选择车型" prop="entityTypeId">
+        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择车型" clearable filterable>
+          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
         </el-select>
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button type="primary" icon="search" @click="exportExcel">导出</el-button>
+        <el-button type="primary" icon="search" @click="exportExcel">添加分类</el-button>
       </el-form-item>
     </el-form>
   </div>
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="账户名称">
+      <el-table-column label="分类名称">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.entityName }}</span>
+            <span>{{ scope.row.categoryName }}</span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="账号类型">
+      <el-table-column label="所属车型">
         <template #default="scope">
           <div>
-            {{ accTypeMap[scope.row.accTypeId].name }}
+            {{ mcSeriesModelMap[scope.row.mcSeriesModelId].name }}
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="货币">
+      <el-table-column label="排序">
         <template #default="scope">
-          <span>{{ accTypeMap[scope.row.accTypeId].currencyType }}</span>
+          <span>{{ scope.row.sortOrder }}</span>
         </template>
       </el-table-column>
-
-      <el-table-column label="余额" prop="accountBalance"/>
-      <el-table-column label="授信额" prop="creditLimit"/>
-      <el-table-column label="状态">
+      <el-table-column label="前端显示">
         <template #default="scope">
-          <div>{{ statusMap[scope.row.status] }}</div>
+          <el-switch
+              v-model="scope.row.visible"
+              active-color="#13ce66"
+              inactive-color="#ff4949">
+          </el-switch>
         </template>
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="openAccView(scope.row.id)">详情</el-button-group>
+          <el-button-group size="small" @click="openAccView(scope.row.id)">编辑</el-button-group>
+          <br>
+          <el-button-group size="small" @click="openAccView(scope.row.id)">删除</el-button-group>
         </template>
       </el-table-column>
     </el-table>
