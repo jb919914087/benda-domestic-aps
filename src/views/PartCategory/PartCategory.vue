@@ -1,10 +1,9 @@
 <script>
-import {reactive, ref} from 'vue'
-import {ElMessage} from "element-plus";
+import {nextTick, reactive, ref} from 'vue'
 import {listMcSeriesModels} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
-import {previewFile2, removeFile2, uploadFile2} from "@/api/file";
+import {getImageList, needSubmitFile, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
 
 export default {
   props: ['showDialog'],
@@ -38,18 +37,51 @@ export default {
     }, 100)
 
 
-    const submitForm = (formEl) => {
+    const mainImageList = ref([])
+    const mainImageRef = ref({});
+    const mainImageUpload = async (params) => {
+      await uploadFile2(params, "PartCategoryMainImage", mainImageList)
+    }
+    const mainImageRemove = async (file) => {
+      removeFile2(file, mainImageList)
+    }
+
+    const diagramImageList = ref([])
+    const diagramImageRef = ref({});
+    const diagramImageUpload = async (params) => {
+      await uploadFile2(params, "PartCategoryDiagramImage", diagramImageList)
+    }
+    const diagramImageRemove = (file) => {
+      removeFile2(file, diagramImageList)
+    }
+
+    const initData = (data) => {
+      nextTick(() => {
+        resetForm(ruleFormRef.value)
+        ruleForm.value = data
+        setImageList(mainImageList, data.mainImageList)
+        setImageList(diagramImageList, data.diagramImageList)
+      })
+    }
+
+    const submitForm = async (formEl) => {
       if (!formEl) return
+
+      if (await needSubmitFile([mainImageRef, diagramImageRef])) return
+      ruleForm.value.mainImageList = getImageList(mainImageList)
+      ruleForm.value.diagramImageList = getImageList(diagramImageList)
+
       formEl.validate(async (valid) => {
         if (valid) {
           const {message} = await updatePartCategory({
-            ...ruleForm.value,
+            ...ruleForm.value
           })
           ElMessage.success(message)
           handleClose()
           emit('refresh')
         }
       })
+
     }
     const resetForm = (formEl) => {
       if (!formEl) return
@@ -57,21 +89,9 @@ export default {
     }
     // 关闭
     const handleClose = () => {
-      ruleForm.value.id = undefined
+      ruleForm.value.id = {}
       resetForm(ruleFormRef.value)
       emit('update:showDialog', false)
-    }
-    const initData = (data) => {
-      ruleForm.value = data
-    }
-
-    const mainImageList = ref([])
-    const mainImageRef = ref({});
-    const mainImageUpload = async (params) => {
-      await uploadFile2(params, "PartCategoryMainImage", mainImageList)
-    }
-    const mainImageRemove = async (file) => {
-      await removeFile2(file, mainImageList)
     }
 
     return {
@@ -80,6 +100,12 @@ export default {
       mainImageRef,
       mainImageUpload,
       mainImageRemove,
+
+      diagramImageList,
+      diagramImageRef,
+      diagramImageUpload,
+      diagramImageRemove,
+
       previewFile2,
       mcSeriesModels,
       initData,
@@ -115,7 +141,7 @@ export default {
           <el-upload
               class="upload-demo"
               action="action"
-              :limit="2"
+              :limit="5"
               :auto-upload="false"
               list-type="picture"
 
@@ -127,11 +153,25 @@ export default {
           >
             <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
           </el-upload>
-          <el-button style="margin-left: 10px;" size="small" type="success" @click="mainImageRef.submit">上传文件
-          </el-button>
+
         </el-form-item>
         <el-form-item label="图解列表" prop="diagramImageList">
-          <el-input v-model="ruleForm.diagramImageList" placeholder="" style="width: 100%;"/>
+          <el-upload
+              class="upload-demo"
+              action="action"
+              :limit="5"
+              :auto-upload="false"
+              list-type="picture"
+
+              ref="diagramImageRef"
+              :http-request="diagramImageUpload"
+              :on-remove="diagramImageRemove"
+              :on-preview="previewFile2"
+              :file-list="diagramImageList"
+          >
+            <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+          </el-upload>
+
         </el-form-item>
         <el-form-item label="排序" prop="sortOrder">
           <el-input v-model="ruleForm.sortOrder" placeholder="" style="width: 100%;"/>
