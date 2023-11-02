@@ -1,8 +1,8 @@
 <script>
 import {nextTick, reactive, ref} from 'vue'
-import {listMcSeriesModels} from "@/api/dict";
+import {listPartTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {updatePart} from "@/api/part";
+import {pageQueryPartCategory, updatePart} from "@/api/part";
 import {getImageList, needSubmitFile, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
 
 export default {
@@ -12,30 +12,52 @@ export default {
     const ruleFormRef = ref(null)
     const ruleForm = ref({})
     const rules = reactive({
-      categoryName: [
-        {required: true, message: '请填写配件分类名称', trigger: 'change'}
+      categoryId: [
+        {required: true, message: '请选择分类', trigger: 'change'}
       ],
-      mcSeriesModelId: [
-        {required: true, message: '请选择所属车款', trigger: 'change'}
+      partName: [
+        {required: true, message: '请填写配件名称', trigger: 'change'}
+      ],
+      partNumber: [
+        {required: true, message: '配件编号', trigger: 'change'}
+      ],
+      partTypeId: [
+        {required: true, message: '请选择配件类型', trigger: 'change'}
       ],
       mainImageList: [
         {required: true, message: '请选择主图', trigger: 'change'}
       ],
-      diagramImageList: [
-        {required: true, message: '请选择图解图片', trigger: 'change'}
+      detailImageList: [
+        {required: true, message: '请选择详情图片', trigger: 'change'}
       ],
-      sortOrder: [
-        {required: true, message: '请填写排序', trigger: 'change'}
+      purchasePriceCny: [
+        {required: true, message: '请填写采购单价', trigger: 'change'}
+      ],
+      minPurchaseQuantity: [
+        {required: true, message: '请填写最小采购量', trigger: 'change'}
+      ],
+      maxPurchaseQuantity: [
+        {required: true, message: '请填写最大采购量', trigger: 'change'}
+      ],
+      creditLimit: [
+        {required: true, message: '请选择是否支持授信额度', trigger: 'change'}
+      ],
+      status: [
+        {required: true, message: '请选择状态', trigger: 'change'}
       ],
     })
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
 
-    const mcSeriesModels = ref([])
+    const partCategorys = ref([])
     setTimeout(async () => {
-      mcSeriesModels.value = (await listMcSeriesModels()).data
+      partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100})).data.list
     }, 100)
 
+    const partTypes = ref([])
+    setTimeout(async () => {
+      partTypes.value = (await listPartTypes()).data
+    }, 100)
 
     const mainImageList = ref([])
     const mainImageRef = ref({});
@@ -46,13 +68,13 @@ export default {
       removeFile2(file, mainImageList)
     }
 
-    const diagramImageList = ref([])
-    const diagramImageRef = ref({});
-    const diagramImageUpload = async (params) => {
-      await uploadFile2(params, "PartDiagramImage", diagramImageList)
+    const detailImageList = ref([])
+    const detailImageRef = ref({});
+    const detailImageUpload = async (params) => {
+      await uploadFile2(params, "PartDetailImage", detailImageList)
     }
-    const diagramImageRemove = (file) => {
-      removeFile2(file, diagramImageList)
+    const detailImageRemove = (file) => {
+      removeFile2(file, detailImageList)
     }
 
     const initData = (data) => {
@@ -60,16 +82,16 @@ export default {
         resetForm(ruleFormRef.value)
         ruleForm.value = data
         setImageList(mainImageList, data.mainImageList)
-        setImageList(diagramImageList, data.diagramImageList)
+        setImageList(detailImageList, data.detailImageList)
       })
     }
 
     const submitForm = async (formEl) => {
       if (!formEl) return
 
-      if (await needSubmitFile([mainImageRef, diagramImageRef])) return
+      if (await needSubmitFile([mainImageRef, detailImageRef])) return
       ruleForm.value.mainImageList = getImageList(mainImageList)
-      ruleForm.value.diagramImageList = getImageList(diagramImageList)
+      ruleForm.value.detailImageList = getImageList(detailImageList)
 
       formEl.validate(async (valid) => {
         if (valid) {
@@ -101,13 +123,14 @@ export default {
       mainImageUpload,
       mainImageRemove,
 
-      diagramImageList,
-      diagramImageRef,
-      diagramImageUpload,
-      diagramImageRemove,
+      detailImageList,
+      detailImageRef,
+      detailImageUpload,
+      detailImageRemove,
 
       previewFile2,
-      mcSeriesModels,
+      partCategorys,
+      partTypes,
       initData,
       handleClose,
       ruleFormRef,
@@ -121,23 +144,37 @@ export default {
 </script>
 <template>
   <el-dialog v-model="showDialog"
-             :title="ruleForm.id ? '编辑配件分类':'创建配件分类'"
-             width="700px"
+             :title="ruleForm.id ? '编辑配件':'创建配件'"
+             width="740px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
 
-        <el-form-item label="分类名称" prop="categoryName">
-          <el-input v-model="ruleForm.categoryName" placeholder="" style="width: 100%;"/>
-        </el-form-item>
-        <el-form-item label="所属车款" prop="mcSeriesModelId">
-          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable>
-            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+        <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;分类:" prop="categoryId">
+          <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable>
+            <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="主图列表" prop="mainImageList">
+
+        <div class="line">
+          <el-form-item label="配件名称:" prop="partName">
+            <el-input v-model="ruleForm.partName" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+          <div class="unit">&nbsp;&nbsp;&nbsp;</div>
+          <el-form-item label="配件编号:" prop="partNumber">
+            <el-input v-model="ruleForm.partNumber" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+        </div>
+
+        <el-form-item label="配件类型:" prop="partTypeId">
+          <el-select v-model="ruleForm.partTypeId" placeholder="请选择" clearable filterable>
+            <el-option v-for="item in partTypes" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="主图列表:" prop="mainImageList">
           <el-upload
               class="upload-demo"
               action="action"
@@ -153,9 +190,9 @@ export default {
           >
             <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
           </el-upload>
-
         </el-form-item>
-        <el-form-item label="图解列表" prop="diagramImageList">
+
+        <el-form-item label="详情图片:" prop="detailImageList">
           <el-upload
               class="upload-demo"
               action="action"
@@ -163,21 +200,61 @@ export default {
               :auto-upload="false"
               list-type="picture"
 
-              ref="diagramImageRef"
-              :http-request="diagramImageUpload"
-              :on-remove="diagramImageRemove"
+              ref="detailImageRef"
+              :http-request="detailImageUpload"
+              :on-remove="detailImageRemove"
               :on-preview="previewFile2"
-              :file-list="diagramImageList"
+              :file-list="detailImageList"
           >
             <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
           </el-upload>
+        </el-form-item>
 
+        <div class="line">
+          <el-form-item label="&nbsp;&nbsp;保修期限:" prop="warrantyDurationMonths">
+            <el-input v-model="ruleForm.warrantyDurationMonths" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+          <div class="unit">&nbsp;个月 &nbsp;&nbsp;</div>
+          <el-form-item label="保修里程:" prop="warrantyMileageKm">
+            <el-input v-model="ruleForm.warrantyMileageKm" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+          <div class="unit">&nbsp;km</div>
+        </div>
+
+        <div class="line">
+          <el-form-item label="采购单价:" prop="purchasePriceCny">
+            <el-input v-model="ruleForm.purchasePriceCny" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+          <div class="unit">&nbsp;元&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <el-form-item label="&nbsp;&nbsp;&nbsp;零售价:" prop="retailPriceCny">
+            <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+          <div class="unit">&nbsp;元</div>
+        </div>
+
+        <div class="line">
+          <el-form-item label="最小采购量:" prop="purchasePriceCny">
+            <el-input v-model="ruleForm.minPurchaseQuantity" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+          <div class="unit">&nbsp;个&nbsp;&nbsp;</div>
+          <el-form-item label="最大采购量:" prop="maxPurchaseQuantity">
+            <el-input v-model="ruleForm.maxPurchaseQuantity" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+          <div class="unit">&nbsp;个</div>
+        </div>
+
+        <el-form-item label="授信额度购买:" prop="creditLimit">
+          <el-radio v-model="ruleForm.creditLimit" label="true">支持</el-radio>
+          <el-radio v-model="ruleForm.creditLimit" label="false">不支持</el-radio>
         </el-form-item>
-        <el-form-item label="排序" prop="sortOrder">
-          <el-input v-model="ruleForm.sortOrder" placeholder="" style="width: 100%;"/>
+
+        <el-form-item label="状态:" prop="status">
+          <el-radio v-model="ruleForm.status" label="true">启用</el-radio>
+          <el-radio v-model="ruleForm.status" label="false">停用</el-radio>
         </el-form-item>
-        <el-form-item label="&nbsp;备注" prop="remarks">
-          <el-input v-model="ruleForm.remarks" placeholder="" style="width: 100%;"/>
+
+        <el-form-item label="&nbsp;&nbsp;&nbsp;备注:" prop="remarks">
+          <el-input v-model="ruleForm.remarks" placeholder="请输入" style="width: 100%;"/>
         </el-form-item>
 
       </el-form>
@@ -192,6 +269,16 @@ export default {
 </template>
 <style lang="less" scoped>
 .elForm {
-  padding: 0px 30px;
+  padding: 0 30px;
+}
+
+.line {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+.line .unit {
+  margin-bottom: 18px;
 }
 </style>

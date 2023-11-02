@@ -7,3 +7,10 @@ export const listMcSeriesModels = async (params) => {
 		params,
 	})
 }
+export const listPartTypes = async (params) => {
+	return await request({
+		url: "/dict/listPartTypes",
+		method: "get",
+		params,
+	})
+}
