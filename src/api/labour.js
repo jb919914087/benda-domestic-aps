@@ -1,0 +1,16 @@
+import request from "./request";
+
+export const pageQueryLabour = async (params) => {
+	return await request({
+		url: "/labour/pageQueryLabour",
+		method: "get",
+		params,
+	})
+}
+export const updateLabour = async (data) => {
+	return await request({
+		url: "/labour/updateLabour",
+		method: "post",
+		data,
+	})
+}

@@ -46,14 +46,14 @@ export const routes = [
     {
         path: '/',
         name: '',
-        redirect: '/bhelp',
+        redirect: '/Labour',
         component: Layout,
         meta: {title: '售后管理', icon: 'Menu'},
         children: [
             {
-                path: 'bhelp',
-                name: 'bHelp',
-                component: () => import('../views/Help/index.vue'),
+                path: 'Labour',
+                name: 'Labour',
+                component: () => import('../views/Labour/index.vue'),
                 meta: {title: '工时配置', icon: 'Help'}
             }, {
                 path: 'bhelp2',
