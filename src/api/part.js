@@ -14,3 +14,18 @@ export const updatePartCategory = async (data) => {
 		data,
 	})
 }
+
+export const pageQueryPart = async (params) => {
+	return await request({
+		url: "/part/pageQueryPart",
+		method: "get",
+		params,
+	})
+}
+export const updatePart = async (data) => {
+	return await request({
+		url: "/part/updatePart",
+		method: "post",
+		data,
+	})
+}

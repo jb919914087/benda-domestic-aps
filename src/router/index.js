@@ -26,9 +26,9 @@ export const routes = [
                 component: () => import('../views/PartCategory/index.vue'),
                 meta: {title: '配件分类', icon: 'Help'}
             }, {
-                path: 'help2',
-                name: 'Help2',
-                component: () => import('../views/Help/index.vue'),
+                path: 'Part',
+                name: 'Part',
+                component: () => import('../views/Part/index.vue'),
                 meta: {title: '配件列表', icon: 'Help'}
             }, {
                 path: 'help3',
