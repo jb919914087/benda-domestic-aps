@@ -1,9 +1,10 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {queryAccList} from "@/api/acc";
+import {pageQueryPartCategory, updatePartCategory} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels} from "@/api/dict";
+import PartCategory from "./PartCategory.vue"
 
 const router = useRouter()
 
@@ -19,8 +20,8 @@ const paging = reactive({
   pageSize: 10,
   total: 0
 })
-const statusMap = {'-1': '冻结', '1': '正常'}
-
+const showDialogCreatePartCategory = ref(false)
+const dialogCreatePartCategory = ref({})
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
 const initData = async () => {
@@ -34,7 +35,7 @@ const getList = async () => {
   const params = {...searchForm}
   // 接口请求
   const {curPage, pageSize} = paging
-  const {data} = await queryAccList({
+  const {data} = await pageQueryPartCategory({
     ...params,
     curPage,
     pageSize
@@ -51,18 +52,35 @@ const reset = () => {
   searchRef.value.resetFields()
   search()
 }
-const exportExcel = () => {
-  searchRef.value.resetFields()
-  search()
+
+const createPartCategory = () => {
+  dialogCreatePartCategory.value.initData({})
+  showDialogCreatePartCategory.value = true
 }
-const openAccView = (accId) => {
-  router.push({
-    path: "/account",
-    query: {
-      accId: accId
-    }
+const editPartCategory = (m) => {
+  dialogCreatePartCategory.value.initData(m)
+  showDialogCreatePartCategory.value = true
+}
+const delPartCategory = async (m) => {
+  ElMessageBox.confirm(
+      '是否要删除？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    m.deleted = true
+    await updatePartCategory(m)
+    await getList()
+  }).catch(async () => {
   })
 }
+const changeVisible = async (m) => {
+  await updatePartCategory(m)
+}
+
 onMounted(() => {
   initData()
 })
@@ -74,7 +92,7 @@ onMounted(() => {
       <el-form-item label="分类名称" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="分类名称" style="width: 270px;"/>
       </el-form-item>
-      <el-form-item label="选择车型" prop="entityTypeId">
+      <el-form-item label="选择车型" prop="mcSeriesModelId">
         <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择车型" clearable filterable>
           <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
         </el-select>
@@ -82,7 +100,7 @@ onMounted(() => {
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button type="primary" icon="search" @click="exportExcel">添加分类</el-button>
+        <el-button type="primary" icon="search" @click="createPartCategory">添加分类</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -99,7 +117,7 @@ onMounted(() => {
       <el-table-column label="所属车型">
         <template #default="scope">
           <div>
-            {{ mcSeriesModelMap[scope.row.mcSeriesModelId].name }}
+            {{ mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel }}
           </div>
         </template>
       </el-table-column>
@@ -113,15 +131,17 @@ onMounted(() => {
           <el-switch
               v-model="scope.row.visible"
               active-color="#13ce66"
-              inactive-color="#ff4949">
+              inactive-color="#ff4949"
+              @change="changeVisible(scope.row)"
+          >
           </el-switch>
         </template>
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="openAccView(scope.row.id)">编辑</el-button-group>
+          <el-button-group size="small" @click="editPartCategory(scope.row)">编辑</el-button-group>
           <br>
-          <el-button-group size="small" @click="openAccView(scope.row.id)">删除</el-button-group>
+          <el-button-group size="small" @click="delPartCategory(scope.row)">删除</el-button-group>
         </template>
       </el-table-column>
     </el-table>
@@ -133,5 +153,5 @@ onMounted(() => {
                    :total="paging.total"
                    @current-change="getList" @size-change="getList"/>
   </div>
-
+  <PartCategory ref="dialogCreatePartCategory" v-model:showDialog="showDialogCreatePartCategory" @refresh="getList"/>
 </template>
