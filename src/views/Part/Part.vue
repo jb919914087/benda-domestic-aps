@@ -244,13 +244,13 @@ export default {
         </div>
 
         <el-form-item label="授信额度购买:" prop="creditLimit">
-          <el-radio v-model="ruleForm.creditLimit" label="true">支持</el-radio>
-          <el-radio v-model="ruleForm.creditLimit" label="false">不支持</el-radio>
+          <el-radio v-model="ruleForm.creditLimit" :label="true">支持</el-radio>
+          <el-radio v-model="ruleForm.creditLimit" :label="false">不支持</el-radio>
         </el-form-item>
 
         <el-form-item label="状态:" prop="status">
-          <el-radio v-model="ruleForm.status" label="true">启用</el-radio>
-          <el-radio v-model="ruleForm.status" label="false">停用</el-radio>
+          <el-radio v-model="ruleForm.status" :label="true">启用</el-radio>
+          <el-radio v-model="ruleForm.status" :label="false">停用</el-radio>
         </el-form-item>
 
         <el-form-item label="&nbsp;&nbsp;&nbsp;备注:" prop="remarks">
