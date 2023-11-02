@@ -36,7 +36,7 @@ const initData = async () => {
 
   partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100})).data.list
   for (const o of partCategorys.value) {
-    mcSeriesModelMap[o.id] = o
+    partCategoryMap[o.id] = o
   }
 
   setTimeout(getList, 0)
@@ -167,7 +167,7 @@ onMounted(() => {
       <el-table-column label="所属车型">
         <template #default="scope">
           <div>
-            {{ mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel }}
+            {{ mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId].seriesModel }}
           </div>
         </template>
       </el-table-column>
