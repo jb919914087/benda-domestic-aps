@@ -86,7 +86,6 @@ export default {
         </el-form-item>
         <el-form-item>
           <el-button type="primary" icon="search" @click="search">搜索</el-button>
-          <el-button type="primary" icon="Select" @click="confirmAdd">添加</el-button>
         </el-form-item>
       </el-form>
     </div>
@@ -114,6 +113,10 @@ export default {
       </el-table>
     </div>
 
+    <div class="dialog-footer"  style="width: 100%; margin-top: 10px">
+      <el-button type="primary" icon="Select" @click="confirmAdd">提交添加</el-button>
+    </div>
+
 
   </el-dialog>
 </template>
@@ -121,4 +124,9 @@ export default {
 .elForm {
   padding: 0px 30px;
 }
+.dialog-footer {
+  display: flex;
+  justify-content: center;
+}
+
 </style>

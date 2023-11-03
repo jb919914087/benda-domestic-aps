@@ -146,7 +146,7 @@ onMounted(() => {
     </el-form>
   </div>
 
-  <el-tabs type="card" v-model="select"  style="width: 700px;">
+  <el-tabs type="card" v-model="select" style="width: 700px;">
     <el-tab-pane label="适用配件" name="first">
       <!--      <SaPart></SaPart>-->
     </el-tab-pane>
@@ -156,15 +156,15 @@ onMounted(() => {
     <el-tab-pane label="实施细则" name="third">
       <el-input
           v-model="ruleForm.implementationDetails"
-          :autosize="{ minRows: 2, maxRows: 4 }"
+          :autosize="{ minRows: 5, maxRows: 20 }"
           type="textarea"
           placeholder="请输入"
       />
     </el-tab-pane>
   </el-tabs>
 
-  <div class="dialog-footer">
-    <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)">保存提交</el-button>
+  <div class="dialog-footer" style="width: 700px; margin-top: 10px">
+    <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)">提交保存</el-button>
   </div>
 </template>
 <style lang="less" scoped>
