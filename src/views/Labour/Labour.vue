@@ -1,8 +1,7 @@
 <script>
 import {nextTick, reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {getLabourDetailList, updateLabour} from "@/api/labour.js";
-import setting from "@element-plus/icons-vue/dist/es/setting.mjs";
+import {getLabourDetailList, updateLabour, updateLabourDetial} from "@/api/labour.js";
 import {listMcSeriesModels} from "@/api/dict";
 
 export default {
@@ -11,8 +10,15 @@ export default {
   setup(props, {emit}) {
 
     const searchRef = ref(null)
-    const searchForm = reactive({})
-    const tableData = ref([])
+    const searchForm = reactive({status: false})
+    const searchRules = reactive({
+      labourHours: [
+        {required: true, message: '请填写配件工时', trigger: 'change'},
+        {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
+      ],
+
+    })
+
     const ruleFormRef = ref(null)
     const ruleForm = ref({})
     const rules = reactive({
@@ -20,9 +26,13 @@ export default {
         {required: true, message: '请填写配件工时名称', trigger: 'change'}
       ],
       price: [
-        {required: true, message: '请填写配件工时单价名称', trigger: 'change'}
+        {required: true, message: '请填写配件工时单价', trigger: 'change'},
+        {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
       ]
     })
+
+    const tableData = ref([])
+
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
 
@@ -30,12 +40,14 @@ export default {
     const mcSeriesModelMap = {}
 
     const initData = async (data) => {
+      data = JSON.parse(JSON.stringify(data))//copy数据，有可能会把父数据搞空
       mcSeriesModels.value = (await listMcSeriesModels()).data
       for (const o of mcSeriesModels.value) {
         mcSeriesModelMap[o.id] = o
       }
 
-      tableData.value = (await getLabourDetailList({labourId: data.id})).data
+      let list = (await getLabourDetailList({labourId: data.id})).data;
+      tableData.value = list
 
       await nextTick(() => {
         resetForm(ruleFormRef.value)
@@ -43,13 +55,37 @@ export default {
       })
     }
 
+    const changeStatus = async (m) => {
+      if (!m.id) return
+      await updateLabourDetial(m)
+    }
+
+
+    const setBatchLabourHours = async () => {
+      searchRef.value.validate(async (valid) => {
+        if (!valid) return
+        for (const row of tableData.value) {
+          row.labourHours = searchForm.labourHours
+        }
+      })
+    }
+
+    const setBatchStatus = async () => {
+      searchForm.status = !searchForm.status
+      for (const row of tableData.value) {
+        row.status = searchForm.status
+      }
+    }
+
     const submitForm = async (formEl) => {
+
       if (!formEl) return
 
       formEl.validate(async (valid) => {
         if (valid) {
           const {message} = await updateLabour({
-            ...ruleForm.value
+            labour: ruleForm.value,
+            labourDetail: tableData.value
           })
           ElMessage.success(message)
           handleClose()
@@ -58,6 +94,7 @@ export default {
       })
 
     }
+
     const resetForm = (formEl) => {
       if (!formEl) return
       formEl.resetFields()
@@ -73,9 +110,13 @@ export default {
       has, p,
       initData,
       handleClose,
+      setBatchLabourHours,
+      setBatchStatus,
+      changeStatus,
       tableData,
       searchRef,
       searchForm,
+      searchRules,
       mcSeriesModelMap,
       ruleFormRef,
       ruleForm,
@@ -112,13 +153,18 @@ export default {
     </div>
 
     <div class="searchbar">
-      <el-form ref="searchRef" :inline="true" :model="searchForm">
-        <el-form-item label="" prop="labourHours">
-          <el-input v-model="searchForm.labourHours" placeholder="请输入标准工时" style="width: 270px;"/>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" icon="setting" @click="setBatchLabourHours">批量设置</el-button>
-        </el-form-item>
+      <el-form ref="searchRef" :inline="true" :model="searchForm" :rules="searchRules">
+        <div class="line">
+          <el-form-item label="" prop="labourHours">
+            <el-input v-model="searchForm.labourHours" placeholder="请输入标准工时" style="width: 270px;"/>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" icon="setting" @click="setBatchLabourHours">批量设置工时</el-button>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" icon="setting" @click="setBatchStatus">批量设置状态</el-button>
+          </el-form-item>
+        </div>
       </el-form>
     </div>
 
@@ -138,7 +184,7 @@ export default {
         </el-table-column>
         <el-table-column label="工时费">
           <template #default="scope">
-            <span>{{ ruleForm.price * scope.row.labourHours }}</span>
+            <span>{{ (ruleForm.price && scope.row.labourHours) ? ruleForm.price * scope.row.labourHours : "" }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态">
@@ -147,11 +193,12 @@ export default {
                 v-model="scope.row.status"
                 active-color="#13ce66"
                 inactive-color="#ff4949"
-                @change="changeVisible(scope.row)"
+                @change="changeStatus(scope.row)"
             >
             </el-switch>
           </template>
         </el-table-column>
+
 
       </el-table>
     </div>

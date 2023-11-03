@@ -31,13 +31,16 @@ export default {
         {required: true, message: '请选择详情图片', trigger: 'change'}
       ],
       purchasePriceCny: [
-        {required: true, message: '请填写采购单价', trigger: 'change'}
+        {required: true, message: '请填写采购单价', trigger: 'change'},
+        {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
       ],
       minPurchaseQuantity: [
-        {required: true, message: '请填写最小采购量', trigger: 'change'}
+        {required: true, message: '请填写最小采购量', trigger: 'change'},
+        {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
       ],
       maxPurchaseQuantity: [
-        {required: true, message: '请填写最大采购量', trigger: 'change'}
+        {required: true, message: '请填写最大采购量', trigger: 'change'},
+        {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
       ],
       creditLimit: [
         {required: true, message: '请选择是否支持授信额度', trigger: 'change'}

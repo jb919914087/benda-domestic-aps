@@ -72,13 +72,13 @@ const delLabour = async (m) => {
       }
   ).then(async () => {
     m.deleted = true
-    await updateLabour(m)
+    await updateLabour({labour: m})
     await getList()
   }).catch(async () => {
   })
 }
 const changeVisible = async (m) => {
-  await updateLabour(m)
+  await updateLabour({labour: m})
 }
 
 onMounted(() => {

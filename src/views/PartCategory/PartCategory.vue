@@ -25,7 +25,8 @@ export default {
         {required: true, message: '请选择图解图片', trigger: 'change'}
       ],
       sortOrder: [
-        {required: true, message: '请填写排序', trigger: 'change'}
+        {required: true, message: '请填写排序', trigger: 'change'},
+        {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
       ],
     })
     const has = (c) => hasPermission(c)

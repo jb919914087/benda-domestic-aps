@@ -14,11 +14,17 @@ export const updateLabour = async (data) => {
 		data,
 	})
 }
-
 export const getLabourDetailList = async (params) => {
 	return await request({
 		url: "/labour/getLabourDetailList",
 		method: "get",
 		params,
+	})
+}
+export const updateLabourDetial = async (data) => {
+	return await request({
+		url: "/labour/updateLabourDetial",
+		method: "post",
+		data,
 	})
 }
