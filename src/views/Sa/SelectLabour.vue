@@ -46,11 +46,13 @@ export default {
     // 关闭
     const handleClose = () => {
       showDialog.value = false
+      searchRef.value.resetFields()
     }
 
     const initData = (data) => {
       showDialog.value = true
       paramData = data
+      getList()
     }
 
     return {
@@ -84,7 +86,7 @@ export default {
         </el-form-item>
         <el-form-item>
           <el-button type="primary" icon="search" @click="search">搜索</el-button>
-          <el-button type="primary" icon="Add" @click="confirmAdd">添加</el-button>
+          <el-button type="primary" icon="Select" @click="confirmAdd">添加</el-button>
         </el-form-item>
       </el-form>
     </div>

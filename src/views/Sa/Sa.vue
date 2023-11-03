@@ -148,7 +148,7 @@ onMounted(() => {
 
   <el-tabs type="card" v-model="select">
     <el-tab-pane label="适用配件" name="first">
-<!--      <SaPart></SaPart>-->
+      <!--      <SaPart></SaPart>-->
     </el-tab-pane>
     <el-tab-pane label="工时标准" name="second">
       <SaLabour :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
@@ -159,13 +159,17 @@ onMounted(() => {
   </el-tabs>
 
   <div class="dialog-footer">
-    <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
-    <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
+    <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)">保存提交</el-button>
   </div>
 </template>
 <style lang="less" scoped>
 .elForm {
   padding: 0px 30px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: center;
 }
 
 .el-form-item--default {

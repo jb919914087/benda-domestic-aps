@@ -42,7 +42,17 @@ const add = () => {
 }
 const confirmAddLabour = (dtos) => {
   for (const dto of dtos) {
-    tableData.value.push(dto)
+    let newAdd = true
+    for (const row of tableData.value) {
+      if (row.labourDetail.id === dto.labourDetail.id) {
+        newAdd = false
+      }
+    }
+    if (newAdd) {
+      dto.labourId = dto.labour.id
+      dto.labourDetailId = dto.labourDetail.id
+      tableData.value.push(dto)
+    }
   }
 }
 
@@ -82,7 +92,7 @@ onMounted(() => {
         <el-button type="primary" icon="search" @click="search">搜索</el-button>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Add" @click="add">添加</el-button>
+        <el-button type="primary" icon="Plus" @click="add">添加</el-button>
       </el-form-item>
     </el-form>
   </div>
