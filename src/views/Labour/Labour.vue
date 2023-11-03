@@ -50,16 +50,11 @@ export default {
       tableData.value = list
 
       await nextTick(() => {
+        resetForm(searchRef.value)
         resetForm(ruleFormRef.value)
         ruleForm.value = data
       })
     }
-
-    const changeStatus = async (m) => {
-      if (!m.id) return
-      await updateLabourDetial(m)
-    }
-
 
     const setBatchLabourHours = async () => {
       searchRef.value.validate(async (valid) => {
@@ -112,7 +107,6 @@ export default {
       handleClose,
       setBatchLabourHours,
       setBatchStatus,
-      changeStatus,
       tableData,
       searchRef,
       searchForm,
@@ -193,7 +187,6 @@ export default {
                 v-model="scope.row.status"
                 active-color="#13ce66"
                 inactive-color="#ff4949"
-                @change="changeStatus(scope.row)"
             >
             </el-switch>
           </template>
