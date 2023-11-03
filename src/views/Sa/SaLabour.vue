@@ -71,6 +71,9 @@ const del = async (data) => {
   }).catch(() => {
   })
 }
+const restoreDel = async (data) => {
+  data.deleted = false
+}
 
 
 const initData = async () => {
@@ -118,7 +121,7 @@ onMounted(() => {
 
       <el-table-column label="工时承担方">
         <template #default="scope">
-          <el-select v-model="scope.row.undertaker" placeholder="" clearable filterable style="width: 100px;">
+          <el-select v-model="scope.row.undertaker" placeholder="" clearable filterable :disabled="scope.row.deleted">
             <el-option label="平台" value="1"/>
             <el-option label="门店" value="2"/>
           </el-select>
@@ -127,7 +130,8 @@ onMounted(() => {
 
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="del(scope.row)">删除</el-button-group>
+          <el-button-group size="small" @click="del(scope.row)" v-if="!scope.row.deleted">删除</el-button-group>
+          <el-button-group size="small" @click="restoreDel(scope.row)" v-else>恢复（已删除）</el-button-group>
         </template>
       </el-table-column>
 

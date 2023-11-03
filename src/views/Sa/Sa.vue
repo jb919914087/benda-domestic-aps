@@ -146,7 +146,7 @@ onMounted(() => {
     </el-form>
   </div>
 
-  <el-tabs type="card" v-model="select">
+  <el-tabs type="card" v-model="select"  style="width: 700px;">
     <el-tab-pane label="适用配件" name="first">
       <!--      <SaPart></SaPart>-->
     </el-tab-pane>
@@ -154,7 +154,12 @@ onMounted(() => {
       <SaLabour :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
     </el-tab-pane>
     <el-tab-pane label="实施细则" name="third">
-
+      <el-input
+          v-model="ruleForm.implementationDetails"
+          :autosize="{ minRows: 2, maxRows: 4 }"
+          type="textarea"
+          placeholder="请输入"
+      />
     </el-tab-pane>
   </el-tabs>
 
