@@ -57,9 +57,9 @@ export const routes = [
                 component: () => import('../views/Labour/index.vue'),
                 meta: {title: '工时配置', icon: 'Help'}
             }, {
-                path: 'bhelp2',
-                name: 'bHelp2',
-                component: () => import('../views/Help/index.vue'),
+                path: 'Sa',
+                name: 'Sa',
+                component: () => import('../views/Sa/index.vue'),
                 meta: {title: '活动管理', icon: 'Help'}
             }, {
                 path: 'bhelp22',
