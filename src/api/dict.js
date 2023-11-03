@@ -14,3 +14,10 @@ export const listPartTypes = async (params) => {
 		params,
 	})
 }
+export const listSaTypes = async (params) => {
+	return await request({
+		url: "/dict/listSaTypes",
+		method: "get",
+		params,
+	})
+}
