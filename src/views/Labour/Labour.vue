@@ -150,7 +150,7 @@ export default {
       <el-form ref="searchRef" :inline="true" :model="searchForm" :rules="searchRules">
         <div class="line">
           <el-form-item label="" prop="labourHours">
-            <el-input v-model="searchForm.labourHours" placeholder="请输入标准工时" style="width: 270px;"/>
+            <el-input v-model="searchForm.labourHours" placeholder="请输入标准工时"/>
           </el-form-item>
           <el-form-item>
             <el-button type="primary" icon="setting" @click="setBatchLabourHours">批量设置工时</el-button>
@@ -173,7 +173,7 @@ export default {
         </el-table-column>
         <el-table-column label="标准工时">
           <template #default="scope">
-            <el-input v-model="scope.row.labourHours" placeholder="请输入工时" style="width: 270px;"/>
+            <el-input v-model="scope.row.labourHours" placeholder="请输入工时"/>
           </template>
         </el-table-column>
         <el-table-column label="工时费">
