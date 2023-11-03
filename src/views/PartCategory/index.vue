@@ -78,7 +78,8 @@ const delPartCategory = async (m) => {
   })
 }
 const changeVisible = async (m) => {
-  await updatePartCategory(m)
+  const {message} = await updatePartCategory(m)
+  ElMessage.success(message)
 }
 
 onMounted(() => {

@@ -88,7 +88,8 @@ const delPart = async (m) => {
   })
 }
 const changeStatus = async (m) => {
-  await updatePart(m)
+  const {message} = await updatePart(m)
+  ElMessage.success(message)
 }
 
 onMounted(() => {

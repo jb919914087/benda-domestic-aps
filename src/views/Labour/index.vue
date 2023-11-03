@@ -78,7 +78,8 @@ const delLabour = async (m) => {
   })
 }
 const changeVisible = async (m) => {
-  await updateLabour({labour: m})
+  const {message} = await updateLabour({labour: m})
+  ElMessage.success(message)
 }
 
 onMounted(() => {
