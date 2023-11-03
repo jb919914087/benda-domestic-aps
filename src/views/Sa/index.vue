@@ -4,7 +4,7 @@ import {onMounted, reactive, ref} from 'vue';
 import {pageQuerySa, updateSa} from "@/api/sa";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels, listSaTypes} from "@/api/dict";
-import Sa from "./Sa.vue"
+
 
 const router = useRouter()
 
@@ -20,8 +20,7 @@ const paging = reactive({
   pageSize: 10,
   total: 0
 })
-const showDialogCreateSa = ref(false)
-const dialogCreateSa = ref({})
+
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
 
@@ -64,12 +63,18 @@ const reset = () => {
 }
 
 const createSa = () => {
-  dialogCreateSa.value.initData({})
-  showDialogCreateSa.value = true
+  router.push({
+    path: "/CreateSa",
+    query: {}
+  })
 }
 const editSa = (m) => {
-  dialogCreateSa.value.initData(m)
-  showDialogCreateSa.value = true
+  router.push({
+    path: "/EditeSa",
+    query: {
+      saId: m.id
+    }
+  })
 }
 const delSa = async (m) => {
   ElMessageBox.confirm(
@@ -180,5 +185,5 @@ onMounted(() => {
                    :total="paging.total"
                    @current-change="getList" @size-change="getList"/>
   </div>
-  <Sa ref="dialogCreateSa" v-model:showDialog="showDialogCreateSa" @refresh="getList"/>
+
 </template>

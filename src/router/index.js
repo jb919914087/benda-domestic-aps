@@ -62,11 +62,17 @@ export const routes = [
                 component: () => import('../views/Sa/index.vue'),
                 meta: {title: '活动管理', icon: 'Help'}
             }, {
-                path: 'bhelp22',
-                name: 'bHelp22',
+                path: 'CreateSa',
+                name: 'CreateSa',
                 hidden: true,
-                component: () => import('../views/Help/index.vue'),
+                component: () => import('../views/Sa/Sa.vue'),
                 meta: {title: '添加活动', icon: 'Help'}
+            }, {
+                path: 'EditeSa',
+                name: 'EditeSa',
+                hidden: true,
+                component: () => import('../views/Sa/Sa.vue'),
+                meta: {title: '编辑活动', icon: 'Help'}
             }, {
                 path: 'bhelp3',
                 name: 'bHelp3',
