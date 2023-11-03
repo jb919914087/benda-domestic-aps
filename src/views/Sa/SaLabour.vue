@@ -49,6 +49,7 @@ const confirmAddLabour = (dtos) => {
       }
     }
     if (newAdd) {
+      dto.undertaker = 1
       dto.labourId = dto.labour.id
       dto.labourDetailId = dto.labourDetail.id
       tableData.value.push(dto)
