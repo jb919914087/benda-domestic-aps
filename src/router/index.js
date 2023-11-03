@@ -38,6 +38,7 @@ export const routes = [
             }, {
                 path: 'help4',
                 name: 'Help4',
+                hidden: true,
                 component: () => import('../views/Help/index.vue'),
                 meta: {title: '订单详情', icon: 'Help'}
             }
@@ -63,6 +64,7 @@ export const routes = [
             }, {
                 path: 'bhelp22',
                 name: 'bHelp22',
+                hidden: true,
                 component: () => import('../views/Help/index.vue'),
                 meta: {title: '添加活动', icon: 'Help'}
             }, {
@@ -73,6 +75,7 @@ export const routes = [
             }, {
                 path: 'bhelp3',
                 name: 'bHelp3',
+                hidden: true,
                 component: () => import('../views/Help/index.vue'),
                 meta: {title: '订单详情', icon: 'Help'}
             }
