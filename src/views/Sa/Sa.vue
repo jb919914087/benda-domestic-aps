@@ -3,7 +3,7 @@ import {nextTick, onMounted, reactive, ref} from 'vue'
 import {listMaterialTypes, listMcSeriesModels, listSaTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
-
+import SaLabour from "./SaLabour.vue"
 
 const ruleFormRef = ref(null)
 const ruleForm = ref({})
@@ -27,6 +27,8 @@ const rules = reactive({
     {required: true, message: '请选择必传材料', trigger: 'change'}
   ],
 })
+
+const select = ref("first")
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
@@ -91,7 +93,7 @@ onMounted(() => {
       <div class="line">
         <el-form-item label="活动名称" prop="activityName">
           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          <el-input v-model="ruleForm.activityName" placeholder=""  style="width: 200px;"/>
+          <el-input v-model="ruleForm.activityName" placeholder="" style="width: 200px;"/>
         </el-form-item>
 
       </div>
@@ -143,6 +145,19 @@ onMounted(() => {
 
     </el-form>
   </div>
+
+  <el-tabs type="card" v-model="select">
+    <el-tab-pane label="适用配件" name="first">
+<!--      <SaPart></SaPart>-->
+    </el-tab-pane>
+    <el-tab-pane label="工时标准" name="second">
+      <SaLabour :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
+    </el-tab-pane>
+    <el-tab-pane label="实施细则" name="third">
+
+    </el-tab-pane>
+  </el-tabs>
+
   <div class="dialog-footer">
     <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
     <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
