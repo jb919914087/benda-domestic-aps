@@ -1,6 +1,6 @@
 <script setup>
 import {nextTick, onMounted, reactive, ref} from 'vue'
-import {listMcSeriesModels} from "@/api/dict";
+import {listMaterialTypes, listMcSeriesModels, listSaTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
 
@@ -8,21 +8,23 @@ import {updatePartCategory} from "@/api/part";
 const ruleFormRef = ref(null)
 const ruleForm = ref({})
 const rules = reactive({
-  categoryName: [
-    {required: true, message: '请填写配件分类名称', trigger: 'change'}
+  activityName: [
+    {required: true, message: '请填写活动名称', trigger: 'change'}
+  ],
+  saTypeId: [
+    {required: true, message: '请选择服务类型', trigger: 'change'}
   ],
   mcSeriesModelId: [
     {required: true, message: '请选择所属车款', trigger: 'change'}
   ],
-  mainImageList: [
-    {required: true, message: '请选择主图', trigger: 'change'}
+  startDate: [
+    {required: true, message: '请选择有效期限开始', trigger: 'change'}
   ],
-  diagramImageList: [
-    {required: true, message: '请选择图解图片', trigger: 'change'}
+  endDate: [
+    {required: true, message: '请选择有效期限结束', trigger: 'change'}
   ],
-  sortOrder: [
-    {required: true, message: '请填写排序', trigger: 'change'},
-    {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
+  materialTypeIds: [
+    {required: true, message: '请选择必传材料', trigger: 'change'}
   ],
 })
 
@@ -32,6 +34,17 @@ const p = PermissionConstants
 const mcSeriesModels = ref([])
 setTimeout(async () => {
   mcSeriesModels.value = (await listMcSeriesModels()).data
+}, 100)
+
+const saTypes = ref([])
+setTimeout(async () => {
+  saTypes.value = (await listSaTypes()).data
+}, 100)
+
+
+const materialTypes = ref([])
+setTimeout(async () => {
+  materialTypes.value = (await listMaterialTypes()).data
 }, 100)
 
 
@@ -66,7 +79,7 @@ const handleClose = () => {
 }
 
 onMounted(() => {
-  initData()
+  initData({})
 })
 
 </script>
@@ -74,21 +87,59 @@ onMounted(() => {
 
   <div class="elForm">
     <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
-      <el-form-item label="分类名称" prop="categoryName">
-        <el-input v-model="ruleForm.categoryName" placeholder="" style="width: 100%;"/>
-      </el-form-item>
-      <el-form-item label="所属车款" prop="mcSeriesModelId">
-        <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-        </el-select>
+
+      <div class="line">
+        <el-form-item label="活动名称" prop="activityName">
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <el-input v-model="ruleForm.activityName" placeholder=""  style="width: 200px;"/>
+        </el-form-item>
+
+      </div>
+
+      <div class="line">
+        <el-form-item label="服务类型" prop="saTypeId">
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <el-select v-model="ruleForm.saTypeId" placeholder="" clearable filterable style="width: 200px;">
+            <el-option v-for="item in saTypes" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="所属车型" prop="mcSeriesModelId">
+          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable style="width: 200px;">
+            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+      </div>
+
+      <div class="line">
+        <el-form-item label="有效期限（起）" prop="startDate">
+          <el-date-picker
+              v-model="ruleForm.startDate"
+              type="date" placeholder="选择日期" value-format="yyyy-MM-dd 00:00:00"
+              style="width: 200px;"
+          />
+        </el-form-item>
+        <el-form-item label="有效期限（止）" prop="endDate">
+          <el-date-picker
+              v-model="ruleForm.endDate"
+              type="date" placeholder="选择日期" value-format="yyyy-MM-dd 00:00:00"
+              style="width: 200px;"
+          />
+        </el-form-item>
+      </div>
+
+      <el-form-item label="必传材料" prop="materialTypeIds">
+        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+        <el-checkbox-group v-model="ruleForm.materialTypeIds">
+          <el-checkbox v-for="item in materialTypes" :key="item.id" :label="item.name"/>
+        </el-checkbox-group>
       </el-form-item>
 
-      <el-form-item label="排序" prop="sortOrder">
-        <el-input v-model="ruleForm.sortOrder" placeholder="" style="width: 100%;"/>
-      </el-form-item>
-      <el-form-item label="&nbsp;备注" prop="remarks">
-        <el-input v-model="ruleForm.remarks" placeholder="" style="width: 100%;"/>
-      </el-form-item>
+      <div class="line">
+        <el-form-item label="备注" prop="remarks">
+          <el-input v-model="ruleForm.remarks" placeholder="" style="width: 600px;"/>
+        </el-form-item>
+      </div>
 
     </el-form>
   </div>
@@ -100,5 +151,20 @@ onMounted(() => {
 <style lang="less" scoped>
 .elForm {
   padding: 0px 30px;
+}
+
+.el-form-item--default {
+  margin-right: 10px;
+}
+
+.line {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  width: 100%;
+}
+
+.line .unit {
+  margin-bottom: 18px;
 }
 </style>
