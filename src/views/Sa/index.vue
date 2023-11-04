@@ -72,7 +72,7 @@ const editSa = (m) => {
   router.push({
     path: "/EditeSa",
     query: {
-      saId: m.id
+      id: m.id
     }
   })
 }

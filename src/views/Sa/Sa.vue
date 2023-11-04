@@ -6,6 +6,11 @@ import {updatePartCategory} from "@/api/part";
 import SaLabour from "./SaLabour.vue"
 import SaPart from "./SaPart.vue"
 import {getSaDto, updateSa} from "@/api/sa";
+import {useRoute, useRouter} from "vue-router";
+
+
+const router = useRouter()
+const route = useRoute()
 
 const ruleFormRef = ref(null)
 const ruleForm = ref({})
@@ -84,19 +89,26 @@ const changeMcSeriesModelId = (data) => {
 
 }
 
-const initData = (data) => {
-  nextTick(async () => {
+const initData = async () => {
+  nextTick(() => {
     resetForm(ruleFormRef.value)
-
-    if (data.id) {
-      const saDto = await getSaDto({id: data.id});
-      lastMcSeriesModelId = saDto.sa.mcSeriesModelId
-      ruleForm.value = saDto.sa
-      saPartRef.value.tableData = saDto.saParts
-      saLabourRef.value.tableData = saDto.saLabours
-    }
-
   })
+
+  const id = route.query.id
+  if (id) {
+    const saDto = (await getSaDto({id})).data
+    console.log(saDto)
+
+    console.log(JSON.parse(saDto.sa.materialTypeIds))
+
+
+    lastMcSeriesModelId = saDto.sa.mcSeriesModelId
+    saDto.sa.materialTypeIds = JSON.parse(saDto.sa.materialTypeIds)
+    ruleForm.value = saDto.sa
+    // saPartRef.value.tableData = saDto.saParts
+    // saLabourRef.value.tableData = saDto.saLabours
+  }
+
 }
 
 const submitForm = async (formEl) => {
@@ -126,7 +138,7 @@ const handleClose = () => {
 }
 
 onMounted(() => {
-  initData({})
+  initData()
 })
 
 </script>
@@ -153,7 +165,7 @@ onMounted(() => {
         <el-form-item label="所属车型" prop="mcSeriesModelId">
           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" @change="changeMcSeriesModelId"
-                     :disabled="ruleForm.id"
+                     :disabled="ruleForm.id !=null && ruleForm.id > 0 "
                      style="width: 200px;">
             <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
           </el-select>
