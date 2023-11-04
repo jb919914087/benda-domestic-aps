@@ -1,7 +1,7 @@
 <script>
 import {reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {pageQueryLabourDetailDtos} from "@/api/labour";
+import {pageQueryLabourDetailDtos} from "@/api/sa";
 
 export default {
   props: [],

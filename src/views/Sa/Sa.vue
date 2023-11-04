@@ -2,7 +2,6 @@
 import {nextTick, onMounted, reactive, ref} from 'vue'
 import {listMaterialTypes, listMcSeriesModels, listSaTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {updatePartCategory} from "@/api/part";
 import SaLabour from "./SaLabour.vue"
 import SaPart from "./SaPart.vue"
 import {getSaDto, updateSa} from "@/api/sa";
