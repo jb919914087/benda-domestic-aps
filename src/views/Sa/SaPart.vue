@@ -126,7 +126,7 @@ onMounted(() => {
 
       <el-table-column label="单车用量">
         <template #default="scope">
-          <el-input v-model="scope.row.perVehicleUsage" placeholder="请输入数量" style="width: 270px;"/>
+          <el-input v-model="scope.row.perVehicleUsage" placeholder="请输入数量" />
         </template>
       </el-table-column>
 
