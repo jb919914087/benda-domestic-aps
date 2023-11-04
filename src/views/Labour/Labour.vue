@@ -138,7 +138,7 @@ export default {
             <el-input v-model="ruleForm.price" placeholder="标准工时单价" style="width: 100%;"/>
           </el-form-item>
           <el-form-item label="默认费用承方" prop="defaultUndertaker">
-            <el-select v-model="ruleForm.defaultUndertaker" placeholder="" clearable filterable>
+            <el-select v-model="ruleForm.defaultUndertaker" placeholder="请选择">
               <el-option label="平台" :value="1"/>
               <el-option label="门店" :value="2"/>
             </el-select>

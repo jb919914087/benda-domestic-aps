@@ -246,15 +246,29 @@ export default {
           <div class="unit">&nbsp;个</div>
         </div>
 
-        <el-form-item label="授信额度购买:" prop="creditLimit">
-          <el-radio v-model="ruleForm.creditLimit" :label="true">支持</el-radio>
-          <el-radio v-model="ruleForm.creditLimit" :label="false">不支持</el-radio>
-        </el-form-item>
+        <div class="line">
+          <el-form-item label="授信额度购买:" prop="creditLimit">
+            <el-radio v-model="ruleForm.creditLimit" :label="true">支持</el-radio>
+            <el-radio v-model="ruleForm.creditLimit" :label="false">不支持</el-radio>
+          </el-form-item>
+          <div class="unit">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <el-form-item label="状态:" prop="status">
+            <el-radio v-model="ruleForm.status" :label="true">启用</el-radio>
+            <el-radio v-model="ruleForm.status" :label="false">停用</el-radio>
+          </el-form-item>
+        </div>
 
-        <el-form-item label="状态:" prop="status">
-          <el-radio v-model="ruleForm.status" :label="true">启用</el-radio>
-          <el-radio v-model="ruleForm.status" :label="false">停用</el-radio>
-        </el-form-item>
+        <div class="line">
+          <el-form-item label="默认单车用量:" prop="">
+            <el-input v-model="ruleForm.defaultPerVehicleUsage" placeholder="请输入数量"/>
+          </el-form-item>
+          <el-form-item label="默认原配件返厂:" prop="">
+            <el-select v-model="ruleForm.defaultRequiresFactoryReturn" placeholder="请选择">
+              <el-option label="需要" :value="true"/>
+              <el-option label="不需要" :value="false"/>
+            </el-select>
+          </el-form-item>
+        </div>
 
         <el-form-item label="&nbsp;&nbsp;&nbsp;备注:" prop="remarks">
           <el-input v-model="ruleForm.remarks" placeholder="请输入" style="width: 100%;"/>

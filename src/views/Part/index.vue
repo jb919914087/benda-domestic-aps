@@ -64,7 +64,7 @@ const reset = () => {
 }
 
 const createPart = () => {
-  dialogCreatePart.value.initData({})
+  dialogCreatePart.value.initData({defaultRequiresFactoryReturn: true, defaultPerVehicleUsage: 1})
   showDialogCreatePart.value = true
 }
 const editPart = (m) => {
