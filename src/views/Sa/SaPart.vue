@@ -128,7 +128,7 @@ onMounted(() => {
 
       <el-table-column label="原配件返厂">
         <template #default="scope">
-          <el-select v-model="scope.row.requiresFactoryReturn" placeholder="" clearable filterable
+          <el-select v-model="scope.row.requiresFactoryReturn" placeholder=""
                      :disabled="scope.row.deleted">
             <el-option label="需要" :value="true"/>
             <el-option label="不需要" :value="false"/>

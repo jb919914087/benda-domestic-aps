@@ -102,13 +102,13 @@ onMounted(() => {
       <div class="line">
         <el-form-item label="服务类型" prop="saTypeId">
           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          <el-select v-model="ruleForm.saTypeId" placeholder="" clearable filterable style="width: 200px;">
+          <el-select v-model="ruleForm.saTypeId" placeholder="" style="width: 200px;">
             <el-option v-for="item in saTypes" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="所属车型" prop="mcSeriesModelId">
           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable style="width: 200px;">
+          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" style="width: 200px;">
             <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
           </el-select>
         </el-form-item>
