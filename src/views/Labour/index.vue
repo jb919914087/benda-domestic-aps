@@ -54,7 +54,7 @@ const reset = () => {
 }
 
 const createLabour = () => {
-  dialogCreateLabour.value.initData({})
+  dialogCreateLabour.value.initData({defaultUndertaker: 2})
   showDialogCreateLabour.value = true
 }
 const editLabour = (m) => {
