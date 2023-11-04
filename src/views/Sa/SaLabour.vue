@@ -49,7 +49,7 @@ const confirmAddLabour = (dtos) => {
       }
     }
     if (newAdd) {
-      dto.undertaker = 1
+      dto.undertaker = 2
       dto.labourId = dto.labour.id
       dto.labourDetailId = dto.labourDetail.id
       tableData.value.push(dto)
@@ -123,8 +123,8 @@ onMounted(() => {
       <el-table-column label="工时承担方">
         <template #default="scope">
           <el-select v-model="scope.row.undertaker" placeholder="" clearable filterable :disabled="scope.row.deleted">
-            <el-option label="平台" value="1"/>
-            <el-option label="门店" value="2"/>
+            <el-option label="平台" :value="1"/>
+            <el-option label="门店" :value="2"/>
           </el-select>
         </template>
       </el-table-column>
