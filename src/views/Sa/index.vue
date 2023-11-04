@@ -87,7 +87,7 @@ const delSa = async (m) => {
       }
   ).then(async () => {
     m.deleted = true
-    await updateSa(m)
+    await updateSa({sa: m})
     await getList()
   }).catch(async () => {
   })
