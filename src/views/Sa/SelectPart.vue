@@ -1,7 +1,7 @@
 <script>
 import {reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {pageQueryPartDetailDtos} from "@/api/part";
+import {pageQueryPartDtos} from "@/api/part";
 
 export default {
   props: [],
@@ -23,7 +23,7 @@ export default {
     const getList = async () => {
       const params = {...searchForm}
       // 接口请求
-      const {data} = await pageQueryPartDetailDtos({
+      const {data} = await pageQueryPartDtos({
         ...params,
         curPage: 0,
         pageSize: 10000,
@@ -74,7 +74,7 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="选择工时" width="600px"
+  <el-dialog v-model="showDialog" title="选择配件" width="600px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
@@ -82,7 +82,7 @@ export default {
     <div class="searchbar">
       <el-form ref="searchRef" :inline="true" :model="searchForm">
         <el-form-item label="" prop="searchKey">
-          <el-input v-model="searchForm.searchKey" placeholder="工时名称"/>
+          <el-input v-model="searchForm.searchKey" placeholder="配件名称"/>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" icon="search" @click="search">搜索</el-button>
@@ -93,18 +93,19 @@ export default {
     <div class="tablebar">
       <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
         <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="工时名称">
+
+        <el-table-column label="配件代码">
           <template #default="scope">
             <div>
-              <span>{{ scope.row.part.name }}</span>
+              <span>{{ scope.row.part.partNumber }}</span>
             </div>
           </template>
         </el-table-column>
 
-        <el-table-column label="标准工时">
+        <el-table-column label="配件名称">
           <template #default="scope">
             <div>
-              {{ scope.row.partDetail.partHours }}
+              <span>{{ scope.row.part.partName }}</span>
             </div>
           </template>
         </el-table-column>

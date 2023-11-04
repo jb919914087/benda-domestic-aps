@@ -44,14 +44,14 @@ const confirmAddPart = (dtos) => {
   for (const dto of dtos) {
     let newAdd = true
     for (const row of tableData.value) {
-      if (row.partDetail.id === dto.partDetail.id) {
+      if (row.part.id === dto.part.id) {
         newAdd = false
       }
     }
     if (newAdd) {
-      dto.undertaker = 1
+      dto.perVehicleUsage = 1
+      dto.requiresFactoryReturn = true
       dto.partId = dto.part.id
-      dto.partDetailId = dto.partDetail.id
       tableData.value.push(dto)
     }
   }
@@ -90,7 +90,7 @@ onMounted(() => {
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
       <el-form-item label="" prop="searchKey" v-if="false">
-        <el-input v-model="searchForm.searchKey" placeholder="工时名称" style="width: 270px;"/>
+        <el-input v-model="searchForm.searchKey" placeholder="配件名称" style="width: 270px;"/>
       </el-form-item>
       <el-form-item v-if="false">
         <el-button type="primary" icon="search" @click="search">搜索</el-button>
@@ -104,27 +104,34 @@ onMounted(() => {
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
 
-      <el-table-column label="工时名称">
+      <el-table-column label="配件代码">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.part.name }}</span>
+            <span>{{ scope.row.part.partNumber }}</span>
           </div>
         </template>
       </el-table-column>
 
-      <el-table-column label="标准工时">
+      <el-table-column label="配件名称">
         <template #default="scope">
           <div>
-            {{ scope.row.partDetail.partHours }}
+            <span>{{ scope.row.part.partName }}</span>
           </div>
         </template>
       </el-table-column>
 
-      <el-table-column label="工时承担方">
+      <el-table-column label="单车用量">
         <template #default="scope">
-          <el-select v-model="scope.row.undertaker" placeholder="" clearable filterable :disabled="scope.row.deleted">
-            <el-option label="平台" value="1"/>
-            <el-option label="门店" value="2"/>
+          <el-input v-model="scope.row.perVehicleUsage" placeholder="请输入数量" style="width: 270px;"/>
+        </template>
+      </el-table-column>
+
+      <el-table-column label="原配件返厂">
+        <template #default="scope">
+          <el-select v-model="scope.row.requiresFactoryReturn" placeholder="" clearable filterable
+                     :disabled="scope.row.deleted">
+            <el-option label="需要" :value="true"/>
+            <el-option label="不需要" :value="false"/>
           </el-select>
         </template>
       </el-table-column>

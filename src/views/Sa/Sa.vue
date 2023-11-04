@@ -4,6 +4,7 @@ import {listMaterialTypes, listMcSeriesModels, listSaTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
 import SaLabour from "./SaLabour.vue"
+import SaPart from "./SaPart.vue"
 
 const ruleFormRef = ref(null)
 const ruleForm = ref({})
@@ -148,7 +149,7 @@ onMounted(() => {
 
   <el-tabs type="card" v-model="select" style="width: 700px;">
     <el-tab-pane label="适用配件" name="first">
-      <!--      <SaPart></SaPart>-->
+      <SaPart :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
     </el-tab-pane>
     <el-tab-pane label="工时标准" name="second">
       <SaLabour :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
