@@ -95,7 +95,7 @@ const submitForm = async (formEl) => {
   if (!formEl) return
   formEl.validate(async (valid) => {
     if (valid) {
-      const {message} = await updatePartCategory({
+      const {message} = await updateSa({
         ...ruleForm.value
       })
       ElMessage.success(message)
