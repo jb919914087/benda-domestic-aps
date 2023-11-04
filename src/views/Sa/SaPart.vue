@@ -81,6 +81,10 @@ const initData = async () => {
 
 }
 
+defineExpose({
+  tableData
+});
+
 onMounted(() => {
   initData()
 })

@@ -80,7 +80,9 @@ const restoreDel = async (data) => {
 const initData = async () => {
 
 }
-
+defineExpose({
+  tableData
+});
 onMounted(() => {
   initData()
 })

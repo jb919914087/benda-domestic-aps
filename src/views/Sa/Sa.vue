@@ -31,6 +31,9 @@ const rules = reactive({
 
 const select = ref("first")
 
+const saPartRef = ref()
+const saLabourRef = ref()
+
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
 
@@ -50,11 +53,41 @@ setTimeout(async () => {
   materialTypes.value = (await listMaterialTypes()).data
 }, 100)
 
+let lastMcSeriesModelId = null
+const changeMcSeriesModelId = (data) => {
+  if (!lastMcSeriesModelId) {
+    lastMcSeriesModelId = data
+    return
+  }
+  if (saPartRef.value.tableData.length === 0 && saLabourRef.value.tableData.length === 0) {
+    lastMcSeriesModelId = data
+    return
+  }
+
+
+  ElMessageBox.confirm(
+      '切换不同车型，会清空配件和工时，确定要切换吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    lastMcSeriesModelId = data
+    saPartRef.value.tableData = []
+    saLabourRef.value.tableData = []
+  }).catch(() => {
+    ruleForm.value.mcSeriesModelId = lastMcSeriesModelId
+  })
+
+}
 
 const initData = (data) => {
   nextTick(() => {
     resetForm(ruleFormRef.value)
     ruleForm.value = data
+    lastMcSeriesModelId = data.mcSeriesModelId
   })
 }
 
@@ -108,7 +141,9 @@ onMounted(() => {
         </el-form-item>
         <el-form-item label="所属车型" prop="mcSeriesModelId">
           &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" style="width: 200px;">
+          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" @change="changeMcSeriesModelId"
+                     :disabled="ruleForm.id"
+                     style="width: 200px;">
             <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
           </el-select>
         </el-form-item>
@@ -149,10 +184,10 @@ onMounted(() => {
 
   <el-tabs type="card" v-model="select" style="width: 700px;">
     <el-tab-pane label="适用配件" name="first">
-      <SaPart :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
+      <SaPart ref="saPartRef" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
     </el-tab-pane>
     <el-tab-pane label="工时标准" name="second">
-      <SaLabour :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
+      <SaLabour ref="saLabourRef" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
     </el-tab-pane>
     <el-tab-pane label="实施细则" name="third">
       <el-input
