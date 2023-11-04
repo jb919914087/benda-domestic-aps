@@ -109,6 +109,14 @@ export default {
           </template>
         </el-table-column>
 
+        <el-table-column label="工时承担方">
+          <template #default="scope">
+            <div>
+              {{ scope.row.labour.defaultUndertaker===1?"平台":scope.row.labour.defaultUndertaker===2?"门店":"" }}
+            </div>
+          </template>
+        </el-table-column>
+
 
       </el-table>
     </div>
