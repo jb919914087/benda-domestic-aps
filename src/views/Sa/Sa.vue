@@ -92,8 +92,8 @@ const initData = (data) => {
       const saDto = await getSaDto({id: data.id});
       lastMcSeriesModelId = saDto.sa.mcSeriesModelId
       ruleForm.value = saDto.sa
-      saPartRef.value.tableData = saDto.saPart
-      saLabourRef.value.tableData = saDto.saLabour
+      saPartRef.value.tableData = saDto.saParts
+      saLabourRef.value.tableData = saDto.saLabours
     }
 
   })
@@ -103,10 +103,11 @@ const submitForm = async (formEl) => {
   if (!formEl) return
   formEl.validate(async (valid) => {
     if (valid) {
+      ruleForm.value.materialTypeIds = JSON.stringify(ruleForm.value.materialTypeIds)
       const {message} = await updateSa({
         sa: ruleForm.value,
-        saPart: saPartRef.value.tableData,
-        saLabour: saLabourRef.value.tableData
+        saParts: saPartRef.value.tableData,
+        saLabours: saLabourRef.value.tableData
       })
       ElMessage.success(message)
       handleClose()
