@@ -93,7 +93,7 @@ const delSa = async (m) => {
   })
 }
 const changeStatus = async (m) => {
-  const {message} = await updateSa(m)
+  const {message} = await updateSa({sa: m})
   ElMessage.success(message)
 }
 

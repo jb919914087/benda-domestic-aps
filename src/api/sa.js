@@ -7,6 +7,20 @@ export const pageQuerySa = async (params) => {
         params,
     })
 }
+export const pageQueryPartDtos = async (params) => {
+    return await request({
+        url: "/sa/pageQueryPartDtos",
+        method: "get",
+        params,
+    })
+}
+export const pageQueryLabourDetailDtos = async (params) => {
+    return await request({
+        url: "/sa/pageQueryLabourDetailDtos",
+        method: "get",
+        params,
+    })
+}
 export const updateSa = async (data) => {
     return await request({
         url: "/sa/updateSa",

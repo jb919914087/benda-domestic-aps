@@ -29,10 +29,3 @@ export const updatePart = async (data) => {
         data,
     })
 }
-export const pageQueryPartDtos = async (params) => {
-    return await request({
-        url: "/part/pageQueryPartDtos",
-        method: "get",
-        params,
-    })
-}

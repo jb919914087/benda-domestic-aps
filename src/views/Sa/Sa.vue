@@ -100,8 +100,8 @@ const initData = async () => {
     lastMcSeriesModelId = saDto.sa.mcSeriesModelId
     saDto.sa.materialTypeIds = JSON.parse(saDto.sa.materialTypeIds)
     ruleForm.value = saDto.sa
-    saPartRef.value.tableData = saDto.saParts
-    saLabourRef.value.tableData = saDto.saLabours
+    saPartRef.value.setTableData(saDto.saParts)
+    saLabourRef.value.setTableData(saDto.saLabours)
   }
 
 }

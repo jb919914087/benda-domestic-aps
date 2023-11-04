@@ -76,13 +76,19 @@ const restoreDel = async (data) => {
   data.deleted = false
 }
 
+const setTableData = (data) => {
+  for (const d of data) {
+    console.log(d)
+    // tableData.value.push(d)
+  }
+}
 
 const initData = async () => {
 
 }
 
 defineExpose({
-  tableData
+  tableData, setTableData
 });
 
 onMounted(() => {
@@ -126,7 +132,7 @@ onMounted(() => {
 
       <el-table-column label="单车用量">
         <template #default="scope">
-          <el-input v-model="scope.row.perVehicleUsage" placeholder="请输入数量" />
+          <el-input v-model="scope.row.perVehicleUsage" placeholder="请输入数量"/>
         </template>
       </el-table-column>
 

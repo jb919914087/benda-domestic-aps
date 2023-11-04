@@ -28,10 +28,3 @@ export const updateLabourDetial = async (data) => {
 		data,
 	})
 }
-export const pageQueryLabourDetailDtos = async (params) => {
-	return await request({
-		url: "/labour/pageQueryLabourDetailDtos",
-		method: "get",
-		params,
-	})
-}
