@@ -97,16 +97,11 @@ const initData = async () => {
   const id = route.query.id
   if (id) {
     const saDto = (await getSaDto({id})).data
-    console.log(saDto)
-
-    console.log(JSON.parse(saDto.sa.materialTypeIds))
-
-
     lastMcSeriesModelId = saDto.sa.mcSeriesModelId
     saDto.sa.materialTypeIds = JSON.parse(saDto.sa.materialTypeIds)
     ruleForm.value = saDto.sa
-    // saPartRef.value.tableData = saDto.saParts
-    // saLabourRef.value.tableData = saDto.saLabours
+    saPartRef.value.tableData = saDto.saParts
+    saLabourRef.value.tableData = saDto.saLabours
   }
 
 }
