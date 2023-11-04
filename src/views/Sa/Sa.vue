@@ -5,6 +5,7 @@ import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
 import SaLabour from "./SaLabour.vue"
 import SaPart from "./SaPart.vue"
+import {getSaDto, updateSa} from "@/api/sa";
 
 const ruleFormRef = ref(null)
 const ruleForm = ref({})
@@ -84,10 +85,17 @@ const changeMcSeriesModelId = (data) => {
 }
 
 const initData = (data) => {
-  nextTick(() => {
+  nextTick(async () => {
     resetForm(ruleFormRef.value)
-    ruleForm.value = data
-    lastMcSeriesModelId = data.mcSeriesModelId
+
+    if (data.id) {
+      const saDto = await getSaDto({id: data.id});
+      lastMcSeriesModelId = saDto.sa.mcSeriesModelId
+      ruleForm.value = saDto.sa
+      saPartRef.value.tableData = saDto.saPart
+      saLabourRef.value.tableData = saDto.saLabour
+    }
+
   })
 }
 
@@ -96,7 +104,9 @@ const submitForm = async (formEl) => {
   formEl.validate(async (valid) => {
     if (valid) {
       const {message} = await updateSa({
-        ...ruleForm.value
+        sa: ruleForm.value,
+        saPart: saPartRef.value.tableData,
+        saLabour: saLabourRef.value.tableData
       })
       ElMessage.success(message)
       handleClose()
@@ -153,14 +163,14 @@ onMounted(() => {
         <el-form-item label="有效期限（起）" prop="startDate">
           <el-date-picker
               v-model="ruleForm.startDate"
-              type="date" placeholder="选择日期" value-format="yyyy-MM-dd 00:00:00"
+              type="date" placeholder="选择日期"
               style="width: 200px;"
           />
         </el-form-item>
         <el-form-item label="有效期限（止）" prop="endDate">
           <el-date-picker
               v-model="ruleForm.endDate"
-              type="date" placeholder="选择日期" value-format="yyyy-MM-dd 00:00:00"
+              type="date" placeholder="选择日期"
               style="width: 200px;"
           />
         </el-form-item>

@@ -13,4 +13,11 @@ export const updateSa = async (data) => {
         method: "post",
         data,
     })
-} 
+}
+export const getSaDto = async (params) => {
+    return await request({
+        url: "/sa/getSaDto",
+        method: "get",
+        params,
+    })
+}
