@@ -262,6 +262,7 @@ export default {
           <el-form-item label="默认单车用量:" prop="">
             <el-input v-model="ruleForm.defaultPerVehicleUsage" placeholder="请输入数量"/>
           </el-form-item>
+          <div class="unit">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="默认原配件返厂:" prop="">
             <el-select v-model="ruleForm.defaultRequiresFactoryReturn" placeholder="请选择">
               <el-option label="需要" :value="true"/>
