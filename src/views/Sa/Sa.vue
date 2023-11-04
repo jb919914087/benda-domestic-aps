@@ -109,14 +109,18 @@ const submitForm = async (formEl) => {
   if (!formEl) return
   formEl.validate(async (valid) => {
     if (valid) {
-      ruleForm.value.materialTypeIds = JSON.stringify(ruleForm.value.materialTypeIds)
+      const data = JSON.parse(JSON.stringify(ruleForm.value))
+      data.materialTypeIds = JSON.stringify(data.materialTypeIds)
       const {message} = await updateSa({
-        sa: ruleForm.value,
-        saParts: saPartRef.value.tableData,
-        saLabours: saLabourRef.value.tableData
+        sa: data,
+        saParts: JSON.parse(JSON.stringify(saPartRef.value.tableData)),
+        saLabours: JSON.parse(JSON.stringify(saLabourRef.value.tableData))
       })
       ElMessage.success(message)
       handleClose()
+      setTimeout(() => {
+        router.back()
+      }, 600)
     }
   })
 
@@ -129,6 +133,7 @@ const resetForm = (formEl) => {
 const handleClose = () => {
   ruleForm.value.id = {}
   resetForm(ruleFormRef.value)
+
 }
 
 onMounted(() => {

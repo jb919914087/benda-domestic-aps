@@ -79,8 +79,7 @@ const restoreDel = async (data) => {
 
 const setTableData = (data) => {
   for (const d of data) {
-    console.log(d)
-    // tableData.value.push(d)
+    tableData.value.push(d)
   }
 }
 
