@@ -50,7 +50,7 @@ const confirmAddPart = (dtos) => {
     }
     if (newAdd) {
       dto.perVehicleUsage = dto.part.defaultPerVehicleUsage || 1
-      dto.requiresFactoryReturn = dto.part.defaultRequiresFactoryReturn || true
+      dto.requiresFactoryReturn = dto.part.defaultRequiresFactoryReturn
       dto.partId = dto.part.id
       tableData.value.push(dto)
     }
