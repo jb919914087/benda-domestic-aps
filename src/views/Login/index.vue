@@ -16,9 +16,9 @@ localStorage.removeItem("adminToken")
 const canLogin = ref(false)
 const ruleFormRef = ref()
 const loginForm = reactive({
-  activeTab: 'phoneLogin',
-  username: '',
-  password: '',
+  activeTab: 'accountLogin',
+  username: 'admin',
+  password: '123456',
 })
 const validatePassword = (rule, value, callback) => {
   if (value.length < 6) {

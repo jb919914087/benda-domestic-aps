@@ -1,114 +1,132 @@
 <script>
 import {reactive, ref} from 'vue'
-import {listAccType, updateAccTransactionType} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
+import {pageQueryLabourDetailDtos} from "@/api/labour";
 
 export default {
   props: [],
-  emits: ['update:showDialog', 'refresh'],
+  emits: ['confirm'],
   setup(props, {emit}) {
     const title = ref("创建")
     const showDialog = ref(false)
-    const ruleFormRef = ref(null)
-    const ruleForm = ref({})
-    const rules = reactive({
-      transactionCategory: [
-        {required: true, message: '请选择收支类型', trigger: 'change'}
-      ], accTypeId: [
-        {required: true, message: '请选择账户类型', trigger: 'change'}
-      ], name: [
-        {required: true, message: '请填写名称', trigger: 'change'}
-      ],
-    })
-    const accTypes = ref([])
-    setTimeout(async () => {
-      accTypes.value = (await listAccType()).data
-    }, 100)
+
+    const searchRef = ref(null)
+    const searchForm = reactive({})
+    const multipleTableRef = ref(null)
+    const tableData = ref([])
+    const multipleSelection = ref([])
+
+    let paramData = {}
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
 
-    const submitForm = (formEl) => {
-      if (!formEl) return
-      formEl.validate(async (valid) => {
-        if (valid) {
-          const {message} = await updateAccTransactionType(ruleForm.value)
-          ElMessage.success(message)
-          handleClose()
-          emit('refresh')
-        }
+    const getList = async () => {
+      const params = {...searchForm}
+      // 接口请求
+      const {data} = await pageQueryLabourDetailDtos({
+        ...params,
+        curPage: 0,
+        pageSize: 10000,
+        mcSeriesModelId: paramData.mcSeriesModelId
       })
+      tableData.value = data.list || []
     }
-    const resetForm = (formEl) => {
-      if (!formEl) return
-      formEl.resetFields()
+    const search = () => {
+      getList()
+    }
+    const confirmAdd = () => {
+      emit("confirm", multipleSelection.value)
+      handleClose()
+    }
+
+    const selectionChange = (val) => {
+      multipleSelection.value = val
     }
 
     // 关闭
     const handleClose = () => {
       showDialog.value = false
-      ruleForm.value = {}
-      resetForm(ruleFormRef.value)
+      searchRef.value.resetFields()
     }
 
-    const initData = (type) => {
+    const initData = (data) => {
       showDialog.value = true
-      ruleForm.value = type
+      paramData = data
+      getList()
     }
 
     return {
-      has,p,
+      has, p,
       showDialog,
-      accTypes,
+      searchRef,
+      searchForm,
+      multipleTableRef,
+      tableData,
+      multipleSelection,
+      selectionChange,
+      confirmAdd,
+      search,
       initData,
       handleClose,
-      title,
-      ruleFormRef,
-      ruleForm,
-      submitForm,
-      resetForm,
-      rules
+      title
     }
   },
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="ruleForm.id ?  '编辑' : '创建'" width="400px"
+  <el-dialog v-model="showDialog" title="选择工时" width="600px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
-    <div class="elForm">
-      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
-        <el-form-item label="类型id" v-if="ruleForm.id">
-          {{ ruleForm.id }}
+
+    <div class="searchbar">
+      <el-form ref="searchRef" :inline="true" :model="searchForm">
+        <el-form-item label="" prop="searchKey">
+          <el-input v-model="searchForm.searchKey" placeholder="工时名称"/>
         </el-form-item>
-        <el-form-item label="名称" prop="name">
-          <el-input v-model="ruleForm.name" placeholder="" style="width: 100%;"/>
-        </el-form-item>
-        <el-form-item label="收支" prop="transactionCategory">
-          <el-select v-model="ruleForm.transactionCategory" placeholder="" clearable filterable>
-            <el-option label="收" value="1"/>
-            <el-option label="支" value="-1"/>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="账户类型" prop="accTypeId">
-          <el-select v-model="ruleForm.accTypeId" placeholder="" clearable filterable>
-            <el-option v-for="item in accTypes" :key="item.id" :label="item.name" :value="item.id"/>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="备注" prop="remarks">
-          <el-input v-model="ruleForm.remarks" placeholder="" style="width: 100%;"/>
+        <el-form-item>
+          <el-button type="primary" icon="search" @click="search">搜索</el-button>
         </el-form-item>
       </el-form>
     </div>
-    <template #footer>
-            <span class="dialog-footer">
-                <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)"  v-if="has(p.updateAccTransactionType)">提交</el-button>
-            </span>
-    </template>
+
+    <div class="tablebar">
+      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
+        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column label="工时名称">
+          <template #default="scope">
+            <div>
+              <span>{{ scope.row.labour.name }}</span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="标准工时">
+          <template #default="scope">
+            <div>
+              {{ scope.row.labourDetail.labourHours }}
+            </div>
+          </template>
+        </el-table-column>
+
+
+      </el-table>
+    </div>
+
+    <div class="dialog-footer"  style="width: 100%; margin-top: 10px">
+      <el-button type="primary" icon="Select" @click="confirmAdd">提交添加</el-button>
+    </div>
+
+
   </el-dialog>
 </template>
 <style lang="less" scoped>
 .elForm {
   padding: 0px 30px;
 }
+.dialog-footer {
+  display: flex;
+  justify-content: center;
+}
+
 </style>

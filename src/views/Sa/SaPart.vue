@@ -1,11 +1,14 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {nextTick, onMounted, reactive, ref} from 'vue';
-import {listAccTransactionType, listAccType, listEntityType, updateAccTransactionType} from "@/api/dict";
 import {useRouter} from "vue-router";
-import AccTransactionTypeEdit from "./AccTransactionTypeEdit.vue"
+import SelectLabour from "./SelectLabour.vue"
 
 const router = useRouter()
+
+const props = defineProps({
+  mcSeriesModelId: Number
+})
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
@@ -13,30 +16,17 @@ const searchRef = ref(null)
 const searchForm = reactive({})
 const multipleTableRef = ref(null)
 const tableData = ref([])
-const multipleSelection = ref([])
 
-const statusMap = {'-1': '冻结', '1': '正常'}
-const entityTypes = ref([])
-const accTypes = ref([])
-const accTypeMap = {}
 const showDialog = new ref(false)
 const dialogRef = new ref()
-const initData = async () => {
-  entityTypes.value = (await listEntityType()).data
-  accTypes.value = (await listAccType()).data
-  for (const o of accTypes.value) {
-    accTypeMap[o.id] = o
-  }
-  setTimeout(getList, 0)
-}
-const getList = async () => {
-  const params = {...searchForm}
-  // 接口请求
-  const {data} = await listAccTransactionType({
-    ...params,
-  })
-  tableData.value = data || []
 
+const getList = async () => {
+  // const params = {...searchForm}
+  // 接口请求
+  // const {data} = await listAccTransactionType({
+  //   ...params,
+  // })
+  // tableData.value = data || []
 }
 const search = () => {
   getList()
@@ -47,16 +37,28 @@ const reset = () => {
 }
 const add = () => {
   nextTick(() => {
-    dialogRef.value.initData({})
+    dialogRef.value.initData({mcSeriesModelId: props.mcSeriesModelId})
   })
 }
-const edit = (type) => {
-  nextTick(() => {
-    dialogRef.value.initData(type)
-  })
+const confirmAddLabour = (dtos) => {
+  for (const dto of dtos) {
+    let newAdd = true
+    for (const row of tableData.value) {
+      if (row.labourDetail.id === dto.labourDetail.id) {
+        newAdd = false
+      }
+    }
+    if (newAdd) {
+      dto.undertaker = 1
+      dto.labourId = dto.labour.id
+      dto.labourDetailId = dto.labourDetail.id
+      tableData.value.push(dto)
+    }
+  }
 }
 
-const del = async (type) => {
+
+const del = async (data) => {
   ElMessageBox.confirm(
       '确定要删除吗？',
       '提示',
@@ -66,12 +68,16 @@ const del = async (type) => {
         type: 'warning',
       }
   ).then(async () => {
-    type.deleted = true
-    await updateAccTransactionType(type)
-    await getList()
+    data.deleted = true
   }).catch(() => {
   })
+}
+const restoreDel = async (data) => {
+  data.deleted = false
+}
 
+
+const initData = async () => {
 
 }
 
@@ -83,74 +89,56 @@ onMounted(() => {
 <template>
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
-      <el-form-item label="" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="流水类型/名称" style="width: 270px;"/>
+      <el-form-item label="" prop="searchKey" v-if="false">
+        <el-input v-model="searchForm.searchKey" placeholder="工时名称" style="width: 270px;"/>
       </el-form-item>
-      <el-form-item label="" prop="accTypeId">
-        <el-select v-model="searchForm.accTypeId" placeholder="账号类型" clearable filterable>
-          <el-option v-for="item in accTypes" :key="item.id" :label="item.name" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="" prop="transactionCategory">
-        <el-select v-model="searchForm.transactionCategory" placeholder="收支类型" clearable filterable>
-          <el-option label="收" value="1"/>
-          <el-option label="支" value="-1"/>
-        </el-select>
+      <el-form-item v-if="false">
+        <el-button type="primary" icon="search" @click="search">搜索</el-button>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="search" @click="search">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button type="primary" icon="Add" @click="add"  v-if="has(p.updateAccTransactionType)">创建</el-button>
+        <el-button type="primary" icon="Plus" @click="add">添加</el-button>
       </el-form-item>
     </el-form>
   </div>
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="类型Id">
+
+      <el-table-column label="工时名称">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.id }}</span>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="名称">
-        <template #default="scope">
-          <div>
-            <span>{{ scope.row.name }}</span>
-          </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="账号类型">
-        <template #default="scope">
-          <div>
-            {{ accTypeMap[scope.row.accTypeId].name }}
+            <span>{{ scope.row.labour.name }}</span>
           </div>
         </template>
       </el-table-column>
 
-      <el-table-column label="收支类型">
+      <el-table-column label="标准工时">
         <template #default="scope">
-          {{ scope.row.transactionCategory > 0 ? "收" : "支" }}
+          <div>
+            {{ scope.row.labourDetail.labourHours }}
+          </div>
         </template>
       </el-table-column>
-      <el-table-column label="备注">
+
+      <el-table-column label="工时承担方">
         <template #default="scope">
-          {{ scope.row.remarks }}
+          <el-select v-model="scope.row.undertaker" placeholder="" clearable filterable :disabled="scope.row.deleted">
+            <el-option label="平台" value="1"/>
+            <el-option label="门店" value="2"/>
+          </el-select>
         </template>
       </el-table-column>
 
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="edit(scope.row)" v-if="has(p.updateAccTransactionType)">编辑</el-button-group>
-          <br>
-          <el-button-group size="small" @click="del(scope.row)" v-if="has(p.updateAccTransactionType)">删除</el-button-group>
+          <el-button-group size="small" @click="del(scope.row)" v-if="!scope.row.deleted">删除</el-button-group>
+          <el-button-group size="small" @click="restoreDel(scope.row)" v-else>恢复（已删除）</el-button-group>
         </template>
       </el-table-column>
-    </el-table>
 
+    </el-table>
   </div>
 
-  <AccTransactionTypeEdit ref="dialogRef" @refresh="getList"></AccTransactionTypeEdit>
+  <SelectLabour ref="dialogRef" @confirm="confirmAddLabour"></SelectLabour>
 
 </template>
