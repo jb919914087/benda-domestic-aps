@@ -2,7 +2,7 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {nextTick, onMounted, reactive, ref} from 'vue';
 import {useRouter} from "vue-router";
-import SelectLabour from "./SelectLabour.vue"
+import SelectPart from "./SelectPart.vue"
 
 const router = useRouter()
 
@@ -40,18 +40,18 @@ const add = () => {
     dialogRef.value.initData({mcSeriesModelId: props.mcSeriesModelId})
   })
 }
-const confirmAddLabour = (dtos) => {
+const confirmAddPart = (dtos) => {
   for (const dto of dtos) {
     let newAdd = true
     for (const row of tableData.value) {
-      if (row.labourDetail.id === dto.labourDetail.id) {
+      if (row.partDetail.id === dto.partDetail.id) {
         newAdd = false
       }
     }
     if (newAdd) {
       dto.undertaker = 1
-      dto.labourId = dto.labour.id
-      dto.labourDetailId = dto.labourDetail.id
+      dto.partId = dto.part.id
+      dto.partDetailId = dto.partDetail.id
       tableData.value.push(dto)
     }
   }
@@ -107,7 +107,7 @@ onMounted(() => {
       <el-table-column label="工时名称">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.labour.name }}</span>
+            <span>{{ scope.row.part.name }}</span>
           </div>
         </template>
       </el-table-column>
@@ -115,7 +115,7 @@ onMounted(() => {
       <el-table-column label="标准工时">
         <template #default="scope">
           <div>
-            {{ scope.row.labourDetail.labourHours }}
+            {{ scope.row.partDetail.partHours }}
           </div>
         </template>
       </el-table-column>
@@ -139,6 +139,6 @@ onMounted(() => {
     </el-table>
   </div>
 
-  <SelectLabour ref="dialogRef" @confirm="confirmAddLabour"></SelectLabour>
+  <SelectPart ref="dialogRef" @confirm="confirmAddPart"></SelectPart>
 
 </template>

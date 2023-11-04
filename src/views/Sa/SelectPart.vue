@@ -1,7 +1,7 @@
 <script>
 import {reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {pageQueryLabourDetailDtos} from "@/api/labour";
+import {pageQueryPartDetailDtos} from "@/api/part";
 
 export default {
   props: [],
@@ -23,7 +23,7 @@ export default {
     const getList = async () => {
       const params = {...searchForm}
       // 接口请求
-      const {data} = await pageQueryLabourDetailDtos({
+      const {data} = await pageQueryPartDetailDtos({
         ...params,
         curPage: 0,
         pageSize: 10000,
@@ -96,7 +96,7 @@ export default {
         <el-table-column label="工时名称">
           <template #default="scope">
             <div>
-              <span>{{ scope.row.labour.name }}</span>
+              <span>{{ scope.row.part.name }}</span>
             </div>
           </template>
         </el-table-column>
@@ -104,7 +104,7 @@ export default {
         <el-table-column label="标准工时">
           <template #default="scope">
             <div>
-              {{ scope.row.labourDetail.labourHours }}
+              {{ scope.row.partDetail.partHours }}
             </div>
           </template>
         </el-table-column>
