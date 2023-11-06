@@ -34,7 +34,7 @@ export default {
 
     const mcSeriesModels = ref([])
     setTimeout(async () => {
-      mcSeriesModels.value = (await listMcSeriesModels()).data
+      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true})).data
     }, 100)
 
 

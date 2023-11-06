@@ -40,6 +40,11 @@ const add = () => {
     dialogRef.value.initData({mcSeriesModelId: props.mcSeriesModelId})
   })
 }
+const addCommon = () => {
+  nextTick(() => {
+    dialogRef.value.initData({mcSeriesModelId: 9000})
+  })
+}
 const confirmAddPart = (dtos) => {
   for (const dto of dtos) {
     let newAdd = true
@@ -105,7 +110,10 @@ onMounted(() => {
         <el-button type="primary" icon="search" @click="search">搜索</el-button>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="Plus" @click="add">添加</el-button>
+        <el-button type="primary" icon="Plus" @click="add">添加车型配件</el-button>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" icon="Plus" @click="addCommon">添加通用配件</el-button>
       </el-form-item>
     </el-form>
   </div>
