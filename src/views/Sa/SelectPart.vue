@@ -110,7 +110,7 @@ export default {
           </template>
         </el-table-column>
 
-        <el-table-column label="单车用量">
+        <el-table-column label="默认单车用量">
           <template #default="scope">
             <div>
               <span>{{ scope.row.part.defaultPerVehicleUsage }}</span>
@@ -118,7 +118,7 @@ export default {
           </template>
         </el-table-column>
 
-        <el-table-column label="原配件返厂">
+        <el-table-column label="默认原配件返厂">
           <template #default="scope">
             <div>
               <span>{{ scope.row.part.defaultRequiresFactoryReturn ? "需要" : "不需要" }}</span>
