@@ -16,16 +16,51 @@ export const pageSumPo = async (params) => {
     })
 }
 
-export const updatePo = async (data) => {
+export const exportPo = async (params) => {
     return await request({
-        url: "/po/updatePo",
-        method: "post",
-        data,
+        url: "/po/exportPo",
+        method: "get",
+        params,
     })
 }
 export const getPoDto = async (params) => {
     return await request({
         url: "/po/getPoDto",
+        method: "get",
+        params,
+    })
+}
+export const poShipmentDetails = async (params) => {
+    return await request({
+        url: "/po/poShipmentDetails",
+        method: "get",
+        params,
+    })
+}
+export const exportPoShipmentDetails = async (params) => {
+    return await request({
+        url: "/po/exportPoShipmentDetails",
+        method: "get",
+        params,
+    })
+}
+export const audit = async (params) => {
+    return await request({
+        url: "/po/audit",
+        method: "get",
+        params,
+    })
+}
+export const cancel = async (params) => {
+    return await request({
+        url: "/po/cancel",
+        method: "get",
+        params,
+    })
+}
+export const delivery = async (params) => {
+    return await request({
+        url: "/po/delivery",
         method: "get",
         params,
     })
