@@ -118,7 +118,7 @@ onMounted(() => {
       <el-table-column label="所属车型">
         <template #default="scope">
           <div>
-            {{ mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel }}
+            {{ mcSeriesModelMap[scope.row.mcSeriesModelId]?mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel:"" }}
           </div>
         </template>
       </el-table-column>

@@ -31,15 +31,15 @@ export const routes = [
                 component: () => import('../views/Part/index.vue'),
                 meta: {title: '配件列表', icon: 'Help'}
             }, {
-                path: 'help3',
-                name: 'Help3',
-                component: () => import('../views/Help/index.vue'),
+                path: 'Po',
+                name: 'Po',
+                component: () => import('../views/Po/index.vue'),
                 meta: {title: '配件订单', icon: 'Help'}
             }, {
-                path: 'help4',
-                name: 'Help4',
+                path: 'PoDetail',
+                name: 'PoDetail',
                 hidden: true,
-                component: () => import('../views/Help/index.vue'),
+                component: () => import('../views/Po/Sa.vue'),
                 meta: {title: '订单详情', icon: 'Help'}
             }
         ]
@@ -74,15 +74,15 @@ export const routes = [
                 component: () => import('../views/Sa/Sa.vue'),
                 meta: {title: '编辑活动', icon: 'Help'}
             }, {
-                path: 'bhelp3',
-                name: 'bHelp3',
-                component: () => import('../views/Help/index.vue'),
+                path: 'Co',
+                name: 'Co',
+                component: () => import('../views/Co/index.vue'),
                 meta: {title: '索赔订单', icon: 'Help'}
             }, {
-                path: 'bhelp3',
-                name: 'bHelp3',
+                path: 'CoDetail',
+                name: 'CoDetail',
                 hidden: true,
-                component: () => import('../views/Help/index.vue'),
+                component: () => import('../views/Co/index.vue'),
                 meta: {title: '订单详情', icon: 'Help'}
             }
         ]
