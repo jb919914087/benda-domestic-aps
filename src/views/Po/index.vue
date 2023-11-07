@@ -4,6 +4,7 @@ import {onMounted, reactive, ref} from 'vue';
 import {pageQueryPo, pageSumPo, updatePo} from "@/api/po";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels, listSaTypes, listShop} from "@/api/dict";
+import {parseTime} from "@/utils";
 
 
 const router = useRouter()
@@ -32,7 +33,7 @@ const statusMap = {
   "3": "发货中",
   "4": "已完结"
 }
-const pageSum = ref({"-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0})
+const pageSum = ref({"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0})
 const currentStatus = ref("-1")
 
 const initData = async () => {
@@ -64,32 +65,42 @@ const getList = async () => {
 }
 const getSum = async () => {
   const params = {...searchForm}
+
   if (params.orderTime && params.orderTime.length > 1) {
     params.startTime = parseTime(params.orderTime[0])
     params.endTime = parseTime(params.orderTime[1])
     params.orderTime = undefined
   }
   const {data} = await pageSumPo({...params})
-  pageSum.value = {"-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0}
+  pageSum.value = {"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0}
   if (data) {
     for (const m of data) {
       pageSum.value[m.status] = m.sum
-      pageSum.value["-1"] += m.sum
+      pageSum.value["-100"] += m.sum
     }
   }
 }
-const selectStatus = (status) => {
+const selectStatus = async (status) => {
   currentStatus.value = status
-  searchForm.status = status
+  searchForm.status = null
+  await getSum()
+
   paging.curPage = 1
-  getList()
-  getSum()
+  if (status === -100) {
+    searchForm.status = null
+  } else {
+    searchForm.status = status
+  }
+  await getList()
+
 }
 
 
-const search = () => {
+const search = async () => {
   paging.curPage = 1
-  getList()
+  await getList()
+  searchForm.status = null
+  await getSum()
 }
 const reset = () => {
   searchRef.value.resetFields()
@@ -163,29 +174,13 @@ onMounted(() => {
     <el-form>
       <el-form-item label="">
         <el-button-group>
-          <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus('-1')">全部（{{
-              pageSum["-1"]
-            }}）
-          </el-button>
-          <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待锁单（{{
-              pageSum["1"]
-            }}）
-          </el-button>
-          <el-button :type="currentStatus === '2'?'primary':''" @click="selectStatus('2')">已锁单（{{
-              pageSum["2"]
-            }}）
-          </el-button>
-          <el-button :type="currentStatus === '4'?'primary':''" @click="selectStatus('4')">待交付（{{
-              pageSum["4"]
-            }}）
-          </el-button>
-          <el-button :type="currentStatus === '5'?'primary':''" @click="selectStatus('5')">已交付（{{
-              pageSum["5"]
-            }}）
-          </el-button>
-          <el-button :type="currentStatus === '3'?'primary':''" @click="selectStatus('3')" v-if="false">
-            已取消（{{ pageSum["3"] }}）
-          </el-button>
+          <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
+          <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
+          <el-button :type="currentStatus === 2?'primary':''" @click="selectStatus(2)">待发货（{{ pageSum["2"] }}）</el-button>
+          <el-button :type="currentStatus === 3?'primary':''" @click="selectStatus(3)">发货中（{{ pageSum["3"] }}）</el-button>
+          <el-button :type="currentStatus === 4?'primary':''" @click="selectStatus(4)">已完结（{{ pageSum["4"] }}）</el-button>
+          <el-button :type="currentStatus === -1?'primary':''" @click="selectStatus(-1)" v-if="false">已取消（{{ pageSum["-1"] }}）</el-button>
+          <el-button :type="currentStatus === -2?'primary':''" @click="selectStatus(-2)" v-if="false">已拒绝（{{ pageSum["-2"] }}）</el-button>
         </el-button-group>
       </el-form-item>
     </el-form>
