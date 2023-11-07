@@ -2,35 +2,30 @@ import request from "./request";
 
 export const pageQueryPo = async (params) => {
     return await request({
-        url: "/sa/pageQueryPo",
+        url: "/po/pageQueryPo",
         method: "get",
         params,
     })
 }
-export const pageQueryPartDtos = async (params) => {
+
+export const pageSumPo = async (params) => {
     return await request({
-        url: "/sa/pageQueryPartDtos",
+        url: "/po/pageSumPo",
         method: "get",
         params,
     })
 }
-export const pageQueryLabourDetailDtos = async (params) => {
-    return await request({
-        url: "/sa/pageQueryLabourDetailDtos",
-        method: "get",
-        params,
-    })
-}
+
 export const updatePo = async (data) => {
     return await request({
-        url: "/sa/updatePo",
+        url: "/po/updatePo",
         method: "post",
         data,
     })
 }
 export const getPoDto = async (params) => {
     return await request({
-        url: "/sa/getPoDto",
+        url: "/po/getPoDto",
         method: "get",
         params,
     })

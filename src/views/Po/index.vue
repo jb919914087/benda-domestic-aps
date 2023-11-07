@@ -1,9 +1,9 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {pageQueryPo, updatePo} from "@/api/po";
+import {pageQueryPo, pageSumPo, updatePo} from "@/api/po";
 import {useRouter} from "vue-router";
-import {listMcSeriesModels, listSaTypes} from "@/api/dict";
+import {listMcSeriesModels, listSaTypes, listShop} from "@/api/dict";
 
 
 const router = useRouter()
@@ -21,29 +21,38 @@ const paging = reactive({
   total: 0
 })
 
-const mcSeriesModels = ref([])
-const mcSeriesModelMap = {}
-
-const saTypes = ref([])
-const saTypeMap = {}
+const shops = ref([])
+const shopMap = {}
+const statusMap = {
+  "-2": "拒绝",
+  "-1": "已取消",
+  "0": "待支付",
+  "1": "待审核",
+  "2": "待发货",
+  "3": "发货中",
+  "4": "已完结"
+}
+const pageSum = ref({"-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0})
+const currentStatus = ref("-1")
 
 const initData = async () => {
-  mcSeriesModels.value = (await listMcSeriesModels()).data
-  for (const o of mcSeriesModels.value) {
-    mcSeriesModelMap[o.id] = o
-  }
 
-  saTypes.value = (await listSaTypes()).data
-  for (const o of saTypes.value) {
-    saTypeMap[o.id] = o
+  shops.value = (await listShop()).data
+  for (const o of shops.value) {
+    shopMap[o.id] = o
   }
 
   setTimeout(getList, 0)
+  setTimeout(getSum, 0)
 }
 const getList = async () => {
   const params = {...searchForm}
-  // 接口请求
   const {curPage, pageSize} = paging
+  if (params.orderTime && params.orderTime.length > 1) {
+    params.startTime = parseTime(params.orderTime[0])
+    params.endTime = parseTime(params.orderTime[1])
+    params.orderTime = undefined
+  }
   const {data} = await pageQueryPo({
     ...params,
     curPage,
@@ -53,6 +62,31 @@ const getList = async () => {
   paging.total = +data.total || 0
 
 }
+const getSum = async () => {
+  const params = {...searchForm}
+  if (params.orderTime && params.orderTime.length > 1) {
+    params.startTime = parseTime(params.orderTime[0])
+    params.endTime = parseTime(params.orderTime[1])
+    params.orderTime = undefined
+  }
+  const {data} = await pageSumPo({...params})
+  pageSum.value = {"-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0}
+  if (data) {
+    for (const m of data) {
+      pageSum.value[m.status] = m.sum
+      pageSum.value["-1"] += m.sum
+    }
+  }
+}
+const selectStatus = (status) => {
+  currentStatus.value = status
+  searchForm.status = status
+  paging.curPage = 1
+  getList()
+  getSum()
+}
+
+
 const search = () => {
   paging.curPage = 1
   getList()
@@ -68,7 +102,7 @@ const createPo = () => {
     query: {}
   })
 }
-const editPo = (m) => {
+const detailPo = (m) => {
   router.push({
     path: "/EditePo",
     query: {
@@ -76,7 +110,7 @@ const editPo = (m) => {
     }
   })
 }
-const delPo = async (m) => {
+const cancelPo = async (m) => {
   ElMessageBox.confirm(
       '是否要删除？',
       '提示',
@@ -92,11 +126,6 @@ const delPo = async (m) => {
   }).catch(async () => {
   })
 }
-const changeStatus = async (m) => {
-  const {message} = await updatePo({sa: m})
-  ElMessage.success(message)
-}
-
 onMounted(() => {
   initData()
 })
@@ -105,24 +134,23 @@ onMounted(() => {
 <template>
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
-      <el-form-item label="采购单名称" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="采购单名称" style="width: 270px;"/>
+      <el-form-item label="采购单号" prop="searchKey">
+        <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
-      <el-form-item label="采购单类型" prop="saTypeId">
-        <el-select v-model="searchForm.saTypeId" placeholder="选择" clearable filterable>
-          <el-option v-for="item in saTypes" :key="item.id" :label="item.name" :value="item.id"/>
+
+      <el-form-item label="采购门店" prop="shopId">
+        <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable>
+          <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="选择车型" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="searchForm.status" placeholder="选择" clearable filterable>
-          <el-option label="启用" :value="true"/>
-          <el-option label="停用" :value="false"/>
-        </el-select>
+      <el-form-item label="提交时间" prop="orderTime">
+        <el-date-picker
+            v-model="searchForm.orderTime"
+            type="datetimerange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+        />
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">筛选</el-button>
@@ -131,49 +159,78 @@ onMounted(() => {
       </el-form-item>
     </el-form>
   </div>
-
+  <div class="toolbar">
+    <el-form>
+      <el-form-item label="">
+        <el-button-group>
+          <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus('-1')">全部（{{
+              pageSum["-1"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待锁单（{{
+              pageSum["1"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '2'?'primary':''" @click="selectStatus('2')">已锁单（{{
+              pageSum["2"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '4'?'primary':''" @click="selectStatus('4')">待交付（{{
+              pageSum["4"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '5'?'primary':''" @click="selectStatus('5')">已交付（{{
+              pageSum["5"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '3'?'primary':''" @click="selectStatus('3')" v-if="false">
+            已取消（{{ pageSum["3"] }}）
+          </el-button>
+        </el-button-group>
+      </el-form-item>
+    </el-form>
+  </div>
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="采购单名称">
+      <el-table-column label="采购单号">
         <template #default="scope">
           <div>
-            <span>{{ mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel }} - {{ scope.row.activityName }}</span>
+            <span>{{ scope.row.orderNumber }}</span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="采购单类型">
+      <el-table-column label="采购门店">
         <template #default="scope">
           <div>
-            {{ saTypeMap[scope.row.saTypeId].name }}
+            {{ scope.row.storeId }} {{ scope.row.storeName }}
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="有效期限">
+      <el-table-column label="采购金额">
         <template #default="scope">
-          <span>{{ scope.row.startDate }} - {{ scope.row.endDate }}</span>
+          <span> {{ scope.row.orderAmount }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="创建时间">
+      <el-table-column label="发运数量">
         <template #default="scope">
-          <span>{{ scope.row.createdTime }} </span>
+          <span>{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }} </span>
+        </template>
+      </el-table-column>
+      <el-table-column label="提交时间">
+        <template #default="scope">
+          <span> {{ scope.row.orderTime }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态">
         <template #default="scope">
-          <el-switch
-              v-model="scope.row.status"
-              active-color="#13ce66"
-              inactive-color="#ff4949"
-              @change="changeStatus(scope.row)"
-          >
-          </el-switch>
+          {{ statusMap[scope.row.status] }}
         </template>
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="editPo(scope.row)">编辑</el-button-group>
+          <el-button-group size="small" @click="detailPo(scope.row)">详情</el-button-group>
           &nbsp;&nbsp;&nbsp;
-          <el-button-group size="small" @click="delPo(scope.row)">删除</el-button-group>
+          <el-button-group size="small" @click="cancelPo(scope.row)">取消</el-button-group>
         </template>
       </el-table-column>
     </el-table>

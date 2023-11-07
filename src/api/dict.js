@@ -28,3 +28,17 @@ export const listMaterialTypes = async (params) => {
 		params,
 	})
 }
+export const listLogistics = async (params) => {
+	return await request({
+		url: "/dict/listLogistics",
+		method: "get",
+		params,
+	})
+}
+export const listShop = async (params) => {
+	return await request({
+		url: "/dict/listShop",
+		method: "get",
+		params,
+	})
+}
