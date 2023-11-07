@@ -36,11 +36,11 @@ export const routes = [
                 component: () => import('../views/Po/index.vue'),
                 meta: {title: '配件订单', icon: 'Help'}
             }, {
-                path: 'PoDetail',
-                name: 'PoDetail',
+                path: 'DetailPo',
+                name: 'DetailPo',
                 hidden: true,
-                component: () => import('../views/Po/Sa.vue'),
-                meta: {title: '订单详情', icon: 'Help'}
+                component: () => import('../views/Po/Po.vue'),
+                meta: {title: '采购单详情', icon: 'Help'}
             }
         ]
     },
