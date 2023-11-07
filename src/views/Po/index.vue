@@ -134,16 +134,16 @@ const detailPo = (m) => {
 }
 
 const cancelPo = async (m) => {
-  ElMessageBox.confirm(
-      '是否要取消吗？',
-      '提示',
+  ElMessageBox.prompt(
+      '输入取消原因',
+      '确定要取消吗？',
       {
         confirmButtonText: '确定',
         cancelButtonText: '取消',
         type: 'warning',
       }
-  ).then(async () => {
-    await cancel({poId: m.id, remarks: ''})
+  ).then(async (value) => {
+    await cancel({poId: m.id, remarks: value})
     await getList()
     await getSum()
   }).catch(async () => {
