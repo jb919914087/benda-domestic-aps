@@ -238,7 +238,7 @@ onMounted(() => {
         <template #default="scope">
           <el-button-group size="small" @click="detailPo(scope.row)">详情</el-button-group>
           &nbsp;&nbsp;&nbsp;
-          <el-button-group size="small" @click="cancelPo(scope.row)">取消</el-button-group>
+          <el-button-group size="small" @click="cancelPo(scope.row)" v-if="scope.row.status === 1 || scope.row.status === 2">取消</el-button-group>
         </template>
       </el-table-column>
     </el-table>
