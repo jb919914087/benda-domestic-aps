@@ -1,6 +1,7 @@
 <script>
 import {ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
+import {delivery} from "@/api/po";
 
 export default {
   props: [],
@@ -15,10 +16,13 @@ export default {
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
 
-    const confirmAdd = () => {
-      emit("confirm", multipleSelection.value)
-
-
+    const confirmAdd = async () => {
+      const poShipmentDto = {
+        poShipment: {remarks: remarks.value},
+        parts: multipleSelection.value
+      }
+      await delivery(poShipmentDto)
+      emit("refresh")
       handleClose()
     }
 

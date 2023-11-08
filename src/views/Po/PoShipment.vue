@@ -35,8 +35,9 @@ defineExpose({
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
       <el-table-column label="物流" prop="logisticsName"></el-table-column>
       <el-table-column label="发货数量" prop="shippedQuantity"></el-table-column>
-      <el-table-column label="发货人" prop="shippedBy"></el-table-column>
-      <el-table-column label="发货时间" prop="shipmentTime"></el-table-column>
+      <el-table-column label="发货人" prop="shippedUserName"></el-table-column>
+      <el-table-column label="发货时间" prop="shippedTime"></el-table-column>
+      <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
           <el-button-group size="small" @click="openPoShipmentDetails(scope.row.id)">明细</el-button-group>

@@ -58,10 +58,10 @@ export const cancel = async (params) => {
         params,
     })
 }
-export const delivery = async (params) => {
+export const delivery = async (data) => {
     return await request({
         url: "/po/delivery",
-        method: "get",
-        params,
+        method: "post",
+        data,
     })
 }
