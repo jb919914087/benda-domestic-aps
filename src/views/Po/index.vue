@@ -1,9 +1,9 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {cancel, exportPo, pageQueryPo, pageSumPo, updatePo} from "@/api/po";
+import {cancel, exportPo, pageQueryPo, pageSumPo} from "@/api/po";
 import {useRouter} from "vue-router";
-import {listMcSeriesModels, listSaTypes, listShop} from "@/api/dict";
+import {listShop} from "@/api/dict";
 import {parseTime} from "@/utils";
 
 
