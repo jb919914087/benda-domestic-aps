@@ -16,7 +16,7 @@ const poRef = ref({})
 const poPartRef = ref()
 const poShipmentRef = ref()
 const poDoDeliveryRef = ref()
-const poLogisticsRef = ref()
+
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
@@ -54,9 +54,13 @@ onMounted(() => {
       <el-form-item label="备注：" class="remarks">{{ poRef.remarks }}</el-form-item>
     </el-form>
   </div>
-  <br>配件信息<br><br>
+  <div class="paneTitle">
+    配件信息
+  </div>
   <PoPart ref="poPartRef"></PoPart>
-  <br>发货信息<br><br>
+  <div class="paneTitle">
+    发货信息
+  </div>
   <div class="searchbar">
     <el-form :inline="true">
       <el-form-item>
@@ -67,9 +71,10 @@ onMounted(() => {
       </el-form-item>
     </el-form>
   </div>
-  <PoShipment ref="poShipmentRef"></PoShipment>
+  <PoShipment ref="poShipmentRef" @refresh="initData"></PoShipment>
+
   <DoDelivery ref="poDoDeliveryRef" @refresh="initData"></DoDelivery>
-  <DoLogistics ref="poLogisticsRef" @refresh="initData"></DoLogistics>
+
 </template>
 
 <style lang="less" scoped>
@@ -105,5 +110,14 @@ onMounted(() => {
 
 .line .unit {
   margin-bottom: 18px;
+}
+
+.paneTitle{
+  width: 100%;
+  border-top: #e8e8e8 1px solid;
+  font-weight: 1000;
+  padding: 20px 0px;
+  margin-top: 40px;
+  color: #8c939d;
 }
 </style>

@@ -4,6 +4,7 @@ import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {delivery, updatePoShipment} from "@/api/po";
 import {getImageList, needSubmitFile} from "@/api/file";
 import {updatePart} from "@/api/part";
+import {listLogistics, listShop} from "@/api/dict";
 
 export default {
   props: [],
@@ -23,6 +24,11 @@ export default {
     })
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
+
+    const logistics = ref([])
+    setTimeout(async () => {
+      logistics.value = (await listLogistics()).data
+    }, 100)
 
     const submitForm = async (formEl) => {
       if (!formEl) return
@@ -44,17 +50,14 @@ export default {
     // 关闭
     const handleClose = () => {
       showDialog.value = false
-      ruleForm.value.id = {}
+      ruleForm.value = {}
       resetForm(ruleFormRef.value)
     }
 
     const initData = (data) => {
+      data = JSON.parse(JSON.stringify(data))
       showDialog.value = true
-      for (const o of data) {
-        o.lastShippedQuantity = o.shippedQuantity
-        o.shippedQuantity = 0
-        tableData.value.push(o)
-      }
+      ruleForm.value =data;
     }
 
     return {
@@ -63,6 +66,7 @@ export default {
       ruleFormRef,
       ruleForm,
       rules,
+      logistics,
       submitForm,
       initData,
       handleClose,
@@ -71,29 +75,29 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="物流" width="600px"
+  <el-dialog v-model="showDialog" title="物流" width="400px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
 
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
-        <el-form-item label="物流公司" prop="logisticsId">
+        <el-form-item label="物流公司：" prop="logisticsId">
           <el-select v-model="ruleForm.logisticsId" placeholder="请选择" clearable filterable>
-            <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
+            <el-option v-for="item in logistics" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="物流单号：" prop="logisticsNumber">
           <el-input v-model="ruleForm.logisticsNumber" placeholder="请输入"/>
         </el-form-item>
-        <el-form-item label="备注：" prop="remarks">
+        <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;备注：" prop="remarks">
           <el-input v-model="ruleForm.remarks" placeholder="请输入"/>
         </el-form-item>
       </el-form>
     </div>
 
     <div class="dialog-footer" style="width: 100%; margin-top: 10px">
-      <el-button type="primary" icon="Select" @click="confirmAdd">submitForm</el-button>
+      <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)">提交</el-button>
     </div>
 
   </el-dialog>

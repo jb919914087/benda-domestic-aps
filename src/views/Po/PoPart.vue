@@ -11,6 +11,7 @@ const multipleTableRef = ref(null)
 const tableData = ref([])
 
 const setTableData = (data) => {
+  tableData.value = []
   for (const d of data) {
     tableData.value.push(d)
   }
