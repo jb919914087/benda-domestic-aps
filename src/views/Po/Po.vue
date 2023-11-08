@@ -4,6 +4,7 @@ import {hasPermission, PermissionConstants} from "@/api/Constants";
 import PoPart from "./PoPart.vue"
 import PoShipment from "./PoShipment.vue"
 import DoDelivery from "./DoDelivery.vue"
+import DoLogistics from "./DoLogistics.vue"
 import {getPoDto} from "@/api/po";
 import {useRoute, useRouter} from "vue-router";
 
@@ -15,6 +16,7 @@ const poRef = ref({})
 const poPartRef = ref()
 const poShipmentRef = ref()
 const poDoDeliveryRef = ref()
+const poLogisticsRef = ref()
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
@@ -66,7 +68,8 @@ onMounted(() => {
     </el-form>
   </div>
   <PoShipment ref="poShipmentRef"></PoShipment>
-  <DoDelivery ref="poDoDeliveryRef"></DoDelivery>
+  <DoDelivery ref="poDoDeliveryRef" @refresh="initData"></DoDelivery>
+  <DoLogistics ref="poLogisticsRef" @refresh="initData"></DoLogistics>
 </template>
 
 <style lang="less" scoped>

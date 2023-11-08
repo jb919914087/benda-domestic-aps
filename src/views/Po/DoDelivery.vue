@@ -5,7 +5,7 @@ import {delivery} from "@/api/po";
 
 export default {
   props: [],
-  emits: ['confirm'],
+  emits: ['refresh'],
   setup(props, {emit}) {
     const showDialog = ref(false)
 
