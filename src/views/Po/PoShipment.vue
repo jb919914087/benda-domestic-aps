@@ -2,7 +2,7 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
-import {getPoShipmentDetails} from "@/api/po";
+import {exportPoShipmentDetails, getPoShipmentDetails} from "@/api/po";
 import DoLogistics from "@/views/Po/DoLogistics.vue";
 import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 
@@ -29,13 +29,32 @@ const openPoShipmentDetails = async (poShipmentId) => {
   const details = (await getPoShipmentDetails({poShipmentId})).data
   poShipmentDetailRef.value.initData(details)
 }
-const exportPoShipmentDetails = (poShipmentId) => {
-
+const doExportPoShipmentDetails = async (poShipment) => {
+  // 接口请求
+  const res = await exportPoShipmentDetails({poShipmentId: poShipment.id})
+  const link = document.createElement('a')
+  //定义文件名
+  // const fileName = (poShipment.logisticsName || "") + (poShipment.logisticsNumber || "") + "发货明细.xlsx";  //后面必须加.xlsx，否则文件导出打开会提示文损坏之类的....
+  const fileName = "发货明细.xlsx";  //后面必须加.xlsx，否则文件导出打开会提示文损坏之类的....
+  // const fileName = '自定义命名的表格名' + new Date().getTime()+'.xlsx';  //返回时间戳
+  //  blob(size,type) Blob构造函数，接受两个参数。第一个参数是一个包含实际数据的数组，第二个参数是数据的类型(注：有的需要res.data看后台返回的实际数据参数了)
+  let blob = new Blob([res], {type: 'application/vnd.ms-excel'})
+  //如果您设置 display:none，将隐藏整个元素，如果您设置 visibility:hidden，元素的内容将不可见，但元素保持原来的位置和大小。
+  link.style.display = 'none'
+  //URL.createObjectURL() 静态方法会创建一个 DOMString，其中包含一个表示参数中给出的对象的URL。这个 URL 的生命周期和创建它的窗口中的 document 绑定。这个新的URL 对象表示指定的 File 对象或 Blob 对象。该URL可用于指定源 object(blob)的内容。
+  link.href = URL.createObjectURL(blob)
+  //download="filename" 属性规定被下载的超链接目标。filename规定作为文件名来使用的文本。
+  link.download = fileName //下载的文件名
+  //link(a)是一个dom元素（一个标签），向body中插入了一个dom(a)元素。
+  document.body.appendChild(link)
+  //创建一个a链接 使用a.click()模拟点击
+  link.click()
+  //removeChild() 方法指定元素的某个指定的子节点。以 Node 对象返回被删除的节点，如果节点不存在则返回 null。
+  document.body.removeChild(link)
 }
 
-defineExpose({
-  setTableData
-});
+defineExpose({setTableData})
+defineEmits(['refresh'])
 
 </script>
 <template>
@@ -58,7 +77,7 @@ defineExpose({
         <template #default="scope">
           <el-button-group size="small" @click="openPoShipmentDetails(scope.row.id)">明细</el-button-group>
           &nbsp;&nbsp;&nbsp;&nbsp;
-          <el-button-group size="small" @click="exportPoShipmentDetails(scope.row.id)">下载</el-button-group>
+          <el-button-group size="small" @click="doExportPoShipmentDetails(scope.row)">下载</el-button-group>
         </template>
       </el-table-column>
     </el-table>
