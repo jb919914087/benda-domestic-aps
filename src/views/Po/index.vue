@@ -142,8 +142,8 @@ const cancelPo = async (m) => {
         cancelButtonText: '取消',
         type: 'warning',
       }
-  ).then(async (value) => {
-    await cancel({poId: m.id, remarks: value})
+  ).then(async (res) => {
+    await cancel({poId: m.id, remarks: res.value})
     await getList()
     await getSum()
   }).catch(async () => {

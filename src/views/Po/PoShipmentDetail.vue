@@ -41,7 +41,7 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="发货" width="600px"
+  <el-dialog v-model="showDialog" title="发货明细" width="600px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
