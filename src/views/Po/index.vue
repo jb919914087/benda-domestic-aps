@@ -200,40 +200,19 @@ onMounted(() => {
   </div>
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="采购单号">
-        <template #default="scope">
-          <div>
-            <span>{{ scope.row.orderNumber }}</span>
-          </div>
-        </template>
-      </el-table-column>
+      <el-table-column label="采购单号" prop="orderNumber"></el-table-column>
       <el-table-column label="采购门店">
-        <template #default="scope">
-          <div>
-            {{ scope.row.storeId }} {{ scope.row.storeName }}
-          </div>
-        </template>
+        <template #default="scope">{{ scope.row.storeId }} {{ scope.row.storeName }}</template>
       </el-table-column>
-      <el-table-column label="采购金额">
-        <template #default="scope">
-          <span> {{ scope.row.orderAmount }}</span>
-        </template>
-      </el-table-column>
+      <el-table-column label="采购金额" prop="orderAmount"></el-table-column>
       <el-table-column label="发运数量">
-        <template #default="scope">
-          <span>{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }} </span>
-        </template>
+        <template #default="scope">{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }}</template>
       </el-table-column>
-      <el-table-column label="提交时间">
-        <template #default="scope">
-          <span> {{ scope.row.orderTime }}</span>
-        </template>
+      <el-table-column label="提交时间" prop="orderTime"></el-table-column>
+      <el-table-column label="状态" prop="status">
+        <template #default="scope">{{ statusMap[scope.row.status]}}  </template>
       </el-table-column>
-      <el-table-column label="状态">
-        <template #default="scope">
-          {{ statusMap[scope.row.status] }}
-        </template>
-      </el-table-column>
+      <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
           <el-button-group size="small" @click="detailPo(scope.row)">详情</el-button-group>
