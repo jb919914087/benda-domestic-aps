@@ -190,9 +190,9 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="editPart(scope.row)">编辑</el-button-group>
+          <el-button size="small" @click="editPart(scope.row)">编辑</el-button>
           &nbsp;&nbsp;&nbsp;
-          <el-button-group size="small" @click="delPart(scope.row)">删除</el-button-group>
+          <el-button size="small" @click="delPart(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>

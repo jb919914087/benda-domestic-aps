@@ -186,7 +186,7 @@ onMounted(() => {
   <div class="toolbar">
     <el-form>
       <el-form-item label="">
-        <el-button-group>
+        <el-button>
           <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
           <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
           <el-button :type="currentStatus === 2?'primary':''" @click="selectStatus(2)">待发货（{{ pageSum["2"] }}）</el-button>
@@ -194,7 +194,7 @@ onMounted(() => {
           <el-button :type="currentStatus === 4?'primary':''" @click="selectStatus(4)">已完结（{{ pageSum["4"] }}）</el-button>
           <el-button :type="currentStatus === -1?'primary':''" @click="selectStatus(-1)" v-if="false">已取消（{{ pageSum["-1"] }}）</el-button>
           <el-button :type="currentStatus === -2?'primary':''" @click="selectStatus(-2)" v-if="false">已拒绝（{{ pageSum["-2"] }}）</el-button>
-        </el-button-group>
+        </el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -215,9 +215,9 @@ onMounted(() => {
       <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="detailPo(scope.row)">详情</el-button-group>
+          <el-button size="small" @click="detailPo(scope.row)">详情</el-button>
           &nbsp;&nbsp;&nbsp;
-          <el-button-group size="small" @click="cancelPo(scope.row)" v-if="scope.row.status === 1 || scope.row.status === 2">取消</el-button-group>
+          <el-button size="small" @click="cancelPo(scope.row)" v-if="scope.row.status === 1 || scope.row.status === 2">取消</el-button>
         </template>
       </el-table-column>
     </el-table>

@@ -155,8 +155,8 @@ onMounted(() => {
 
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button-group size="small" @click="del(scope.row)" v-if="!scope.row.deleted">删除</el-button-group>
-          <el-button-group size="small" @click="restoreDel(scope.row)" v-else>恢复（已删除）</el-button-group>
+          <el-button size="small" @click="del(scope.row)" v-if="!scope.row.deleted">删除</el-button>
+          <el-button size="small" @click="restoreDel(scope.row)" v-else>恢复（已删除）</el-button>
         </template>
       </el-table-column>
 
