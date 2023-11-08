@@ -65,7 +65,6 @@ export const delivery = async (data) => {
         data,
     })
 }
-
 export const updatePoShipment = async (data) => {
     return await request({
         url: "/po/updatePoShipment",
