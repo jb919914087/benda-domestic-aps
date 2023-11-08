@@ -1,12 +1,12 @@
 <script setup>
-import {onMounted, reactive, ref} from 'vue'
+import {onMounted, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import PoPart from "./PoPart.vue"
 import PoShipment from "./PoShipment.vue"
 import DoDelivery from "./DoDelivery.vue"
-import DoLogistics from "./DoLogistics.vue"
-import {getPoDto} from "@/api/po";
+import {audit, cancel, getPoDto} from "@/api/po";
 import {useRoute, useRouter} from "vue-router";
+import {updatePart} from "@/api/part";
 
 
 const router = useRouter()
@@ -33,6 +33,42 @@ const openDelivery = async () => {
   const poId = route.query.id
   const poDto = (await getPoDto({poId})).data
   poDoDeliveryRef.value.initData(poDto.poParts)
+}
+const doAudit = async (approval) => {
+  const poId = route.query.id
+  //通过
+  if (approval) {
+    ElMessageBox.confirm(
+        '审核通过？',
+        '提示',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+    ).then(async () => {
+      await audit({poId, approval, remarks: ""})
+      await initData()
+    }).catch(async () => {
+    })
+  }
+
+  //拒绝
+  if (!approval) {
+    ElMessageBox.prompt(
+        '输入原因',
+        '确定要拒绝吗？',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+    ).then(async (value) => {
+      await audit({poId, approval, remarks: value})
+      await initData()
+    }).catch(async () => {
+    })
+  }
 }
 
 onMounted(() => {
@@ -75,6 +111,13 @@ onMounted(() => {
 
   <DoDelivery ref="poDoDeliveryRef" @refresh="initData"></DoDelivery>
 
+  <template #footer>
+      <span class="dialog-footer">
+          <el-button icon="RefreshRight" @click="doAudit(true)">通过</el-button>
+          <el-button type="primary" icon="Position" @click="doAudit(false)">拒绝</el-button>
+      </span>
+  </template>
+
 </template>
 
 <style lang="less" scoped>
@@ -112,7 +155,7 @@ onMounted(() => {
   margin-bottom: 18px;
 }
 
-.paneTitle{
+.paneTitle {
   width: 100%;
   border-top: #e8e8e8 1px solid;
   font-weight: 1000;
