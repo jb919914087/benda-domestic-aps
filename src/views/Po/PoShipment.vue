@@ -2,9 +2,9 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
-import {delivery, poShipmentDetails} from "@/api/po";
+import {getPoShipmentDetails} from "@/api/po";
 import DoLogistics from "@/views/Po/DoLogistics.vue";
-import {updateCo} from "@/api/co";
+import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 
 const router = useRouter()
 
@@ -13,6 +13,7 @@ const p = PermissionConstants
 const multipleTableRef = ref(null)
 const tableData = ref([])
 const poLogisticsRef = ref()
+const poShipmentDetailRef = ref()
 
 const setTableData = (data) => {
   tableData.value = []
@@ -24,8 +25,9 @@ const setTableData = (data) => {
 const updatePoShipmentDetails = (poShipment) => {
   poLogisticsRef.value.initData(poShipment)
 }
-const openPoShipmentDetails = (poShipmentId) => {
-
+const openPoShipmentDetails = async (poShipmentId) => {
+  const details = (await getPoShipmentDetails({poShipmentId})).data
+  poShipmentDetailRef.value.initData(details)
 }
 const exportPoShipmentDetails = (poShipmentId) => {
 
@@ -63,5 +65,6 @@ defineExpose({
   </div>
 
   <DoLogistics ref="poLogisticsRef" @refresh="$emit('refresh')"></DoLogistics>
+  <PoShipmentDetail ref="poShipmentDetailRef"></PoShipmentDetail>
 
 </template>

@@ -30,9 +30,9 @@ export const getPoDto = async (params) => {
         params,
     })
 }
-export const poShipmentDetails = async (params) => {
+export const getPoShipmentDetails = async (params) => {
     return await request({
-        url: "/po/poShipmentDetails",
+        url: "/po/getPoShipmentDetails",
         method: "get",
         params,
     })
