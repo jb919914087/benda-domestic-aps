@@ -186,7 +186,7 @@ onMounted(() => {
   <div class="toolbar">
     <el-form>
       <el-form-item label="">
-        <el-button>
+        <el-button-group>
           <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
           <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
           <el-button :type="currentStatus === 2?'primary':''" @click="selectStatus(2)">待发货（{{ pageSum["2"] }}）</el-button>
@@ -194,7 +194,7 @@ onMounted(() => {
           <el-button :type="currentStatus === 4?'primary':''" @click="selectStatus(4)">已完结（{{ pageSum["4"] }}）</el-button>
           <el-button :type="currentStatus === -1?'primary':''" @click="selectStatus(-1)" v-if="false">已取消（{{ pageSum["-1"] }}）</el-button>
           <el-button :type="currentStatus === -2?'primary':''" @click="selectStatus(-2)" v-if="false">已拒绝（{{ pageSum["-2"] }}）</el-button>
-        </el-button>
+        </el-button-group>
       </el-form-item>
     </el-form>
   </div>
