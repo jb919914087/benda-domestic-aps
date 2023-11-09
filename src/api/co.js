@@ -2,35 +2,45 @@ import request from "./request";
 
 export const pageQueryCo = async (params) => {
     return await request({
-        url: "/sa/pageQueryCo",
+        url: "/co/pageQueryCo",
         method: "get",
         params,
     })
 }
-export const pageQueryPartDtos = async (params) => {
+
+export const pageSumCo = async (params) => {
     return await request({
-        url: "/sa/pageQueryPartDtos",
+        url: "/co/pageSumCo",
         method: "get",
         params,
     })
 }
-export const pageQueryLabourDetailDtos = async (params) => {
+
+export const exportCo = async (params) => {
     return await request({
-        url: "/sa/pageQueryLabourDetailDtos",
+        url: "/co/exportCo",
         method: "get",
         params,
-    })
-}
-export const updateCo = async (data) => {
-    return await request({
-        url: "/sa/updateCo",
-        method: "post",
-        data,
     })
 }
 export const getCoDto = async (params) => {
     return await request({
-        url: "/sa/getCoDto",
+        url: "/co/getCoDto",
+        method: "get",
+        params,
+    })
+}
+
+export const audit = async (params) => {
+    return await request({
+        url: "/co/audit",
+        method: "get",
+        params,
+    })
+}
+export const cancel = async (params) => {
+    return await request({
+        url: "/co/cancel",
         method: "get",
         params,
     })
