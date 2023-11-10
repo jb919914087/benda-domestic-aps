@@ -26,14 +26,14 @@ defineExpose({
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
-      <el-table-column label="配件编号" prop="partNumber"></el-table-column>
-      <el-table-column label="配件名称" prop="partName"></el-table-column>
-      <el-table-column label="所属车型" prop="motorName"></el-table-column>
-      <el-table-column label="单价" prop="unitPrice"></el-table-column>
-      <el-table-column label="订购数量" prop="quantity"></el-table-column>
-      <el-table-column label="订购金额" prop="amount"></el-table-column>
-      <el-table-column label="发货进度">
-        <template #default="scope">{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</template>
+      <el-table-column label="工时名称" prop="labourName"></el-table-column>
+      <el-table-column label="工时单价" prop="unitPrice"></el-table-column>
+      <el-table-column label="标准工时" prop="labourHours"></el-table-column>
+      <el-table-column label="工时费" prop="labourCost"></el-table-column>
+      <el-table-column label="工时承担方">
+        <template #default="scope">
+          {{ scope.row.undertaker === 1 ? "平台" : (scope.row.undertaker === 2 ? "门店" : "")}}
+        </template>
       </el-table-column>
     </el-table>
   </div>

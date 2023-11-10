@@ -3,6 +3,10 @@ import {onMounted, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import CoPart from "./CoPart.vue"
 import CoLabour from "./CoLabour.vue"
+import CoImage from "./CoImage.vue"
+import CoOperationLog from "./CoOperationLog.vue"
+import CoShipment from "./CoShipment.vue"
+import HisCos from "./HisCos.vue"
 import {audit, getCoDto} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 
@@ -19,9 +23,15 @@ const statusMap = {
   "3": "已完成"
 }
 
-const coDtoRef = ref({co:{}})
+
+const select = ref("first")
+const coDtoRef = ref({co: {}})
 const coPartRef = ref()
+const coImageRef = ref()
 const coLabourRef = ref()
+const coShipmentRef = ref()
+const hisCosRef = ref()
+const coOperationLogRef = ref()
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
@@ -33,7 +43,11 @@ const initData = async () => {
   console.log(coDto)
   coDtoRef.value = coDto
   coPartRef.value.setTableData(coDto.coParts)
-  coLabourRef.value.setTableData(coDto.coParts)
+  coLabourRef.value.setTableData(coDto.coLabours)
+  coShipmentRef.value.setTableData(coDto.coShipment)
+  hisCosRef.value.setTableData(coDto.hisCos)
+  coOperationLogRef.value.setTableData(coDto.coOperationLogs)
+  coImageRef.value.setTableData(JSON.parse(coDto.co.imageData))
 }
 
 const doAudit = (approval) => {
@@ -95,15 +109,27 @@ onMounted(() => {
     </el-form>
   </div>
 
-  <div class="paneTitle">
-    配件费：{{ 21 }}
-  </div>
-  <CoPart ref="coPartRef"></CoPart>
 
-  <div class="paneTitle">
-    工时费：{{ 12 }}
-  </div>
-  <CoLabour ref="coLabourRef"></CoLabour>
+  <el-tabs type="card" v-model="select">
+    <el-tab-pane label="索赔明细" name="first">
+      <div class="paneTitle">配件费：<span>￥{{ coDtoRef.coPartAmount||0 }}</span></div>
+      <CoPart ref="coPartRef"></CoPart>
+      <div class="paneTitle">工时费：<span>${{ coDtoRef.coLabourAmount || 0 }}</span></div>
+      <CoLabour ref="coLabourRef"></CoLabour>
+    </el-tab-pane>
+    <el-tab-pane label="图片材料" name="second">
+      <CoImage ref="coImageRef"></CoImage>
+    </el-tab-pane>
+    <el-tab-pane label="返厂物流" name="third">
+      <CoShipment ref="coShipmentRef"></CoShipment>
+    </el-tab-pane>
+    <el-tab-pane label="历史索赔记录" name="fourth">
+      <HisCos ref="hisCosRef"></HisCos>
+    </el-tab-pane>
+    <el-tab-pane label="操作记录" name="fifth">
+      <CoOperationLog ref="coOperationLogRef"></CoOperationLog>
+    </el-tab-pane>
+  </el-tabs>
 
 
   <div class="dialog-footer" v-if="coDtoRef.co.status === 0">
@@ -150,11 +176,13 @@ onMounted(() => {
 
 .paneTitle {
   width: 100%;
-  border-top: #e8e8e8 1px solid;
-  font-weight: 700;
-  padding: 20px 0px;
-  margin-top: 40px;
+  padding: 0 0 5px 0;
   color: #1b1e21;
+  font-size: 15px;
+}
+
+.paneTitle span {
+  color: #f53b3b;
 }
 
 .dialog-footer {

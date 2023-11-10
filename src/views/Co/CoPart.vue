@@ -28,11 +28,10 @@ defineExpose({
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
-      <el-table-column label="所属车型" prop="motorName"></el-table-column>
       <el-table-column label="单价" prop="unitPrice"></el-table-column>
-      <el-table-column label="订购数量" prop="quantity"></el-table-column>
-      <el-table-column label="订购金额" prop="amount"></el-table-column>
-      <el-table-column label="发货进度">
+      <el-table-column label="数量" prop="quantity"></el-table-column>
+      <el-table-column label="金额" prop="amount"></el-table-column>
+      <el-table-column label="原配件需返厂">
         <template #default="scope">{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</template>
       </el-table-column>
     </el-table>
