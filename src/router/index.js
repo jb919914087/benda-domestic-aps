@@ -79,10 +79,10 @@ export const routes = [
                 component: () => import('../views/Co/index.vue'),
                 meta: {title: '索赔订单', icon: 'Help'}
             }, {
-                path: 'CoDetail',
-                name: 'CoDetail',
+                path: 'DetailCo',
+                name: 'DetailCo',
                 hidden: true,
-                component: () => import('../views/Co/index.vue'),
+                component: () => import('../views/Co/Co.vue'),
                 meta: {title: '订单详情', icon: 'Help'}
             }
         ]
