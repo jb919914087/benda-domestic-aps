@@ -32,7 +32,9 @@ defineExpose({
       <el-table-column label="数量" prop="quantity"></el-table-column>
       <el-table-column label="金额" prop="amount"></el-table-column>
       <el-table-column label="原配件需返厂">
-        <template #default="scope">{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</template>
+        <template #default="scope">
+          {{ scope.row.requiresFactoryReturn ? "需要" : "不需要" }}
+        </template>
       </el-table-column>
     </el-table>
   </div>
