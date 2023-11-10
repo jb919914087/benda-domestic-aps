@@ -99,8 +99,8 @@ onMounted(() => {
   <div class="elForm">
     <el-form status-icon class="form">
       <el-form-item label="采购单号：">{{ coDtoRef.co.claimNumber }}</el-form-item>
+      <el-form-item label="车架号：">{{ coDtoRef.co.vin }}</el-form-item>
       <el-form-item label="状态：">{{ statusMap[coDtoRef.co.status] }}</el-form-item>
-      <el-form-item label=""></el-form-item>
       <el-form-item label="门店名称：">{{ coDtoRef.co.applyingStoreName }}</el-form-item>
       <el-form-item label="下单人：">{{ coDtoRef.co.applicantName }}</el-form-item>
       <el-form-item label="下单时间：">{{ coDtoRef.co.applicationTime }}</el-form-item>
@@ -114,7 +114,7 @@ onMounted(() => {
     <el-tab-pane label="索赔明细" name="first">
       <div class="paneTitle">配件费：<span>￥{{ coDtoRef.coPartAmount||0 }}</span></div>
       <CoPart ref="coPartRef"></CoPart>
-      <div class="paneTitle">工时费：<span>${{ coDtoRef.coLabourAmount || 0 }}</span></div>
+      <div class="paneTitle">工时费：<span>￥{{ coDtoRef.coLabourAmount || 0 }}</span></div>
       <CoLabour ref="coLabourRef"></CoLabour>
     </el-tab-pane>
     <el-tab-pane label="图片材料" name="second">
@@ -146,7 +146,7 @@ onMounted(() => {
 
 .elForm .form {
   display: grid;
-  grid-template-columns: 300px 200px 300px;
+  grid-template-columns: 300px 300px 300px;
 }
 
 .elForm .form .remarks {

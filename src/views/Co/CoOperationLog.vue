@@ -28,6 +28,7 @@ defineExpose({
       <el-table-column label="操作时间" prop="actionTime"></el-table-column>
       <el-table-column label="操作人" prop="actionUserName"></el-table-column>
       <el-table-column label="操作事件" prop="actionEvent"></el-table-column>
+      <el-table-column label="备注" prop="remarks"></el-table-column>
     </el-table>
   </div>
 </template>
