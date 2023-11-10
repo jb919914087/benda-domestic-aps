@@ -7,7 +7,7 @@ import CoImage from "./CoImage.vue"
 import CoOperationLog from "./CoOperationLog.vue"
 import CoShipment from "./CoShipment.vue"
 import HisCos from "./HisCos.vue"
-import {audit, getCoDto} from "@/api/co";
+import {audit, getCoDto, sign} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 
 
@@ -89,6 +89,47 @@ const doAudit = (approval) => {
   }
 }
 
+
+const doSign = (agree) => {
+  const coId = route.query.id
+  //通过
+  if (agree) {
+    ElMessageBox.confirm(
+        '确定签收吗？',
+        '提示',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+    ).then(async () => {
+      const {message} = await sign({coId, agree, remarks: ""})
+      await initData()
+      ElMessage.success(message)
+    }).catch(async () => {
+    })
+  }
+
+  //拒绝
+  if (!agree) {
+    ElMessageBox.prompt(
+        '输入原因',
+        '确定要拒绝签收吗？',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+    ).then(async (res) => {
+      const {message} = await sign({coId, agree, remarks: res.value})
+      await initData()
+      ElMessage.success(message)
+    }).catch(async () => {
+    })
+  }
+}
+
+
 onMounted(() => {
   initData()
 })
@@ -132,10 +173,16 @@ onMounted(() => {
   </el-tabs>
 
 
-  <div class="dialog-footer" v-if="coDtoRef.co.status === 0">
+  <div class="dialog-footer" v-if="coDtoRef.co.status === 1">
     <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
   </div>
+
+  <div class="dialog-footer" v-if="coDtoRef.co.status === 2">
+    <el-button icon="Check" @click="doSign(true)" type="primary">签收</el-button>
+    <el-button icon="Close" @click="doSign(false)" type="warning">配件不齐，拒绝签收</el-button>
+  </div>
+
 
 </template>
 

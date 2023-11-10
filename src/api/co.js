@@ -7,7 +7,6 @@ export const pageQueryCo = async (params) => {
         params,
     })
 }
-
 export const pageSumCo = async (params) => {
     return await request({
         url: "/co/pageSumCo",
@@ -15,7 +14,6 @@ export const pageSumCo = async (params) => {
         params,
     })
 }
-
 export const exportCo = async (params) => {
     return await request({
         url: "/co/exportCo",
@@ -30,7 +28,6 @@ export const getCoDto = async (params) => {
         params,
     })
 }
-
 export const audit = async (params) => {
     return await request({
         url: "/co/audit",
@@ -41,6 +38,13 @@ export const audit = async (params) => {
 export const cancel = async (params) => {
     return await request({
         url: "/co/cancel",
+        method: "get",
+        params,
+    })
+}
+export const sign = async (params) => {
+    return await request({
+        url: "/co/sign",
         method: "get",
         params,
     })
