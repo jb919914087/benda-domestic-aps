@@ -44,7 +44,7 @@ const initData = async () => {
   coDtoRef.value = coDto
   coPartRef.value.setTableData(coDto.coParts)
   coLabourRef.value.setTableData(coDto.coLabours)
-  coShipmentRef.value.setTableData(coDto.coShipment)
+  coShipmentRef.value.setTableData(coDto.coShipments)
   hisCosRef.value.setTableData(coDto.hisCos)
   coOperationLogRef.value.setTableData(coDto.coOperationLogs)
   coImageRef.value.setTableData(JSON.parse(coDto.co.imageData))
