@@ -3,7 +3,7 @@ import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {pageQueryPart, pageQueryPartCategory, updatePart} from "@/api/part";
 import {useRouter} from "vue-router";
-import {listMcSeriesModels} from "@/api/dict";
+import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import Part from "./Part.vue"
 
 const router = useRouter()
@@ -28,6 +28,10 @@ const mcSeriesModelMap = {}
 
 const partCategorys = ref([])
 const partCategoryMap = {}
+
+const partTypes = ref([])
+const partTypeMap = {}
+
 const initData = async () => {
   mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true})).data
   for (const o of mcSeriesModels.value) {
@@ -37,6 +41,11 @@ const initData = async () => {
   partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100})).data.list
   for (const o of partCategorys.value) {
     partCategoryMap[o.id] = o
+  }
+
+  partTypes.value = (await listPartTypes()).data
+  for (const o of partTypes.value) {
+    partTypeMap[o.id] = o
   }
 
   setTimeout(getList, 0)
@@ -137,44 +146,25 @@ onMounted(() => {
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="配件名称">
-        <template #default="scope">
-          <div>
-            <span>{{ scope.row.partName }}</span>
-          </div>
-        </template>
+      <el-table-column label="配件名称" prop="partName">
       </el-table-column>
-      <el-table-column label="配件名称">
-        <template #default="scope">
-          <div>
-            <span>{{ scope.row.partNumber }}</span>
-          </div>
-        </template>
+      <el-table-column label="配件名称" prop="partNumber">
       </el-table-column>
-      <el-table-column label="单价">
-        <template #default="scope">
-          <div>
-            <span>{{ scope.row.purchasePriceCny }}</span>
-          </div>
-        </template>
+      <el-table-column label="单价" prop="purchasePriceCny">
       </el-table-column>
       <el-table-column label="分类">
         <template #default="scope">
-          <div>
             {{ partCategoryMap[scope.row.categoryId].categoryName }}
-          </div>
         </template>
       </el-table-column>
       <el-table-column label="所属车型">
         <template #default="scope">
-          <div>
             {{ mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId]?mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId].seriesModel :""}}
-          </div>
         </template>
       </el-table-column>
       <el-table-column label="类型">
         <template #default="scope">
-          <span>{{ scope.row.partType }}</span>
+           {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : ""}}
         </template>
       </el-table-column>
       <el-table-column label="状态">
