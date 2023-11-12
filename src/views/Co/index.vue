@@ -93,7 +93,7 @@ const selectStatus = async (status) => {
   searchForm.status = null
   await getSum()
   paging.curPage = 1
-  if (status === -100) {
+  if (status === "-100") {
     searchForm.status = null
   } else {
     searchForm.status = status

@@ -26,7 +26,7 @@ defineExpose({
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
-      <el-table-column label="索赔提交时间" prop="claimNumber"></el-table-column>
+      <el-table-column label="索赔提交时间" prop="applicationTime"></el-table-column>
       <el-table-column label="索赔单号" prop="claimNumber"></el-table-column>
       <el-table-column label="申请活动" prop="saName"></el-table-column>
       <el-table-column label="索赔金额（元）" prop="claimAmount"></el-table-column>
