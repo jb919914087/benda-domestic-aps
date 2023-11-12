@@ -36,6 +36,7 @@ defineExpose({
           {{ scope.row.requiresFactoryReturn ? "需要" : "不需要" }}
         </template>
       </el-table-column>
+      <el-table-column label="备注" prop="remarks"></el-table-column>
     </el-table>
   </div>
 

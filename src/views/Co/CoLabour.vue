@@ -35,6 +35,7 @@ defineExpose({
           {{ scope.row.undertaker === 1 ? "平台" : (scope.row.undertaker === 2 ? "门店" : "")}}
         </template>
       </el-table-column>
+      <el-table-column label="备注" prop="remarks"></el-table-column>
     </el-table>
   </div>
 
