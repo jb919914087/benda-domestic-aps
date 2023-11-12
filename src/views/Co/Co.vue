@@ -142,9 +142,15 @@ onMounted(() => {
       <el-form-item label="采购单号：">{{ coDtoRef.co.claimNumber }}</el-form-item>
       <el-form-item label="车架号：">{{ coDtoRef.co.vin }}</el-form-item>
       <el-form-item label="状态：">{{ statusMap[coDtoRef.co.status] }}</el-form-item>
+
       <el-form-item label="门店名称：">{{ coDtoRef.co.applyingStoreName }}</el-form-item>
-      <el-form-item label="下单人：">{{ coDtoRef.co.applicantName }}</el-form-item>
-      <el-form-item label="下单时间：">{{ coDtoRef.co.applicationTime }}</el-form-item>
+      <el-form-item label="申请单人：">{{ coDtoRef.co.applicantName }}</el-form-item>
+      <el-form-item label="申请时间：">{{ coDtoRef.co.applicationTime }}</el-form-item>
+
+      <el-form-item label="销售门店：">{{ coDtoRef.co.sellingStoreName }}</el-form-item>
+      <el-form-item label="车主姓名：">{{ coDtoRef.co.ownerName }}</el-form-item>
+      <el-form-item label="销售时间：">{{ coDtoRef.co.sellingTime }}</el-form-item>
+
       <el-form-item label="订单金额：">{{ coDtoRef.co.claimAmount }}</el-form-item>
       <el-form-item label="备注：" class="remarks">{{ coDtoRef.co.remarks }}</el-form-item>
     </el-form>
