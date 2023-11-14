@@ -148,7 +148,7 @@ onMounted(() => {
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="配件名称" prop="partName">
       </el-table-column>
-      <el-table-column label="配件名称" prop="partNumber">
+      <el-table-column label="配件编号" prop="partNumber">
       </el-table-column>
       <el-table-column label="单价" prop="purchasePriceCny">
       </el-table-column>

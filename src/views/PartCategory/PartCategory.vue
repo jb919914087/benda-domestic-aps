@@ -21,9 +21,6 @@ export default {
       mainImageList: [
         {required: true, message: '请选择主图', trigger: 'change'}
       ],
-      diagramImageList: [
-        {required: true, message: '请选择图解图片', trigger: 'change'}
-      ],
       sortOrder: [
         {required: true, message: '请填写排序', trigger: 'change'},
         {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
@@ -156,7 +153,7 @@ export default {
           </el-upload>
 
         </el-form-item>
-        <el-form-item label="图解列表" prop="diagramImageList">
+        <el-form-item label="&nbsp;&nbsp;图解列表" prop="diagramImageList">
           <el-upload
               class="upload-demo"
               action="action"

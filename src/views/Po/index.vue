@@ -159,7 +159,7 @@ onMounted(() => {
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
       <el-form-item label="采购单号" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
+        <el-input v-model="searchForm.searchKey" placeholder="采购单号/配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
 
       <el-form-item label="采购门店" prop="shopId">
@@ -208,7 +208,9 @@ onMounted(() => {
       <el-table-column label="发运数量">
         <template #default="scope">{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }}</template>
       </el-table-column>
-      <el-table-column label="提交时间" prop="orderTime"></el-table-column>
+      <el-table-column label="提交时间" prop="orderTime">
+        <template #default="scope">{{ scope.row.orderTime.replaceAll("T"," ")}}  </template>
+      </el-table-column>
       <el-table-column label="状态" prop="status">
         <template #default="scope">{{ statusMap[scope.row.status]}}  </template>
       </el-table-column>

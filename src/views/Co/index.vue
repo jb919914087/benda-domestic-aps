@@ -220,7 +220,9 @@ onMounted(() => {
       <el-table-column label="申请人">
         <template #default="scope"> {{ scope.row.applicantName }} <br> {{ scope.row.applyingStoreName }}</template>
       </el-table-column>
-      <el-table-column label="申请时间" prop="applicationTime"></el-table-column>
+      <el-table-column label="申请时间" prop="applicationTime">
+        <template #default="scope">{{ scope.row.applicationTime.replaceAll("T"," ")}}  </template>
+      </el-table-column>
       <el-table-column label="状态">
         <template #default="scope">{{ statusMap[scope.row.status] }}</template>
       </el-table-column>

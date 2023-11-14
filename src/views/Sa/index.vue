@@ -155,7 +155,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="创建时间">
         <template #default="scope">
-          <span>{{ scope.row.createdTime }} </span>
+          <span>{{ scope.row.createdTime.replaceAll("T"," ") }} </span>
         </template>
       </el-table-column>
       <el-table-column label="状态">

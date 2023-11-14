@@ -16,6 +16,22 @@ const setTableData = (data) => {
     tableData.value.push(d)
   }
 }
+const detailCo = (m) => {
+  // router.push({
+  //   path: "/DetailCo",
+  //   query: {
+  //     id: m.id
+  //   }
+  // })
+  let routeData = router.resolve({
+    path: "/DetailCo",
+    query: {
+      id: m.id
+    }
+  })
+  window.open(routeData.href, '_blank')
+
+}
 
 defineExpose({
   setTableData
@@ -27,7 +43,11 @@ defineExpose({
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
       <el-table-column label="索赔提交时间" prop="applicationTime"></el-table-column>
-      <el-table-column label="索赔单号" prop="claimNumber"></el-table-column>
+      <el-table-column label="索赔单号">
+        <template #default="scope">
+          {{scope.row.claimNumber}} &nbsp;&nbsp;&nbsp;&nbsp;<el-button size="small" @click="detailCo(scope.row)">详情</el-button>
+        </template>
+      </el-table-column>
       <el-table-column label="申请活动" prop="saName"></el-table-column>
       <el-table-column label="索赔金额（元）" prop="claimAmount"></el-table-column>
       <el-table-column label="索赔门店" prop="applyingStoreName"></el-table-column>
