@@ -17,8 +17,8 @@ const setTableData = (data) => {
   }
 }
 
-const show = () => {
-
+const show = (url) => {
+  window.open(url, '_blank')
 }
 
 
@@ -36,7 +36,7 @@ defineExpose({
         :offset="index > 0 ? 1 : 0"
     >
       <el-card>
-        <img :src="o.url" class="image" :body-style="{ padding: '0px'}" />
+        <img :src="o.url" class="image" :body-style="{ padding: '0px'}" @click="show(o.url)"/>
         <div style="padding: 14px">{{ o.name }}</div>
       </el-card>
     </el-col>
