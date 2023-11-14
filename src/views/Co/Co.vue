@@ -129,7 +129,22 @@ const doSign = (agree) => {
   }
 }
 
+const detailSa = (saId) => {
+  // router.push({
+  //   path: "/DetailCo",
+  //   query: {
+  //     id: m.id
+  //   }
+  // })
+  let routeData = router.resolve({
+    path: "/EditeSa",
+    query: {
+      id: saId
+    }
+  })
+  window.open(routeData.href, '_blank')
 
+}
 onMounted(() => {
   initData()
 })
@@ -139,27 +154,39 @@ onMounted(() => {
 
   <div class="elForm">
     <el-form status-icon class="form">
-      <el-form-item label="采购单号：">{{ coDtoRef.co.claimNumber }}</el-form-item>
-      <el-form-item label="车架号：">{{ coDtoRef.co.vin }}</el-form-item>
-      <el-form-item label="状态：">{{ statusMap[coDtoRef.co.status] }}</el-form-item>
+      <el-form-item label="索赔单号：" class="grid3">{{ coDtoRef.co.claimNumber }}（{{ statusMap[coDtoRef.co.status] }}）</el-form-item>
 
-      <el-form-item label="门店名称：">{{ coDtoRef.co.applyingStoreName }}</el-form-item>
+      <el-form-item label="车架号：">{{ coDtoRef.co.vin }}（{{ coDtoRef.co.motorName }}）</el-form-item>
+      <el-form-item label="车主姓名：">{{ coDtoRef.co.ownerName }}</el-form-item>
+      <el-form-item label="行驶里程：">{{ coDtoRef.co.mileage }}km</el-form-item>
+
+      <el-form-item label="售出门店：">{{ coDtoRef.co.sellingStoreName }}</el-form-item>
+      <el-form-item label="三包有效期：" class="grid2">{{ (coDtoRef.co.warrantyStartDate + "").substring(0, 9) }}&nbsp;至&nbsp;{{ (coDtoRef.co.warrantyEndDate + "").substring(0, 9) }} &nbsp;&nbsp;&nbsp;&nbsp;<a
+          :href="coDtoRef.co.invoiceImageUrl" target="_blank">查看发票</a></el-form-item>
+
+      <el-form-item label="申请门店：">{{ coDtoRef.co.applyingStoreName }}</el-form-item>
       <el-form-item label="申请单人：">{{ coDtoRef.co.applicantName }}</el-form-item>
       <el-form-item label="申请时间：">{{ coDtoRef.co.applicationTime }}</el-form-item>
 
-      <el-form-item label="销售门店：">{{ coDtoRef.co.sellingStoreName }}</el-form-item>
-      <el-form-item label="车主姓名：">{{ coDtoRef.co.ownerName }}</el-form-item>
-      <el-form-item label="销售时间：">{{ coDtoRef.co.sellingTime }}</el-form-item>
+      <el-form-item label="服务活动：">
+        {{ coDtoRef.co.saName }} &nbsp;&nbsp;&nbsp;&nbsp;
+        <el-button size="small" @click="detailSa(coDtoRef.co.saId)">详情</el-button>
+      </el-form-item>
+      <el-form-item label="索赔金额：" class="grid2">{{ coDtoRef.co.claimAmount }}</el-form-item>
 
-      <el-form-item label="订单金额：">{{ coDtoRef.co.claimAmount }}</el-form-item>
-      <el-form-item label="备注：" class="remarks">{{ coDtoRef.co.remarks }}</el-form-item>
+      <el-form-item label="故障描述：" class="grid3">{{ coDtoRef.co.faultDescription }}</el-form-item>
+
+      <el-form-item label="维修方案：" class="grid3">{{ coDtoRef.co.repairPlan }}</el-form-item>
+
+      <el-form-item label="备注：" class="grid3">{{ coDtoRef.co.remarks }}</el-form-item>
+
     </el-form>
   </div>
 
 
   <el-tabs type="card" v-model="select">
     <el-tab-pane label="索赔明细" name="first">
-      <div class="paneTitle">配件费：<span>￥{{ coDtoRef.coPartAmount||0 }}</span></div>
+      <div class="paneTitle">配件费：<span>￥{{ coDtoRef.coPartAmount || 0 }}</span></div>
       <CoPart ref="coPartRef"></CoPart>
       <div class="paneTitle">工时费：<span>￥{{ coDtoRef.coLabourAmount || 0 }}</span></div>
       <CoLabour ref="coLabourRef"></CoLabour>
@@ -178,7 +205,6 @@ onMounted(() => {
     </el-tab-pane>
   </el-tabs>
 
-
   <div class="dialog-footer" v-if="coDtoRef.co.status === 1">
     <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
@@ -189,7 +215,6 @@ onMounted(() => {
     <el-button icon="Close" @click="doSign(false)" type="warning">配件不齐，拒绝签收</el-button>
   </div>
 
-
 </template>
 
 <style lang="less" scoped>
@@ -199,11 +224,16 @@ onMounted(() => {
 
 .elForm .form {
   display: grid;
-  grid-template-columns: 300px 300px 300px;
+  grid-template-columns: 400px 300px 300px;
 }
 
-.elForm .form .remarks {
+.elForm .form .grid2 {
   grid-column-start: 2;
+  grid-column-end: 4;
+}
+
+.elForm .form .grid3 {
+  grid-column-start: 1;
   grid-column-end: 4;
 }
 
