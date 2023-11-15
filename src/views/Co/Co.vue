@@ -168,7 +168,7 @@ onMounted(() => {
 
       <el-form-item label="申请门店：">{{ coDtoRef.co.applyingStoreName }}</el-form-item>
       <el-form-item label="申请单人：">{{ coDtoRef.co.applicantName }}</el-form-item>
-      <el-form-item label="申请时间：">{{ coDtoRef.co.applicationTime }}</el-form-item>
+      <el-form-item label="申请时间：">{{ (coDtoRef.co.applicationTime+"").replaceAll("T"," ") }}</el-form-item>
 
       <el-form-item label="服务活动：">
         {{ coDtoRef.co.saName }} &nbsp;&nbsp;&nbsp;&nbsp;
