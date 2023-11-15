@@ -195,7 +195,7 @@ onMounted(() => {
         </el-checkbox-group>
       </el-form-item>
 
-      <div class="line">
+      <div class="line" v-if="false">
         <el-form-item label="备注" prop="remarks">
           <el-input v-model="ruleForm.remarks" placeholder="" style="width: 600px;"/>
         </el-form-item>

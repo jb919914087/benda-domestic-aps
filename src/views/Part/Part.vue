@@ -1,6 +1,6 @@
 <script>
 import {nextTick, reactive, ref} from 'vue'
-import {listPartTypes} from "@/api/dict";
+import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {pageQueryPartCategory, updatePart} from "@/api/part";
 import {getImageList, needSubmitFile, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
@@ -56,6 +56,16 @@ export default {
     setTimeout(async () => {
       partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100})).data.list
     }, 100)
+
+    const mcSeriesModels = ref([])
+    const mcSeriesModelMap = {}
+    setTimeout(async () => {
+      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true})).data
+      for (const o of mcSeriesModels.value) {
+        mcSeriesModelMap[o.id] = o
+      }
+    }, 100)
+
 
     const partTypes = ref([])
     setTimeout(async () => {
@@ -132,6 +142,7 @@ export default {
       detailImageRemove,
 
       previewFile2,
+      mcSeriesModelMap,
       partCategorys,
       partTypes,
       initData,
@@ -157,7 +168,7 @@ export default {
 
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;分类:" prop="categoryId">
           <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable>
-            <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
+            <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName+' - '+mcSeriesModelMap[item.mcSeriesModelId].seriesModel" :value="item.id"/>
           </el-select>
         </el-form-item>
 

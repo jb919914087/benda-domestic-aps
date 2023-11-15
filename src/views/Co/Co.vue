@@ -161,8 +161,10 @@ onMounted(() => {
       <el-form-item label="行驶里程：">{{ coDtoRef.co.mileage }}km</el-form-item>
 
       <el-form-item label="售出门店：">{{ coDtoRef.co.sellingStoreName }}</el-form-item>
-      <el-form-item label="三包有效期：" class="grid2">{{ (coDtoRef.co.warrantyStartDate + "").substring(0, 9) }}&nbsp;至&nbsp;{{ (coDtoRef.co.warrantyEndDate + "").substring(0, 9) }} &nbsp;&nbsp;&nbsp;&nbsp;<a
-          :href="coDtoRef.co.invoiceImageUrl" target="_blank">查看发票</a></el-form-item>
+      <el-form-item label="三包有效期：" class="grid2">
+        {{ (coDtoRef.co.warrantyStartDate + "").substring(0, 9) }}&nbsp;至&nbsp;{{ (coDtoRef.co.warrantyEndDate + "").substring(0, 9) }} &nbsp;&nbsp;&nbsp;&nbsp;
+        <a :href="coDtoRef.co.invoiceImageUrl" target="_blank" style="color: #3a8ee6">查看发票</a>
+      </el-form-item>
 
       <el-form-item label="申请门店：">{{ coDtoRef.co.applyingStoreName }}</el-form-item>
       <el-form-item label="申请单人：">{{ coDtoRef.co.applicantName }}</el-form-item>
@@ -170,7 +172,7 @@ onMounted(() => {
 
       <el-form-item label="服务活动：">
         {{ coDtoRef.co.saName }} &nbsp;&nbsp;&nbsp;&nbsp;
-        <el-button size="small" @click="detailSa(coDtoRef.co.saId)">详情</el-button>
+        <el-button size="small" @click="detailSa(coDtoRef.co.saId)" v-if="false">详情</el-button>
       </el-form-item>
       <el-form-item label="索赔金额：" class="grid2">{{ coDtoRef.co.claimAmount }}</el-form-item>
 

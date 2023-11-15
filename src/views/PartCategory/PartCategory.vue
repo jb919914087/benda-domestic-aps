@@ -128,7 +128,7 @@ export default {
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
 
         <el-form-item label="分类名称" prop="categoryName">
-          <el-input v-model="ruleForm.categoryName" placeholder="" style="width: 100%;"/>
+          <el-input v-model="ruleForm.categoryName" placeholder="" />
         </el-form-item>
         <el-form-item label="所属车款" prop="mcSeriesModelId">
           <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable>
