@@ -35,8 +35,8 @@ const statusMap = {
 const pageSum = ref({"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0})
 const currentStatus = ref("-100")
 
-const shops = ref([])
-const shopMap = {}
+// const shops = ref([])
+// const shopMap = {}
 
 const saTypes = ref([])
 const saTypeMap = {}
@@ -44,10 +44,10 @@ const saTypeMap = {}
 
 const initData = async () => {
 
-  shops.value = (await listShop()).data
-  for (const o of shops.value) {
-    shopMap[o.id] = o
-  }
+  // shops.value = (await listShop()).data
+  // for (const o of shops.value) {
+  //   shopMap[o.id] = o
+  // }
 
   saTypes.value = (await listSaTypes()).data
   for (const o of saTypes.value) {
