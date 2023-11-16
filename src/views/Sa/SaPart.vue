@@ -121,7 +121,7 @@ onMounted(() => {
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
 
-      <el-table-column label="配件代码">
+      <el-table-column label="配件编号">
         <template #default="scope">
           <div>
             <span>{{ scope.row.part.partNumber }}</span>
