@@ -32,6 +32,9 @@ const rules = reactive({
   materialTypeIds: [
     {required: true, message: '请选择必传材料', trigger: 'change'}
   ],
+  duplicateClaim: [
+    {required: true, message: '请选择是否支持 单车重复申请', trigger: 'change'}
+  ],
 })
 
 const select = ref("first")
@@ -148,30 +151,16 @@ onMounted(() => {
 
       <div class="line">
         <el-form-item label="活动名称" prop="activityName">
-          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           <el-input v-model="ruleForm.activityName" placeholder="" style="width: 200px;"/>
         </el-form-item>
-
       </div>
 
       <div class="line">
         <el-form-item label="服务类型" prop="saTypeId">
-          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           <el-select v-model="ruleForm.saTypeId" placeholder="" style="width: 200px;">
             <el-option v-for="item in saTypes" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="所属车型" prop="mcSeriesModelId">
-          &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" @change="changeMcSeriesModelId"
-                     :disabled="ruleForm.id !=null && ruleForm.id > 0 "
-                     style="width: 200px;">
-            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-          </el-select>
-        </el-form-item>
-      </div>
-
-      <div class="line">
         <el-form-item label="有效期限（起）" prop="startDate">
           <el-date-picker
               v-model="ruleForm.startDate"
@@ -188,8 +177,24 @@ onMounted(() => {
         </el-form-item>
       </div>
 
+      <div class="line">
+        <el-form-item label="所属车型" prop="mcSeriesModelId">
+          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" @change="changeMcSeriesModelId"
+                     :disabled="ruleForm.id !=null && ruleForm.id > 0 "
+                     style="width: 200px;">
+            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="单车重复申请" prop="duplicateClaim">
+          &nbsp;&nbsp;&nbsp;
+          <el-select v-model="ruleForm.duplicateClaim" placeholder="" style="width: 200px;">
+            <el-option label="不支持" :value="false"/>
+            <el-option label="支持" :value="true"/>
+          </el-select>
+        </el-form-item>
+      </div>
+
       <el-form-item label="必传材料" prop="materialTypeIds">
-        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <el-checkbox-group v-model="ruleForm.materialTypeIds">
           <el-checkbox v-for="item in materialTypes" :key="item.id" :label="item.name"/>
         </el-checkbox-group>
