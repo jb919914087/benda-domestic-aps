@@ -127,7 +127,7 @@ onMounted(() => {
       <el-form-item>
         <el-button type="primary" icon="search" @click="search"  v-if="has(p.pageQuerySa)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQuerySa)">重置</el-button>
-        <el-button type="primary" icon="search" @click="createSa"v-if="has(p.updateSa)" >创建活动</el-button>
+        <el-button type="primary" icon="search" @click="createSa" v-if="has(p.updateSa)" >创建活动</el-button>
       </el-form-item>
     </el-form>
   </div>
