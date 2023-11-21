@@ -23,8 +23,8 @@ service.interceptors.request.use(
             text: 'Loading',
             background: 'rgba(0, 0, 0, 0.05)',
         })
-        config.headers["token"] = getToken(); // 让每个请求携带自定义token 请根据实际情况自行修改
-        // config.headers["token"] = getTokenFromUrl(); // 让每个请求携带自定义token 请根据实际情况自行修改
+        if (getToken()) config.headers["token"] = getToken(); // 让每个请求携带自定义token
+        if (getTokenFromUrl()) config.headers["token"] = getTokenFromUrl(); // 让每个请求携带自定义token
         return config;
     },
     (error) => {
