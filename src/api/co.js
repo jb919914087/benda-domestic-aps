@@ -30,21 +30,21 @@ export const getCoDto = async (params) => {
 }
 export const audit = async (params) => {
     return await request({
-        url: "/co/audit",
+        url: "/co/coAudit",
         method: "get",
         params,
     })
 }
 export const cancel = async (params) => {
     return await request({
-        url: "/co/cancel",
+        url: "/co/coCancel",
         method: "get",
         params,
     })
 }
 export const sign = async (params) => {
     return await request({
-        url: "/co/sign",
+        url: "/co/coSign",
         method: "get",
         params,
     })

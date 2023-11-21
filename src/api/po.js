@@ -46,21 +46,21 @@ export const exportPoShipmentDetails = async (params) => {
 }
 export const audit = async (params) => {
     return await request({
-        url: "/po/audit",
+        url: "/po/poAudit",
         method: "get",
         params,
     })
 }
 export const cancel = async (params) => {
     return await request({
-        url: "/po/cancel",
+        url: "/po/poCancel",
         method: "get",
         params,
     })
 }
 export const delivery = async (data) => {
     return await request({
-        url: "/po/delivery",
+        url: "/po/poDelivery",
         method: "post",
         data,
     })
