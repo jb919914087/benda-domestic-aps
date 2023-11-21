@@ -188,13 +188,13 @@ onMounted(() => {
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="search" @click="search">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button type="primary" icon="search" @click="exportExcel">导出</el-button>
+        <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryCo)">筛选</el-button>
+        <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryCo)">重置</el-button>
+        <el-button type="primary" icon="search" @click="exportExcel" v-if="has(p.exportCo)">导出</el-button>
       </el-form-item>
     </el-form>
   </div>
-  <div class="toolbar">
+  <div class="toolbar" v-if="has(p.pageQueryCo)">
     <el-form>
       <el-form-item label="">
         <el-button-group>
@@ -209,7 +209,7 @@ onMounted(() => {
       </el-form-item>
     </el-form>
   </div>
-  <div class="tablebar">
+  <div class="tablebar" v-if="has(p.pageQueryCo)">
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="索赔单号" prop="claimNumber"></el-table-column>
       <el-table-column label="车架号">
@@ -228,7 +228,7 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
-        <template #default="scope">
+        <template #default="scope" v-if="has(p.getCoDto)">
           <el-button size="small" @click="detailCo(scope.row)">详情</el-button>
         </template>
       </el-table-column>
@@ -236,7 +236,7 @@ onMounted(() => {
     </el-table>
   </div>
 
-  <div class="paging">
+  <div class="paging" v-if="has(p.pageQueryCo)">
     <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                    :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                    :total="paging.total"

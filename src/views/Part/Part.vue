@@ -289,7 +289,7 @@ export default {
       </el-form>
     </div>
     <template #footer>
-            <span class="dialog-footer">
+            <span class="dialog-footer"  v-if="has(p.updatePart)">
                 <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
                 <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
             </span>

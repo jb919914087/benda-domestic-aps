@@ -90,7 +90,7 @@ onMounted(() => {
 </script>
 <template>
 
-  <div class="elForm">
+  <div class="elForm"  v-if="has(p.getPoDto)">
     <el-form status-icon class="form">
       <el-form-item label="采购单号：">{{ poRef.orderNumber }}</el-form-item>
       <el-form-item label="状态：">{{ statusMap[poRef.status] }}</el-form-item>
@@ -102,19 +102,19 @@ onMounted(() => {
       <el-form-item label="备注：" class="remarks">{{ poRef.remarks }}</el-form-item>
     </el-form>
   </div>
-  <div class="paneTitle">
+  <div class="paneTitle"  v-if="has(p.getPoDto)">
     配件信息
   </div>
-  <PoPart ref="poPartRef"></PoPart>
+  <PoPart ref="poPartRef"  v-if="has(p.getPoDto)"></PoPart>
 
-  <blockquote v-show="poRef.status === 2 || poRef.status === 3 || poRef.status === 4 ">
+  <blockquote v-show="poRef.status === 2 || poRef.status === 3 || poRef.status === 4 "  v-if="has(p.getPoDto)">
     <div class="paneTitle">
       发货信息
     </div>
     <div class="searchbar" v-show="poRef.status === 2 || poRef.status === 3 ">
       <el-form :inline="true">
         <el-form-item>
-          <el-button type="primary" icon="Plus" @click="openDelivery">发货</el-button>
+          <el-button type="primary" icon="Plus" @click="openDelivery"  v-if="has(p.poDelivery)">发货</el-button>
         </el-form-item>
         <el-form-item>
           待发货：<span> {{ (poRef.quantity - poRef.shippedQuantity) || 0 }} </span>
@@ -126,9 +126,9 @@ onMounted(() => {
 
   <DoDelivery ref="poDoDeliveryRef" @refresh="initData"></DoDelivery>
 
-  <div class="dialog-footer" v-if="poRef.status === 1">
-    <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
-    <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
+  <div class="dialog-footer" v-show="poRef.status === 1"  v-if="has(p.getPoDto)">
+    <el-button icon="Check" @click="doAudit(true)" type="primary" v-if="has(p.poAudit)">通过</el-button>
+    <el-button icon="Close" @click="doAudit(false)" type="warning" v-if="has(p.poAudit)">拒绝</el-button>
   </div>
 
 </template>

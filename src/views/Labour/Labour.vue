@@ -205,7 +205,7 @@ export default {
     <template #footer>
             <span class="dialog-footer">
                 <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
-                <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
+                <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)" v-if="has(p.updateLabour)">提交</el-button>
             </span>
     </template>
   </el-dialog>

@@ -88,7 +88,7 @@ onMounted(() => {
 
 </script>
 <template>
-  <div class="searchbar">
+  <div class="searchbar" >
     <el-form ref="searchRef" :inline="true" :model="searchForm">
       <el-form-item label="工时名称" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="工时名称" style="width: 270px;"/>
@@ -99,14 +99,14 @@ onMounted(() => {
         </el-select>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="search" @click="search">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button type="primary" icon="search" @click="createLabour">添加工时</el-button>
+        <el-button type="primary" icon="search" @click="search"  v-if="has(p.pageQueryLabour)">筛选</el-button>
+        <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryLabour)">重置</el-button>
+        <el-button type="primary" icon="search" @click="createLabour" v-if="has(p.updateLabour)">添加工时</el-button>
       </el-form-item>
     </el-form>
   </div>
 
-  <div class="tablebar">
+  <div class="tablebar"  v-if="has(p.pageQueryLabour)">
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="工时名称">
         <template #default="scope">
@@ -128,12 +128,13 @@ onMounted(() => {
               active-color="#13ce66"
               inactive-color="#ff4949"
               @change="changeVisible(scope.row)"
+              :disabled="!has(p.updateLabour)"
           >
           </el-switch>
         </template>
       </el-table-column>
       <el-table-column label="操作">
-        <template #default="scope">
+        <template #default="scope"  v-if="has(p.updateLabour)">
           <el-button size="small" @click="editLabour(scope.row)">编辑</el-button>
           &nbsp;&nbsp;&nbsp;
           <el-button size="small" @click="delLabour(scope.row)">删除</el-button>
@@ -142,7 +143,7 @@ onMounted(() => {
     </el-table>
   </div>
 
-  <div class="paging">
+  <div class="paging" v-if="has(p.pageQueryLabour)">
     <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                    :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                    :total="paging.total"

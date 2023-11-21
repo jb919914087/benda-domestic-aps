@@ -97,7 +97,7 @@ export default {
     </div>
 
     <div class="dialog-footer" style="width: 100%; margin-top: 10px">
-      <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)">提交</el-button>
+      <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)"  v-if="has(p.updatePoShipment)">提交</el-button>
     </div>
 
   </el-dialog>

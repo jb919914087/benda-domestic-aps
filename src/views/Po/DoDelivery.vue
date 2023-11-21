@@ -103,7 +103,7 @@ export default {
 
 
     <div class="dialog-footer" style="width: 100%; margin-top: 10px">
-      <el-button type="primary" icon="Select" @click="confirmAdd">提交添加</el-button>
+      <el-button type="primary" icon="Select" @click="confirmAdd"  v-if="has(p.poDelivery)">提交添加</el-button>
     </div>
 
 

@@ -68,8 +68,8 @@ defineEmits(['refresh'])
         <template #default="scope">
           {{ scope.row.logisticsName }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           {{ scope.row.logisticsNumber }}&nbsp;&nbsp;&nbsp;&nbsp;
-          <el-button size="small" @click="updatePoShipmentDetails(scope.row)" v-if="scope.row.logisticsId">修改</el-button>
-          <el-button size="small" @click="updatePoShipmentDetails(scope.row)" v-else>填写</el-button>
+          <el-button size="small" @click="updatePoShipmentDetails(scope.row)" v-if="scope.row.logisticsId"   v-show="has(p.updatePoShipment)" >修改</el-button>
+          <el-button size="small" @click="updatePoShipmentDetails(scope.row)" v-else  v-show="has(p.updatePoShipment)" >填写</el-button>
         </template>
       </el-table-column>
       <el-table-column label="发货数量" prop="shippedQuantity"></el-table-column>
@@ -80,7 +80,7 @@ defineEmits(['refresh'])
         <template #default="scope">
           <el-button size="small" @click="openPoShipmentDetails(scope.row.id)">明细</el-button>
           &nbsp;&nbsp;&nbsp;&nbsp;
-          <el-button size="small" @click="doExportPoShipmentDetails(scope.row)">下载</el-button>
+          <el-button size="small" @click="doExportPoShipmentDetails(scope.row)"  v-if="has(p.exportPoShipmentDetails)">下载</el-button>
         </template>
       </el-table-column>
     </el-table>

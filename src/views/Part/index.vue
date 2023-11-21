@@ -137,14 +137,14 @@ onMounted(() => {
       </el-form-item>
 
       <el-form-item>
-        <el-button type="primary" icon="search" @click="search">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button type="primary" icon="search" @click="createPart">添加配件</el-button>
+        <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
+        <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
+        <el-button type="primary" icon="search" @click="createPart" v-if="has(p.updatePart)">添加配件</el-button>
       </el-form-item>
     </el-form>
   </div>
 
-  <div class="tablebar">
+  <div class="tablebar" v-if="has(p.pageQueryPart)">
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="配件名称" prop="partName">
       </el-table-column>
@@ -154,32 +154,33 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="分类">
         <template #default="scope">
-            {{ partCategoryMap[scope.row.categoryId].categoryName }}
+          {{ partCategoryMap[scope.row.categoryId].categoryName }}
         </template>
       </el-table-column>
       <el-table-column label="所属车型">
         <template #default="scope">
-            {{ mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId]?mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId].seriesModel :""}}
+          {{ mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId] ? mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId].seriesModel : "" }}
         </template>
       </el-table-column>
       <el-table-column label="类型">
         <template #default="scope">
-           {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : ""}}
+          {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}
         </template>
       </el-table-column>
       <el-table-column label="状态">
-        <template #default="scope">
+        <template #default="scope"  >
           <el-switch
               v-model="scope.row.status"
               active-color="#13ce66"
               inactive-color="#ff4949"
               @change="changeStatus(scope.row)"
+              :disabled="!has(p.updatePart)"
           >
           </el-switch>
         </template>
       </el-table-column>
       <el-table-column label="操作">
-        <template #default="scope">
+        <template #default="scope" v-if="has(p.updatePart)">
           <el-button size="small" @click="editPart(scope.row)">编辑</el-button>
           <br>
           <el-button size="small" @click="delPart(scope.row)">删除</el-button>
@@ -188,7 +189,7 @@ onMounted(() => {
     </el-table>
   </div>
 
-  <div class="paging">
+  <div class="paging" v-if="has(p.pageQueryPart)">
     <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                    :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                    :total="paging.total"

@@ -177,15 +177,15 @@ onMounted(() => {
         />
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" icon="search" @click="search">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
-        <el-button type="primary" icon="search" @click="exportExcel">导出</el-button>
+        <el-button type="primary" icon="search" @click="search"  v-if="has(p.pageQueryPo)">筛选</el-button>
+        <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPo)">重置</el-button>
+        <el-button type="primary" icon="search" @click="exportExcel" v-if="has(p.exportPo)">导出</el-button>
       </el-form-item>
     </el-form>
   </div>
   <div class="toolbar">
     <el-form>
-      <el-form-item label="">
+      <el-form-item label=""  v-if="has(p.pageQueryPo)">
         <el-button-group>
           <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
           <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
@@ -198,7 +198,7 @@ onMounted(() => {
       </el-form-item>
     </el-form>
   </div>
-  <div class="tablebar">
+  <div class="tablebar"  v-if="has(p.pageQueryPo)">
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="采购单号" prop="orderNumber"></el-table-column>
       <el-table-column label="采购门店">
@@ -217,15 +217,15 @@ onMounted(() => {
       <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button size="small" @click="detailPo(scope.row)">详情</el-button>
+          <el-button size="small" @click="detailPo(scope.row)"   v-if="has(p.getPoDto)">详情</el-button>
           &nbsp;&nbsp;&nbsp;
-          <el-button size="small" @click="cancelPo(scope.row)" v-if="scope.row.status === 1 || scope.row.status === 2">取消</el-button>
+          <el-button size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2"  v-if="has(p.poCancel)" >取消</el-button>
         </template>
       </el-table-column>
     </el-table>
   </div>
 
-  <div class="paging">
+  <div class="paging"  v-if="has(p.pageQueryPo)">
     <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                    :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                    :total="paging.total"

@@ -146,7 +146,7 @@ onMounted(() => {
 </script>
 <template>
 
-  <div class="elForm">
+  <div class="elForm"  v-if="has(p.updateSa)">
     <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
 
       <div class="line">
@@ -209,7 +209,7 @@ onMounted(() => {
     </el-form>
   </div>
 
-  <el-tabs type="card" v-model="select" style="width: 700px;">
+  <el-tabs type="card" v-model="select" style="width: 700px;"  v-if="has(p.updateSa)">
     <el-tab-pane label="适用配件" name="first">
       <SaPart ref="saPartRef" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
     </el-tab-pane>
@@ -227,7 +227,7 @@ onMounted(() => {
   </el-tabs>
 
   <div class="dialog-footer" style="width: 700px; margin-top: 10px">
-    <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)">提交保存</el-button>
+    <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)"  v-if="has(p.updateSa)">提交保存</el-button>
   </div>
 </template>
 <style lang="less" scoped>
