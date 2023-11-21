@@ -1,5 +1,6 @@
 import {login} from "@/api/login";
 import {getToken, setToken} from "@/utils/auth";
+import {useAppStore} from "@/Stores/App";
 
 /**
  * Parse the time to string
@@ -120,17 +121,23 @@ export const getUrlParam = (name) => {
 
 export const getTokenFromUrl = () => {
     let token = getUrlParam("token");
-    if (token !== getToken()) {
+    if (token !== getToken() && autologinCount === 0) {
+        const store = useAppStore()
+        store.setIndms(true)
         autologin()
     }
     return token;
 };
 
+
 /**
  * 自动登录，适配dms
  */
+let autologinCount = 0
 export const autologin = () => {
-    localStorage.setItem('indms', false)
+    autologinCount++
+    const store = useAppStore()
+    store.setIndms(false)
     const url = window.location.href
     setTimeout(async () => {
         const token = getUrlParam("token")
@@ -143,11 +150,9 @@ export const autologin = () => {
             localStorage.setItem('advisor', JSON.stringify(data.advisor))
             localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
             localStorage.setItem('permissions', JSON.stringify(data.permissions))
-            localStorage.setItem('indms', true)
-            localStorage.setItem('indms', true)
-            localStorage.setItem('indms', true)
-            localStorage.setItem('indms', true)
+            store.setIndms(true)
             window.location.href = url
+
         }
     }, 100)
 }

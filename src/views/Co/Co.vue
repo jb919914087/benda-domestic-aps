@@ -207,12 +207,12 @@ onMounted(() => {
     </el-tab-pane>
   </el-tabs>
 
-  <div class="dialog-footer" v-if="coDtoRef.co.status === 1" v-if="has(p.coAudit)">
+  <div class="dialog-footer" v-if="coDtoRef.co.status === 1" v-show="has(p.coAudit)">
     <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
   </div>
 
-  <div class="dialog-footer" v-if="coDtoRef.co.status === 2" v-if="has(p.coSign)">
+  <div class="dialog-footer" v-if="coDtoRef.co.status === 2" v-show="has(p.coSign)">
     <el-button icon="Check" @click="doSign(true)" type="primary">签收</el-button>
     <el-button icon="Close" @click="doSign(false)" type="warning">配件不齐，拒绝签收</el-button>
   </div>

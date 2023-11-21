@@ -68,7 +68,8 @@ const handleLogin = (formEl) => {
         password: md5(loginForm.password)
       })
       setToken(data.token)
-      localStorage.setItem('indms', false)
+      const store = useAppStore()
+      store.setIndms(false)
       localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
       localStorage.setItem('permissions', JSON.stringify(data.permissions))
       ElMessage.success('登录成功')
@@ -125,7 +126,8 @@ const handleLoginByPhone = (formEl) => {
         code: loginPhoneForm.code,
       })
       setToken(data.token)
-      localStorage.setItem('indms', false)
+      const store = useAppStore()
+      store.setIndms(false)
       localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
       localStorage.setItem('loginShop', JSON.stringify(data.shop))
       localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
@@ -179,6 +181,7 @@ const handleWatchEnter = (e) => {
 }
 
 import {onMounted} from 'vue'
+import {useAppStore} from "@/Stores/App";
 
 onMounted(() => {
   document.addEventListener('keydown', handleWatchEnter);

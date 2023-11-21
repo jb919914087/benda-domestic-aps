@@ -2,10 +2,11 @@
 import Header from './Components/Header.vue'
 import Aside from './Components/Aside.vue'
 import Main from './Components/Main.vue'
-import {ref} from "vue";
+import {computed, ref} from "vue";
+import {useAppStore} from "@/Stores/App";
 
 const indms = ref()
-indms.value = localStorage.getItem('indms')+"" === "true"
+indms.value = computed(() => useAppStore().indms)
 </script>
 <template>
   <el-container>
