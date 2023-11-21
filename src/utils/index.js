@@ -121,10 +121,12 @@ export const getUrlParam = (name) => {
 
 export const getTokenFromUrl = () => {
     let token = getUrlParam("token");
-    if (token !== getToken() && autologinCount === 0) {
+    if (token) {
         const store = useAppStore()
         store.setIndms(true)
-        autologin()
+        if (token !== getToken() && autologinCount === 0) {
+            autologin()
+        }
     }
     return token;
 };
@@ -136,8 +138,13 @@ export const getTokenFromUrl = () => {
 let autologinCount = 0
 export const autologin = () => {
     autologinCount++
-    const store = useAppStore()
-    store.setIndms(false)
+    let token = getUrlParam("token");
+    if (token) {
+        const store = useAppStore()
+        store.setIndms(true)
+    }
+
+
     const url = window.location.href
     setTimeout(async () => {
         const token = getUrlParam("token")
