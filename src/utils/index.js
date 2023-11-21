@@ -116,6 +116,10 @@ export const getUrlParam = (name) => {
   return null
 }
 
+export const getTokenFromUrl = () => {
+  return getUrlParam("token");
+};
+
 /**
  * 自动登录，适配dms
  */

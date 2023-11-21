@@ -1,177 +1,129 @@
 import {permissions} from "@/utils/auth";
 
 export const Constants = {
-    MotorcycleSeries_HQ500: "黑旗500",
-    MotorcycleSeries_JJL450: "金吉拉450",
-    MotorcycleSeries_NPL450: "拿破仑450"
-}
-export const desc = (order) => {
-    function t(s) {
-        return s ? '-' + s : ''
-    }
 
-    return order.motorcycleModel + t(order.motorcycleType) + t(order.motorcycleColor) + t(order.motorcycleConfig)
-}
-export const descColor = (order) => {
-    function t(s) {
-        return s ? '-' + s : ''
-    }
-
-    return order.motorcycleModel + t(order.motorcycleType) + t(order.motorcycleColor)
-}
-export const descType = (order) => {
-    function t(s) {
-        return s ? '-' + s : ''
-    }
-
-    return order.motorcycleModel + t(order.motorcycleType)
 }
 
 export const PermissionConstants = {
-    /**
-     * 查看（presale:order:view）
-     */
-    OrderView: "userOrders:order:view",
-    /**
-     * 创建（presale:drive:create）
-     */
-    OrderCreate: "userOrders:order:create",
+    /**理赔-理赔单列表查询*/
+    pageQueryCo  : "service:co:pageQueryCo" ,
 
-    /**
-     * 查看（presale:drive:qeury）
-     */
-    OrderQuery: "userOrders:order:qeury",
+    /**理赔-审核*/
+    coAudit  : "service:co:coAudit" ,
 
-    /**
-     * 通知锁单（presale:order:locknotify）
-     */
-    OrderLockNotify: "userOrders:order:locknotify",
-    /**
-     * 批量出厂（presale:order:batchexfactory）
-     */
-    OrderBatchExfactory: "userOrders:order:batchexfactory",
-    /**
-     * 导出（presale:order:export）
-     */
-    OrderExport: "userOrders:order:export",
-    /**
-     * 取消订单（presale:order:cancel）
-     */
-    OrderCancel: "userOrders:order:cancel",
+    /**理赔-取消*/
+    coCancel  : "service:co:coCancel" ,
 
-    /**
-     * 修改配置（presale:order:updateconfig）
-     */
-    OrderUpdateConfig: "userOrders:order:updateconfig",
+    /**理赔-理赔单导出*/
+    exportCo  : "service:co:exportCo" ,
 
-    /**
-     * 修改门店（presale:order:updateshop）
-     */
-    OrderUpdateShop: "userOrders:order:updateshop",
-    /**
-     * 交付（presale:order:delivery）
-     */
-    OrderDelivery: "userOrders:order:delivery",
+    /**理赔-签收*/
+    coSign  : "service:co:coSign" ,
 
-    /**
-     * 出厂（presale:order:exfactory）
-     */
-    OrderExfactory: "userOrders:order:exfactory",
+    /**理赔-理赔单详情*/
+    getCoDto  : "service:co:getCoDto" ,
 
+    /**理赔-是否可以提交理赔单据*/
+    submitCan  : "service:co:submitCan" ,
 
-    /**
-     *
-     根据来源筛选(presale:order:queryBySource）+
-     */
-    OrderQueryBySource: "userOrders:order:queryBySource",
+    /**理赔-我的理赔单列表查询*/
+    pageQueryMyCo  : "service:co:pageQueryMyCo" ,
 
-    /**
-     *
-     根据省份筛选（presale:order:queryByProvince）+
-     */
-    OrderQueryByProvince: "userOrders:order:queryByProvince",
+    /**理赔-车架号查询*/
+    pageQueryVin  : "service:co:pageQueryVin" ,
 
-    /**
-     *
-     根据门店筛选(原来只有平台和经销商角色有权限)（presale:order:queryByShop）+
-     */
-    OrderQueryByShop: "userOrders:order:queryByShop",
+    /**理赔-活动配件查询*/
+    pageQuerySaPart  : "service:co:pageQuerySaPart" ,
 
-    /**
-     根据服务顾问筛选(原来只有店铺角色有权限)（presale:order:queryByAdvisor）+
-     *
-     */
-    OrderQueryByAdvisor: "userOrders:order:queryByAdvisor",
+    /**理赔-提交理赔单据*/
+    submitCoDto  : "service:co:submitCoDto" ,
 
-    /**
-     根据预售编号筛选(原来只有平台角色有权限)（presale:order:queryByPreSaleCode）+
-     *
-     */
-    OrderQueryByPreSaleCode: "userOrders:order:queryByPreSaleCode",
+    /**理赔-物流：增加、更新、软删除*/
+    updateShipment  : "service:co:updateShipment" ,
 
-    /**
-     *
-     根据车系筛选(原来只有平台 店铺 经销商 顾问  角色有权限)（presale:order:queryByMotorcycleSeries）+
-     */
-    OrderQueryByMotorcycleSeries: "userOrders:order:queryByMotorcycleSeries",
+    /**理赔-理赔单列表查询*/
+    pageSumCo  : "service:co:pageSumCo" ,
 
-    /**
-     根据可否锁单筛选(原来只有平台   角色有权限)（presale:order:queryByLockStatus）+
-     *
-     */
-    OrderQueryByLockStatus: "userOrders:order:queryByLockStatus",
+    /**理赔-我的理赔单详情*/
+    getMyCoDto  : "service:co:getMyCoDto" ,
 
-    /**
-     *
-     根据openId筛选(原来只有平台   角色有权限)（presale:order:queryByOpenId）+
-     */
-    OrderQueryByOpenId: "userOrders:order:queryByOpenId",
+    /**理赔-活动工时查询*/
+    pageQuerySaLabour  : "service:co:pageQuerySaLabour" ,
 
-    /**
-     *
-     根据支付时间筛选(原来只有平台   角色有权限)（presale:order:queryByPayTime）+
-     */
-    OrderQueryByPayTime: "userOrders:order:queryByPayTime",
+    /**工时-工时明细：增加、更新、软删除*/
+    updateLabourDetial  : "service:labour:updateLabourDetial" ,
 
-    /**
-     *
-     根据锁单时间筛选(原来只有平台   角色有权限)（presale:order:queryByLockTime）+
-     */
-    OrderQueryByLockTime: "userOrders:order:queryByLockTime",
+    /**工时-工时明细获取*/
+    getLabourDetailList  : "service:labour:getLabourDetailList" ,
 
-    /**
-     *
-     根据创建时间筛选(原来只有平台   角色有权限)（presale:order:queryByCreateTime）+
-     */
+    /**工时-工时列表查询*/
+    pageQueryLabour  : "service:labour:pageQueryLabour" ,
 
-    OrderQueryByCreateTime: "userOrders:order:queryByCreateTime",
+    /**工时-工时更新：增加、更新、软删除*/
+    updateLabour  : "service:labour:updateLabour" ,
 
-    /**
-     *
-     根据交付时间筛选presale:order:queryByDeliveryTime）+
-     */
+    /**配件-配件分类：增加、更新、软删除*/
+    updatePartCategory  : "service:part:updatePartCategory" ,
 
-    OrderQueryByDeliveryTime: "userOrders:order:queryByDeliveryTime",
+    /**配件-配件分类列表查询*/
+    pageQueryPartCategory  : "service:part:pageQueryPartCategory" ,
 
-    /**
-     * 根据是否精确筛选(原来只有客服   角色有权限)（presale:order:queryByEqualMatch）+
-     */
-    OrderQueryByEqualMatch: "userOrders:order:queryByEqualMatch",
+    /**配件-配件：增加、更新、软删除*/
+    updatePart  : "service:part:updatePart" ,
 
-    /**
-     * 查看手机号（presale:drive:query）
-     */
-    DriveQuery: "userOrders:drive:qeury",
-    /**
-     * 查看手机号（presale:drive:phone）
-     */
-    DrivePhone: "userOrders:drive:phone",
-    /**
-     *
-     根据门店筛选(原来只有平台和经销商角色有权限)（presale:drive:queryByShop）+
-     */
-    DriveQueryByShop: "userOrders:drive:queryByShop",
+    /**配件-配件列表查询*/
+    pageQueryPart  : "service:part:pageQueryPart" ,
 
+    /**采购-采购单物流单发货列表*/
+    getPoShipmentDetails  : "service:po:getPoShipmentDetails" ,
+
+    /**采购-采购单发货明细导出*/
+    exportPoShipmentDetails  : "service:po:exportPoShipmentDetails" ,
+
+    /**采购-采购单数量查询*/
+    pageSumPo  : "service:po:pageSumPo" ,
+
+    /**采购-我的采购单列表*/
+    myPos  : "service:po:myPos" ,
+
+    /**采购-发货*/
+    poDelivery  : "service:po:poDelivery" ,
+
+    /**采购-更新物流单号*/
+    updatePoShipment  : "service:po:updatePoShipment" ,
+
+    /**采购-审核*/
+    poAudit  : "service:po:poAudit" ,
+
+    /**采购-采购详情获取*/
+    getPoDto  : "service:po:getPoDto" ,
+
+    /**采购-取消*/
+    poCancel  : "service:po:poCancel" ,
+
+    /**采购-采购单导出*/
+    exportPo  : "service:po:exportPo" ,
+
+    /**采购-采购列表查询*/
+    pageQueryPo  : "service:po:pageQueryPo" ,
+
+    /**采购-我的采购单物流单发货列表*/
+    myPoShipmentDetails  : "service:po:myPoShipmentDetails" ,
+
+    /**活动-工时详情列表查询*/
+    pageQueryLabourDetailDtos  : "service:sa:pageQueryLabourDetailDtos" ,
+
+    /**活动-配件详情列表查询*/
+    pageQueryPartDtos  : "service:sa:pageQueryPartDtos" ,
+
+    /**活动-活动列表查询*/
+    pageQuerySa  : "service:sa:pageQuerySa" ,
+
+    /**活动-活动：增加、更新、软删除*/
+    updateSa  : "service:sa:updateSa" ,
+
+    /**活动-活动详情获取*/
+    getSaDto  : "service:sa:getSaDto" ,
 
 }
 export const hasPermission = (p) => {
