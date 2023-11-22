@@ -42,7 +42,9 @@ defineExpose({
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
-      <el-table-column label="索赔提交时间" prop="applicationTime"></el-table-column>
+      <el-table-column label="索赔提交时间" prop="applicationTime">
+        <template #default="scope">{{ scope.row.applicationTime.replaceAll("T"," ")}}  </template>
+      </el-table-column>
       <el-table-column label="索赔单号">
         <template #default="scope">
           {{scope.row.claimNumber}} &nbsp;&nbsp;&nbsp;&nbsp;<el-button size="small" @click="detailCo(scope.row)">详情</el-button>
