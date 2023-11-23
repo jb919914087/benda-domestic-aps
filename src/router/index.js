@@ -16,28 +16,28 @@ export const routes = [
     {
         path: '/',
         name: '',
-        redirect: '/PartCategory',
+        redirect: '/partCategory',
         component: Layout,
         meta: {title: '配件管理', icon: 'Menu'},
         children: [
             {
-                path: 'PartCategory',
-                name: 'PartCategory',
+                path: 'partCategory',
+                name: 'partCategory',
                 component: () => import('../views/PartCategory/index.vue'),
                 meta: {title: '配件分类', icon: 'Help'}
             }, {
-                path: 'Part',
-                name: 'Part',
+                path: 'part',
+                name: 'part',
                 component: () => import('../views/Part/index.vue'),
                 meta: {title: '配件列表', icon: 'Help'}
             }, {
-                path: 'Po',
-                name: 'Po',
+                path: 'po',
+                name: 'po',
                 component: () => import('../views/Po/index.vue'),
                 meta: {title: '配件订单', icon: 'Help'}
             }, {
-                path: 'DetailPo',
-                name: 'DetailPo',
+                path: 'detailPo',
+                name: 'detailPo',
                 hidden: true,
                 component: () => import('../views/Po/Po.vue'),
                 meta: {title: '采购单详情', icon: 'Help'}
@@ -47,40 +47,40 @@ export const routes = [
     {
         path: '/',
         name: '',
-        redirect: '/Labour',
+        redirect: '/labour',
         component: Layout,
         meta: {title: '售后管理', icon: 'Menu'},
         children: [
             {
-                path: 'Labour',
-                name: 'Labour',
+                path: 'labour',
+                name: 'labour',
                 component: () => import('../views/Labour/index.vue'),
                 meta: {title: '工时配置', icon: 'Help'}
             }, {
-                path: 'Sa',
-                name: 'Sa',
+                path: 'sa',
+                name: 'sa',
                 component: () => import('../views/Sa/index.vue'),
                 meta: {title: '活动管理', icon: 'Help'}
             }, {
-                path: 'CreateSa',
-                name: 'CreateSa',
+                path: 'createSa',
+                name: 'createSa',
                 hidden: true,
                 component: () => import('../views/Sa/Sa.vue'),
                 meta: {title: '添加活动', icon: 'Help'}
             }, {
-                path: 'EditeSa',
-                name: 'EditeSa',
+                path: 'editeSa',
+                name: 'editeSa',
                 hidden: true,
                 component: () => import('../views/Sa/Sa.vue'),
                 meta: {title: '编辑活动', icon: 'Help'}
             }, {
-                path: 'Co',
-                name: 'Co',
+                path: 'co',
+                name: 'co',
                 component: () => import('../views/Co/index.vue'),
                 meta: {title: '索赔订单', icon: 'Help'}
             }, {
-                path: 'DetailCo',
-                name: 'DetailCo',
+                path: 'detailCo',
+                name: 'detailCo',
                 hidden: true,
                 component: () => import('../views/Co/Co.vue'),
                 meta: {title: '订单详情', icon: 'Help'}

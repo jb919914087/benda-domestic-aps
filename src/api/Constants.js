@@ -67,52 +67,52 @@ export const PermissionConstants = {
     updateLabour  : "service:labour:updateLabour" ,
 
     /**配件-配件分类：增加、更新、软删除*/
-    updatePartCategory  : "service:part:updatePartCategory" ,
+    updatePartCategory  : "accessory:part:updatePartCategory" ,
 
     /**配件-配件分类列表查询*/
-    pageQueryPartCategory  : "service:part:pageQueryPartCategory" ,
+    pageQueryPartCategory  : "accessory:part:pageQueryPartCategory" ,
 
     /**配件-配件：增加、更新、软删除*/
-    updatePart  : "service:part:updatePart" ,
+    updatePart  : "accessory:part:updatePart" ,
 
     /**配件-配件列表查询*/
-    pageQueryPart  : "service:part:pageQueryPart" ,
+    pageQueryPart  : "accessory:part:pageQueryPart" ,
 
     /**配件-配件单物流单发货列表*/
-    getPoShipmentDetails  : "service:po:getPoShipmentDetails" ,
+    getPoShipmentDetails  : "accessory:po:getPoShipmentDetails" ,
 
     /**配件-配件单发货明细导出*/
-    exportPoShipmentDetails  : "service:po:exportPoShipmentDetails" ,
+    exportPoShipmentDetails  : "accessory:po:exportPoShipmentDetails" ,
 
     /**配件-配件单数量查询*/
-    pageSumPo  : "service:po:pageSumPo" ,
+    pageSumPo  : "accessory:po:pageSumPo" ,
 
     /**配件-我的配件单列表*/
-    myPos  : "service:po:myPos" ,
+    myPos  : "accessory:po:myPos" ,
 
     /**配件-发货*/
-    poDelivery  : "service:po:poDelivery" ,
+    poDelivery  : "accessory:po:poDelivery" ,
 
     /**配件-更新物流单号*/
-    updatePoShipment  : "service:po:updatePoShipment" ,
+    updatePoShipment  : "accessory:po:updatePoShipment" ,
 
     /**配件-审核*/
-    poAudit  : "service:po:poAudit" ,
+    poAudit  : "accessory:po:poAudit" ,
 
     /**配件-配件详情获取*/
-    getPoDto  : "service:po:getPoDto" ,
+    getPoDto  : "accessory:po:getPoDto" ,
 
     /**配件-取消*/
-    poCancel  : "service:po:poCancel" ,
+    poCancel  : "accessory:po:poCancel" ,
 
     /**配件-配件单导出*/
-    exportPo  : "service:po:exportPo" ,
+    exportPo  : "accessory:po:exportPo" ,
 
     /**配件-配件列表查询*/
-    pageQueryPo  : "service:po:pageQueryPo" ,
+    pageQueryPo  : "accessory:po:pageQueryPo" ,
 
     /**配件-我的配件单物流单发货列表*/
-    myPoShipmentDetails  : "service:po:myPoShipmentDetails" ,
+    myPoShipmentDetails  : "accessory:po:myPoShipmentDetails" ,
 
     /**活动-工时详情列表查询*/
     pageQueryLabourDetailDtos  : "service:sa:pageQueryLabourDetailDtos" ,

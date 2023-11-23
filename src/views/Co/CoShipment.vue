@@ -27,7 +27,9 @@ defineExpose({setTableData})
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
-      <el-table-column label="提交时间" prop="shipmentTime"></el-table-column>
+      <el-table-column label="提交时间" prop="shipmentTime">
+        <template #default="scope">{{ scope.row.shipmentTime.replaceAll("T"," ")}}  </template>
+      </el-table-column>
       <el-table-column label="物流公司" prop="logisticsName"></el-table-column>
       <el-table-column label="物流单号" prop="logisticsNumber"></el-table-column>
       <el-table-column label="备注" prop="remarks"></el-table-column>
