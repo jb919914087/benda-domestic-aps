@@ -49,3 +49,10 @@ export const sign = async (params) => {
         params,
     })
 }
+export const updateWarrantyDate = async (params) => {
+    return await request({
+        url: "/co/updateWarrantyDate",
+        method: "get",
+        params,
+    })
+}

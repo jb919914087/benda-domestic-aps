@@ -5,6 +5,10 @@ export const Constants = {
 }
 
 export const PermissionConstants = {
+
+    /**理赔-更新三包时间*/
+    updateWarrantyDate  : "service:co:updateWarrantyDate" ,
+
     /**理赔-理赔单列表查询*/
     pageQueryCo  : "service:co:pageQueryCo" ,
 
@@ -74,40 +78,40 @@ export const PermissionConstants = {
     /**配件-配件列表查询*/
     pageQueryPart  : "service:part:pageQueryPart" ,
 
-    /**采购-采购单物流单发货列表*/
+    /**配件-配件单物流单发货列表*/
     getPoShipmentDetails  : "service:po:getPoShipmentDetails" ,
 
-    /**采购-采购单发货明细导出*/
+    /**配件-配件单发货明细导出*/
     exportPoShipmentDetails  : "service:po:exportPoShipmentDetails" ,
 
-    /**采购-采购单数量查询*/
+    /**配件-配件单数量查询*/
     pageSumPo  : "service:po:pageSumPo" ,
 
-    /**采购-我的采购单列表*/
+    /**配件-我的配件单列表*/
     myPos  : "service:po:myPos" ,
 
-    /**采购-发货*/
+    /**配件-发货*/
     poDelivery  : "service:po:poDelivery" ,
 
-    /**采购-更新物流单号*/
+    /**配件-更新物流单号*/
     updatePoShipment  : "service:po:updatePoShipment" ,
 
-    /**采购-审核*/
+    /**配件-审核*/
     poAudit  : "service:po:poAudit" ,
 
-    /**采购-采购详情获取*/
+    /**配件-配件详情获取*/
     getPoDto  : "service:po:getPoDto" ,
 
-    /**采购-取消*/
+    /**配件-取消*/
     poCancel  : "service:po:poCancel" ,
 
-    /**采购-采购单导出*/
+    /**配件-配件单导出*/
     exportPo  : "service:po:exportPo" ,
 
-    /**采购-采购列表查询*/
+    /**配件-配件列表查询*/
     pageQueryPo  : "service:po:pageQueryPo" ,
 
-    /**采购-我的采购单物流单发货列表*/
+    /**配件-我的配件单物流单发货列表*/
     myPoShipmentDetails  : "service:po:myPoShipmentDetails" ,
 
     /**活动-工时详情列表查询*/
