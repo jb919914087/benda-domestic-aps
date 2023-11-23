@@ -144,7 +144,6 @@ export const autologin = () => {
         store.setIndms(true)
     }
 
-
     const url = window.location.href
     setTimeout(async () => {
         const token = getUrlParam("token")
@@ -157,6 +156,7 @@ export const autologin = () => {
             localStorage.setItem('advisor', JSON.stringify(data.advisor))
             localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
             localStorage.setItem('permissions', JSON.stringify(data.permissions))
+            const store = useAppStore()
             store.setIndms(true)
             window.location.href = url
 
