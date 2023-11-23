@@ -2,13 +2,13 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {cancel, exportPo, pageQueryPo, pageSumPo} from "@/api/po";
-import {useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {listShop} from "@/api/dict";
 import {parseTime} from "@/utils";
 
 
 const router = useRouter()
-
+const route = useRoute()
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
 const searchRef = ref(null)
@@ -128,7 +128,8 @@ const detailPo = (m) => {
   router.push({
     path: "/DetailPo",
     query: {
-      id: m.id
+      id: m.id,
+      token: route.query.token
     }
   })
 }

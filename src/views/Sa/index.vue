@@ -2,11 +2,12 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {pageQuerySa, updateSa} from "@/api/sa";
-import {useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {listMcSeriesModels, listSaTypes} from "@/api/dict";
 
 
 const router = useRouter()
+const route = useRoute()
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
@@ -72,7 +73,8 @@ const editSa = (m) => {
   router.push({
     path: "/EditeSa",
     query: {
-      id: m.id
+      id: m.id,
+      token: route.query.token
     }
   })
 }
