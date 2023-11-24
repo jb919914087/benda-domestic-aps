@@ -169,7 +169,8 @@ onMounted(() => {
       <el-form-item label="售出门店：">{{ coDtoRef.co.sellingStoreName }}</el-form-item>
       <el-form-item label="三包有效期：" class="grid2">
         {{ (coDtoRef.co.warrantyStartDate + "").substring(0, 10) }}&nbsp;至&nbsp;{{ (coDtoRef.co.warrantyEndDate + "").substring(0, 10) }}
-        &nbsp;&nbsp;&nbsp;&nbsp;<a :href="coDtoRef.co.invoiceImageUrl" target="_blank" style="color: #3a8ee6">查看发票</a>
+        &nbsp;&nbsp;&nbsp;&nbsp;<a :href="coDtoRef.co.invoiceImageUrl" target="_blank" style="color: #3a8ee6" v-if="coDtoRef.co.invoiceImageUrl">查看发票</a>
+        &nbsp;&nbsp;&nbsp;&nbsp;<span v-else>没有发票</span>
         &nbsp;&nbsp;&nbsp;&nbsp;<el-button size="small" @click="openWarrantyDate()"  v-if="has(p.updateWarrantyDate)">修改</el-button>
       </el-form-item>
 
