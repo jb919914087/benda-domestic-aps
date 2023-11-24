@@ -2,9 +2,6 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
-import {exportPoShipmentDetails, getPoShipmentDetails} from "@/api/po";
-import DoLogistics from "@/views/Po/DoLogistics.vue";
-import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 
 const router = useRouter()
 
