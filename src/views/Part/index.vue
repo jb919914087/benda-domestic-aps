@@ -146,12 +146,9 @@ onMounted(() => {
 
   <div class="tablebar" v-if="has(p.pageQueryPart)">
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="配件名称" prop="partName">
-      </el-table-column>
-      <el-table-column label="配件编号" prop="partNumber">
-      </el-table-column>
-      <el-table-column label="单价" prop="purchasePriceCny">
-      </el-table-column>
+      <el-table-column label="配件名称" prop="partName"></el-table-column>
+      <el-table-column label="配件编号" prop="partNumber"></el-table-column>
+      <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
       <el-table-column label="分类">
         <template #default="scope">
           {{ partCategoryMap[scope.row.categoryId].categoryName }}
@@ -167,8 +164,9 @@ onMounted(() => {
           {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}
         </template>
       </el-table-column>
+      <el-table-column label="图解序号" prop="diagramNum"></el-table-column>
       <el-table-column label="状态">
-        <template #default="scope"  >
+        <template #default="scope">
           <el-switch
               v-model="scope.row.status"
               active-color="#13ce66"

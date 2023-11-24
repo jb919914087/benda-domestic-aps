@@ -182,11 +182,16 @@ export default {
           </el-form-item>
         </div>
 
-        <el-form-item label="配件类型:" prop="partTypeId">
-          <el-select v-model="ruleForm.partTypeId" placeholder="请选择" clearable filterable>
-            <el-option v-for="item in partTypes" :key="item.id" :label="item.name" :value="item.id"/>
-          </el-select>
-        </el-form-item>
+        <div class="line">
+          <el-form-item label="配件类型:" prop="partTypeId">
+            <el-select v-model="ruleForm.partTypeId" placeholder="请选择" clearable filterable>
+              <el-option v-for="item in partTypes" :key="item.id" :label="item.name" :value="item.id"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="图解序号:" prop="partTypeId">
+            <el-input v-model="ruleForm.diagramNum" placeholder="请输入" style="width: 100%;"/>
+          </el-form-item>
+        </div>
 
         <el-form-item label="主图列表:" prop="mainImageList">
           <el-upload
@@ -289,7 +294,7 @@ export default {
       </el-form>
     </div>
     <template #footer>
-            <span class="dialog-footer"  v-if="has(p.updatePart)">
+            <span class="dialog-footer" v-if="has(p.updatePart)">
                 <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
                 <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
             </span>
