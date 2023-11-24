@@ -190,8 +190,8 @@ export default {
               <el-option v-for="item in partTypes" :key="item.id" :label="item.name" :value="item.id"/>
             </el-select>
           </el-form-item>
-          <div class="unit">&nbsp;&nbsp;&nbsp;</div>
-          <el-form-item label="图解序号:" prop="partTypeId">
+          <div class="unit">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+          <el-form-item label="图解序号:" prop="">
             <el-input v-model="ruleForm.diagramNum" placeholder="请输入"/>
           </el-form-item>
         </div>
