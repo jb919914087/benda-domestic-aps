@@ -4,8 +4,10 @@ import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {pageQueryPartCategory, updatePart} from "@/api/part";
 import {getImageList, needSubmitFile, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
+import {Select} from "@element-plus/icons-vue";
 
 export default {
+  components: {Select},
   props: ['showDialog'],
   emits: ['update:showDialog', 'refresh'],
   setup(props, {emit}) {
@@ -174,11 +176,11 @@ export default {
 
         <div class="line">
           <el-form-item label="配件名称:" prop="partName">
-            <el-input v-model="ruleForm.partName" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.partName" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="配件编号:" prop="partNumber">
-            <el-input v-model="ruleForm.partNumber" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.partNumber" placeholder="请输入"/>
           </el-form-item>
         </div>
 
@@ -188,8 +190,9 @@ export default {
               <el-option v-for="item in partTypes" :key="item.id" :label="item.name" :value="item.id"/>
             </el-select>
           </el-form-item>
+          <div class="unit">&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="图解序号:" prop="partTypeId">
-            <el-input v-model="ruleForm.diagramNum" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.diagramNum" placeholder="请输入"/>
           </el-form-item>
         </div>
 
@@ -231,33 +234,33 @@ export default {
 
         <div class="line">
           <el-form-item label="&nbsp;&nbsp;保修期限:" prop="warrantyDurationMonths">
-            <el-input v-model="ruleForm.warrantyDurationMonths" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.warrantyDurationMonths" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;个月 &nbsp;&nbsp;</div>
           <el-form-item label="保修里程:" prop="warrantyMileageKm">
-            <el-input v-model="ruleForm.warrantyMileageKm" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.warrantyMileageKm" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;km</div>
         </div>
 
         <div class="line">
           <el-form-item label="采购单价:" prop="purchasePriceCny">
-            <el-input v-model="ruleForm.purchasePriceCny" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.purchasePriceCny" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;元&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="&nbsp;&nbsp;&nbsp;零售价:" prop="retailPriceCny">
-            <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;元</div>
         </div>
 
         <div class="line">
           <el-form-item label="最小采购量:" prop="purchasePriceCny">
-            <el-input v-model="ruleForm.minPurchaseQuantity" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.minPurchaseQuantity" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;个&nbsp;&nbsp;</div>
           <el-form-item label="最大采购量:" prop="maxPurchaseQuantity">
-            <el-input v-model="ruleForm.maxPurchaseQuantity" placeholder="请输入" style="width: 100%;"/>
+            <el-input v-model="ruleForm.maxPurchaseQuantity" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;个</div>
         </div>
@@ -314,5 +317,13 @@ export default {
 
 .line .unit {
   margin-bottom: 18px;
+}
+
+.el-select {
+  width: 200px;
+}
+
+.el-input {
+  width: 200px;
 }
 </style>
