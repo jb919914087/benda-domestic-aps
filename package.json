@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build-test": "vite build --mode test ",
+    "build-online": "vite build --mode online",
     "preview": "vite preview"
   },
   "dependencies": {

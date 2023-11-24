@@ -1,5 +1,5 @@
 
-call npm run build
+call npm run build-test
 
 ssh root@47.99.41.98  "echo clear ; rm -rf /usr/local/nginx/html/webServiceTest/; mkdir /usr/local/nginx/html/webServiceTest/; ls -l /usr/local/nginx/html/webServiceTest/"
 scp  -r  dist/* root@47.99.41.98:/usr/local/nginx/html/webServiceTest/
