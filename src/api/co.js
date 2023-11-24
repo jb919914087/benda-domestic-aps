@@ -19,6 +19,7 @@ export const exportCo = async (params) => {
         url: "/co/exportCo",
         method: "get",
         params,
+        responseType: 'blob'
     })
 }
 export const getCoDto = async (params) => {

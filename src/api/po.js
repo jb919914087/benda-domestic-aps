@@ -21,6 +21,7 @@ export const exportPo = async (params) => {
         url: "/po/exportPo",
         method: "get",
         params,
+        responseType: 'blob'
     })
 }
 export const getPoDto = async (params) => {
@@ -42,6 +43,7 @@ export const exportPoShipmentDetails = async (params) => {
         url: "/po/exportPoShipmentDetails",
         method: "get",
         params,
+        responseType: 'blob'
     })
 }
 export const audit = async (params) => {
