@@ -196,11 +196,11 @@ onMounted(() => {
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
       <el-form-item label="车架号" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
+        <el-input v-model="searchForm.searchKey" placeholder="" style="width: 270px;"/>
       </el-form-item>
       <el-form-item label="服务类型" prop="saTypeId">
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-        <el-select v-model="searchForm.saTypeId" placeholder="" style="width: 200px;">
+        <el-select v-model="searchForm.saTypeId" placeholder="" clearable style="width: 200px;">
           <el-option v-for="item in saTypes" :key="item.id" :label="item.name" :value="item.id"/>
         </el-select>
       </el-form-item>

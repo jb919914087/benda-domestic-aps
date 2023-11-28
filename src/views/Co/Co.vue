@@ -245,10 +245,12 @@ onMounted(() => {
     <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
   </div>
-
   <div class="dialog-footer" v-if="coDtoRef.co.status === 2" v-show="has(p.coSign)">
     <el-button icon="Check" @click="doSign(true)" type="primary">签收</el-button>
     <el-button icon="Close" @click="doSign(false)" type="warning">配件不齐，拒绝签收</el-button>
+  </div>
+  <div class="dialog-footer">
+    <el-button icon="Close" @click="router.back()" type="primary">返回</el-button>
   </div>
 
   <WarrantyDate ref="warrantyDateRef" @refresh="initData"></WarrantyDate>
