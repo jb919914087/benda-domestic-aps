@@ -21,6 +21,14 @@ export const PermissionConstants = {
     /**理赔-理赔单导出*/
     exportCo  : "service:co:exportCo" ,
 
+    /**理赔-理赔单明细导出*/
+    exportCoDetails  : "service:co:exportCoDetails" ,
+
+
+    /**理赔-单个理赔单明细导出*/
+    exportCoDetailByCoId  : "service:co:exportCoDetailByCoId" ,
+
+
     /**理赔-签收*/
     coSign  : "service:co:coSign" ,
 
@@ -107,6 +115,9 @@ export const PermissionConstants = {
 
     /**配件-配件单导出*/
     exportPo  : "accessory:po:exportPo" ,
+
+    /**配件-配件单所有明细导出*/
+    exportPoDetails  : "accessory:po:exportPoDetails" ,
 
     /**配件-配件列表查询*/
     pageQueryPo  : "accessory:po:pageQueryPo" ,

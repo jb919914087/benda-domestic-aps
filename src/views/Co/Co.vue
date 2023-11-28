@@ -8,7 +8,7 @@ import CoOperationLog from "./CoOperationLog.vue"
 import CoShipment from "./CoShipment.vue"
 import HisCos from "./HisCos.vue"
 import WarrantyDate from "./WarrantyDate.vue"
-import {audit, getCoDto, sign} from "@/api/co";
+import {audit, exportCo, exportCoDetailByCoId, exportCoDetails, getCoDto, sign} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 
 
@@ -147,8 +147,31 @@ const detailSa = (saId) => {
 
 }
 
-const openWarrantyDate = ( ) => {
+const openWarrantyDate = () => {
   warrantyDateRef.value.initData(coDtoRef.value.co)
+}
+
+const exportCoDetailsExcel = async () => {
+  // 接口请求
+  const res = await exportCoDetailByCoId({coId: coDtoRef.value.co.id,})
+  const link = document.createElement('a')
+  //定义文件名
+  const fileName = "理赔明细数据.xlsx";  //后面必须加.xlsx，否则文件导出打开会提示文损坏之类的....
+  // const fileName = '自定义命名的表格名' + new Date().getTime()+'.xlsx';  //返回时间戳
+  //  blob(size,type) Blob构造函数，接受两个参数。第一个参数是一个包含实际数据的数组，第二个参数是数据的类型(注：有的需要res.data看后台返回的实际数据参数了)
+  let blob = new Blob([res], {type: 'application/vnd.ms-excel'})
+  //如果您设置 display:none，将隐藏整个元素，如果您设置 visibility:hidden，元素的内容将不可见，但元素保持原来的位置和大小。
+  link.style.display = 'none'
+  //URL.createObjectURL() 静态方法会创建一个 DOMString，其中包含一个表示参数中给出的对象的URL。这个 URL 的生命周期和创建它的窗口中的 document 绑定。这个新的URL 对象表示指定的 File 对象或 Blob 对象。该URL可用于指定源 object(blob)的内容。
+  link.href = URL.createObjectURL(blob)
+  //download="filename" 属性规定被下载的超链接目标。filename规定作为文件名来使用的文本。
+  link.download = fileName //下载的文件名
+  //link(a)是一个dom元素（一个标签），向body中插入了一个dom(a)元素。
+  document.body.appendChild(link)
+  //创建一个a链接 使用a.click()模拟点击
+  link.click()
+  //removeChild() 方法指定元素的某个指定的子节点。以 Node 对象返回被删除的节点，如果节点不存在则返回 null。
+  document.body.removeChild(link)
 }
 
 onMounted(() => {
@@ -171,12 +194,12 @@ onMounted(() => {
         {{ (coDtoRef.co.warrantyStartDate + "").substring(0, 10) }}&nbsp;至&nbsp;{{ (coDtoRef.co.warrantyEndDate + "").substring(0, 10) }}
         &nbsp;&nbsp;&nbsp;&nbsp;<a :href="coDtoRef.co.invoiceImageUrl" target="_blank" style="color: #3a8ee6" v-if="coDtoRef.co.invoiceImageUrl">查看发票</a>
         &nbsp;&nbsp;&nbsp;&nbsp;<span v-else>没有发票</span>
-        &nbsp;&nbsp;&nbsp;&nbsp;<el-button size="small" @click="openWarrantyDate()"  v-if="has(p.updateWarrantyDate)">修改</el-button>
+        &nbsp;&nbsp;&nbsp;&nbsp;<el-button size="small" @click="openWarrantyDate()" v-if="has(p.updateWarrantyDate)">修改</el-button>
       </el-form-item>
 
       <el-form-item label="申请门店：">{{ coDtoRef.co.applyingStoreName }}</el-form-item>
       <el-form-item label="申请单人：">{{ coDtoRef.co.applicantName }}</el-form-item>
-      <el-form-item label="申请时间：">{{ (coDtoRef.co.applicationTime+"").replaceAll("T"," ") }}</el-form-item>
+      <el-form-item label="申请时间：">{{ (coDtoRef.co.applicationTime + "").replaceAll("T", " ") }}</el-form-item>
 
       <el-form-item label="服务活动：">
         {{ coDtoRef.co.saName }} &nbsp;&nbsp;&nbsp;&nbsp;
@@ -190,6 +213,9 @@ onMounted(() => {
 
       <el-form-item label="备注：" class="grid3">{{ coDtoRef.co.remarks }}</el-form-item>
 
+      <el-form-item label="" class="grid3">
+        <el-button type="primary" icon="search" @click="exportCoDetailsExcel" v-if="has(p.exportCoDetailByCoId)">导出明细</el-button>
+      </el-form-item>
     </el-form>
   </div>
 

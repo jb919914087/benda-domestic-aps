@@ -24,6 +24,15 @@ export const exportPo = async (params) => {
         responseType: 'blob'
     })
 }
+export const exportPoDetails = async (params) => {
+    return await request({
+        url: "/po/exportPoDetails",
+        method: "get",
+        params,
+        responseType: 'blob'
+    })
+}
+
 export const getPoDto = async (params) => {
     return await request({
         url: "/po/getPoDto",

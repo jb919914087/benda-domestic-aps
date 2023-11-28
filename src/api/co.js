@@ -22,6 +22,24 @@ export const exportCo = async (params) => {
         responseType: 'blob'
     })
 }
+
+export const exportCoDetails = async (params) => {
+    return await request({
+        url: "/co/exportCoDetails",
+        method: "get",
+        params,
+        responseType: 'blob'
+    })
+}
+
+export const exportCoDetailByCoId = async (params) => {
+    return await request({
+        url: "/co/exportCoDetailByCoId",
+        method: "get",
+        params,
+        responseType: 'blob'
+    })
+}
 export const getCoDto = async (params) => {
     return await request({
         url: "/co/getCoDto",
