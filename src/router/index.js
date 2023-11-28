@@ -34,7 +34,7 @@ export const routes = [
                 path: 'po',
                 name: 'po',
                 component: () => import('../views/Po/index.vue'),
-                meta: {title: '配件订单', icon: 'Help'}
+                meta: {title: '配件订单', icon: 'Help',keepAlive: false}
             }, {
                 path: 'detailPo',
                 name: 'detailPo',
@@ -77,7 +77,7 @@ export const routes = [
                 path: 'co',
                 name: 'co',
                 component: () => import('../views/Co/index.vue'),
-                meta: {title: '索赔订单', icon: 'Help'}
+                meta: {title: '索赔订单', icon: 'Help',keepAlive: false}
             }, {
                 path: 'detailCo',
                 name: 'detailCo',

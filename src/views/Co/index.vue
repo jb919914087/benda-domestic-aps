@@ -3,7 +3,7 @@ import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {cancel, exportCo, exportCoDetails, pageQueryCo, pageSumCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
-import {listSaTypes, listShop} from "@/api/dict";
+import {listSaTypes} from "@/api/dict";
 import {parseTime} from "@/utils";
 
 
