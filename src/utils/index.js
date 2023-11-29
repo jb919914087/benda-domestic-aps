@@ -131,6 +131,17 @@ export const getTokenFromUrl = () => {
     return token;
 };
 
+export const postDMSOpenTab = (dmsUrl, iframeUrl) => {
+    iframeUrl += "&token=" + getTokenFromUrl()
+    const a = window.location.href
+    const param = {
+        dmsUrl: dmsUrl,
+        iframeUrl: a.substring(0, a.indexOf("#") + 1) + iframeUrl
+    }
+    console.log('postDMSOpenTab', param)
+    parent.postMessage(param, a.substring(0, a.indexOf(".cn") + 3));
+}
+
 
 /**
  * 自动登录，适配dms

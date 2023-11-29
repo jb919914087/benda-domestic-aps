@@ -51,7 +51,7 @@ const initData = async () => {
   setTimeout(getList, 0)
 }
 const getList = async () => {
-  const params = {...searchForm}
+  const params = {...searchForm,order:"created_time desc"}
   // 接口请求
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPart({

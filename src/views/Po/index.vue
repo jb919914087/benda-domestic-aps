@@ -1,10 +1,12 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
-import {onMounted, reactive, ref} from 'vue';
+import {computed, onMounted, reactive, ref} from 'vue';
 import {cancel, exportPo, exportPoDetails, pageQueryPo, pageSumPo} from "@/api/po";
 import {onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter} from "vue-router";
 import {listShop} from "@/api/dict";
-import {parseTime} from "@/utils";
+import {getTokenFromUrl, parseTime, postDMSOpenTab} from "@/utils";
+import {useAppStore} from "@/Stores/App";
+import {getToken} from "@/utils/auth";
 
 
 const router = useRouter()
@@ -149,7 +151,16 @@ const exportDetailsExcel = async () => {
   document.body.removeChild(link)
 }
 
+
 const detailPo = (m) => {
+
+  if (useAppStore().indms) {
+    const dmsUrl = "detailPo?id=" + m.id
+    const iframeUrl = "/DetailPo?id=" + m.id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
   router.push({
     path: "/DetailPo",
     query: {
@@ -157,6 +168,7 @@ const detailPo = (m) => {
       token: route.query.token
     }
   })
+
 }
 
 const cancelPo = async (m) => {
@@ -204,7 +216,7 @@ onMounted(() => {
       </el-form-item>
       <br>
       <el-form-item>
-        <el-button type="primary" icon="search" @click="search"  v-if="has(p.pageQueryPo)">筛选</el-button>
+        <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPo)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPo)">重置</el-button>
         <el-button type="primary" icon="search" @click="exportExcel" v-if="has(p.exportPo)">导出列表</el-button>
         <el-button type="primary" icon="search" @click="exportDetailsExcel" v-if="has(p.exportPoDetails)">导出明细</el-button>
@@ -213,7 +225,7 @@ onMounted(() => {
   </div>
   <div class="toolbar">
     <el-form>
-      <el-form-item label=""  v-if="has(p.pageQueryPo)">
+      <el-form-item label="" v-if="has(p.pageQueryPo)">
         <el-button-group>
           <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
           <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
@@ -226,7 +238,7 @@ onMounted(() => {
       </el-form-item>
     </el-form>
   </div>
-  <div class="tablebar"  v-if="has(p.pageQueryPo)">
+  <div class="tablebar" v-if="has(p.pageQueryPo)">
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="采购单号" prop="orderNumber"></el-table-column>
       <el-table-column label="采购门店">
@@ -237,22 +249,22 @@ onMounted(() => {
         <template #default="scope">{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }}</template>
       </el-table-column>
       <el-table-column label="提交时间" prop="orderTime">
-        <template #default="scope">{{ scope.row.orderTime.replaceAll("T"," ")}}  </template>
+        <template #default="scope">{{ scope.row.orderTime.replaceAll("T", " ") }}</template>
       </el-table-column>
       <el-table-column label="状态" prop="status">
-        <template #default="scope">{{ statusMap[scope.row.status]}}  </template>
+        <template #default="scope">{{ statusMap[scope.row.status] }}</template>
       </el-table-column>
       <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button size="small" @click="detailPo(scope.row)"   v-if="has(p.getPoDto)" style="margin-left: 0;">详情</el-button>
-          <el-button size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2"  v-if="has(p.poCancel)"  style="margin-left: 0;">取消</el-button>
+          <el-button size="small" @click="detailPo(scope.row)" v-if="has(p.getPoDto)" style="margin-left: 0;">详情</el-button>
+          <el-button size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2" v-if="has(p.poCancel)" style="margin-left: 0;">取消</el-button>
         </template>
       </el-table-column>
     </el-table>
   </div>
 
-  <div class="paging"  v-if="has(p.pageQueryPo)">
+  <div class="paging" v-if="has(p.pageQueryPo)">
     <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                    :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                    :total="paging.total"

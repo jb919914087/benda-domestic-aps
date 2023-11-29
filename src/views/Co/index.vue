@@ -4,7 +4,8 @@ import {onMounted, reactive, ref} from 'vue';
 import {cancel, exportCo, exportCoDetails, pageQueryCo, pageSumCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 import {listSaTypes} from "@/api/dict";
-import {parseTime} from "@/utils";
+import {parseTime, postDMSOpenTab} from "@/utils";
+import {useAppStore} from "@/Stores/App";
 
 
 const router = useRouter()
@@ -161,6 +162,13 @@ const exportDetailsExcel = async () => {
   document.body.removeChild(link)
 }
 const detailCo = (m) => {
+  if (useAppStore().indms) {
+    const dmsUrl = "detailCo?id=" + m.id
+    const iframeUrl = "/DetailCo?id=" + m.id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
   router.push({
     path: "/DetailCo",
     query: {
