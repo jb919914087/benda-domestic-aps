@@ -3,7 +3,7 @@
     <router-view v-slot="{ Component, route }">
       <transition name="fade-transform" mode="out-in" appear>
         <div :key="route.path">
-          <component :is="Component" />
+          <component :is="Component"/>
         </div>
       </transition>
     </router-view>
@@ -37,3 +37,5 @@
   transform: translateX(30px);
 }
 </style>
+<script setup>
+</script>

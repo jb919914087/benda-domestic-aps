@@ -2,7 +2,7 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {cancel, exportPo, exportPoDetails, pageQueryPo, pageSumPo} from "@/api/po";
-import {useRoute, useRouter} from "vue-router";
+import {onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter} from "vue-router";
 import {listShop} from "@/api/dict";
 import {parseTime} from "@/utils";
 
@@ -202,6 +202,7 @@ onMounted(() => {
             end-placeholder="结束时间"
         />
       </el-form-item>
+      <br>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search"  v-if="has(p.pageQueryPo)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPo)">重置</el-button>
