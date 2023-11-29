@@ -4,6 +4,7 @@ import {onMounted, reactive, ref} from 'vue';
 import {pageQueryPartCategory, updatePartCategory} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels} from "@/api/dict";
+import Diagram from "./Diagram.vue"
 import PartCategory from "./PartCategory.vue"
 
 const router = useRouter()
@@ -20,8 +21,12 @@ const paging = reactive({
   pageSize: 10,
   total: 0
 })
+const showDialogDiagram = ref(false)
+const dialogDiagram = ref({})
+
 const showDialogCreatePartCategory = ref(false)
 const dialogCreatePartCategory = ref({})
+
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
 const initData = async () => {
@@ -57,6 +62,11 @@ const createPartCategory = () => {
   dialogCreatePartCategory.value.initData({})
   showDialogCreatePartCategory.value = true
 }
+const editDiagram = (m) => {
+  dialogDiagram.value.initData(m)
+  showDialogDiagram.value = true
+}
+
 const editPartCategory = (m) => {
   dialogCreatePartCategory.value.initData(m)
   showDialogCreatePartCategory.value = true
@@ -141,6 +151,8 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope" v-if="has(p.updatePartCategory)">
+          <el-button size="small" @click="editDiagram(scope.row)">图解</el-button>
+          &nbsp;&nbsp;&nbsp;
           <el-button size="small" @click="editPartCategory(scope.row)">编辑</el-button>
           &nbsp;&nbsp;&nbsp;
           <el-button size="small" @click="delPartCategory(scope.row)">删除</el-button>
@@ -156,4 +168,5 @@ onMounted(() => {
                    @current-change="getList" @size-change="getList"/>
   </div>
   <PartCategory ref="dialogCreatePartCategory" v-model:showDialog="showDialogCreatePartCategory" @refresh="getList"/>
+  <Diagram ref="dialogDiagram" v-model:showDialog="showDialogDiagram" @refresh="getList"/>
 </template>
