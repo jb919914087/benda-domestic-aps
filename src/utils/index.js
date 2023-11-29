@@ -139,7 +139,8 @@ export const postDMSOpenTab = (dmsUrl, iframeUrl) => {
         iframeUrl: a.substring(0, a.indexOf("#") + 1) + iframeUrl
     }
     console.log('postDMSOpenTab', param)
-    parent.postMessage(param, a.substring(0, a.indexOf(".cn") + 3));
+    parent.postMessage(param, "https://dms.bendamotor.cn");
+    parent.postMessage(param, "https://dmstest.bendamotor.cn");
 }
 
 
