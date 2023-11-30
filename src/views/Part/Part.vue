@@ -12,7 +12,13 @@ export default {
   emits: ['update:showDialog', 'refresh'],
   setup(props, {emit}) {
     const ruleFormRef = ref(null)
-    const ruleForm = ref({})
+    const ruleForm = ref({
+      minPurchaseQuantity:1,
+      maxPurchaseQuantity:2000,
+      creditLimit:true,
+      status:true
+
+    })
     const rules = reactive({
       categoryId: [
         {required: true, message: '请选择分类', trigger: 'change'}
@@ -27,10 +33,10 @@ export default {
         {required: true, message: '请选择配件类型', trigger: 'change'}
       ],
       mainImageList: [
-        {required: true, message: '请选择主图', trigger: 'change'}
+        {required: false, message: '请选择主图', trigger: 'change'}
       ],
       detailImageList: [
-        {required: true, message: '请选择详情图片', trigger: 'change'}
+        {required: false, message: '请选择详情图片', trigger: 'change'}
       ],
       purchasePriceCny: [
         {required: true, message: '请填写采购单价', trigger: 'change'},
