@@ -136,7 +136,6 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope"  v-if="has(p.updateLabour)">
           <el-button size="small" @click="editLabour(scope.row)">编辑</el-button>
-          &nbsp;&nbsp;&nbsp;
           <el-button size="small" @click="delLabour(scope.row)">删除</el-button>
         </template>
       </el-table-column>

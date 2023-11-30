@@ -16,4 +16,7 @@ import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
   /* text-align: center; */
   color: #2c3e50;
 }
+.el-button[size="small"]{
+  margin-right: 15px;
+}
 </style>

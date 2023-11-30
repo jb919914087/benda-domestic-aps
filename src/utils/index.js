@@ -1,6 +1,7 @@
 import {login} from "@/api/login";
 import {getToken, setToken} from "@/utils/auth";
 import {useAppStore} from "@/Stores/App";
+import useClipboard from "vue-clipboard3";
 
 /**
  * Parse the time to string
@@ -141,6 +142,19 @@ export const postDMSOpenTab = (dmsUrl, iframeUrl) => {
     console.log('postDMSOpenTab', param)
     parent.postMessage(param, "https://dms.bendamotor.cn");
     parent.postMessage(param, "https://dmstest.bendamotor.cn");
+}
+
+const { toClipboard } = useClipboard()
+export const copyText = async (Msg) => {
+    try {
+        await toClipboard(Msg)
+        ElMessage.success("复制成功")
+        //下面可以设置复制成功的提示框等操作
+        //...
+    } catch (e) {
+        console.error(e)
+        ElMessage.error("复制失败,请手工复制")
+    }
 }
 
 

@@ -29,6 +29,10 @@ export default {
     const initData = (data) => {
       nextTick(() => {
         resetForm(ruleFormRef.value)
+        if(!data.diagramImageList){
+          ElMessage.error("请设置图解图")
+          return
+        }
         category.value = data
         ruleForm.value = {list: data.list}
         setImageList(diagramImageList, data.diagramImageList)

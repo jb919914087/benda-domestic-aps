@@ -42,6 +42,7 @@ const getList = async () => {
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPartCategory({
     ...params,
+    order:"created_time desc",
     curPage,
     pageSize
   })
@@ -152,9 +153,7 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope" v-if="has(p.updatePartCategory)">
           <el-button size="small" @click="editDiagram(scope.row)">图解</el-button>
-          &nbsp;&nbsp;&nbsp;
           <el-button size="small" @click="editPartCategory(scope.row)">编辑</el-button>
-          &nbsp;&nbsp;&nbsp;
           <el-button size="small" @click="delPartCategory(scope.row)">删除</el-button>
         </template>
       </el-table-column>
