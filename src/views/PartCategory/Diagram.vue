@@ -25,18 +25,18 @@ export default {
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
     const diagramImageList = ref([])
+    const diagramImageIndex = ref(0)
     const category = ref()
     const initData = (data) => {
       nextTick(() => {
         resetForm(ruleFormRef.value)
-        if(!data.diagramImageList){
+        if (!data.diagramImageList) {
           ElMessage.error("请设置图解图")
           return
         }
         category.value = data
         ruleForm.value = {list: data.list}
         setImageList(diagramImageList, data.diagramImageList)
-        console.log(diagramImageList.value[0])
       })
     }
 
@@ -45,7 +45,7 @@ export default {
       formEl.validate(async (valid) => {
         if (valid) {
           console.log(ruleForm.value.list)
-          const {message} = await updatePartCategoryDiagram( JSON.stringify(ruleForm.value.list))
+          const {message} = await updatePartCategoryDiagram(JSON.stringify(ruleForm.value.list))
           ElMessage.success(message)
           handleClose()
           emit('refresh')
@@ -73,6 +73,7 @@ export default {
       }
       ruleForm.value.list.push({
         categoryId: category.value.id,
+        index: diagramImageIndex.value,
         num: num++,
         left: 100,
         top: 100,
@@ -155,6 +156,7 @@ export default {
       restDiagram,
       locateDiagram,
       diagramImageList,
+      diagramImageIndex,
 
       mousedown,
       mouseup,
@@ -178,22 +180,30 @@ export default {
              :fullscreen="false"
              :closeOnClickModal="false">
 
+    <el-button-group>
+      <el-button v-for="( img , index ) in diagramImageList" :type="diagramImageIndex === index ?'primary':''" @click="diagramImageIndex = index">{{ index + 1 }}</el-button>
+    </el-button-group>
+
     <div class="elForm">
       <div class="diagram">
-        <img class="diagramImage" :src="diagramImageList[0].url" onmousedown="return false;" onmouseup="return false;">
-        <div class="markImage"
-             :class="item.delete?'delete':(item.select?'select':'')"
-             @mousedown="mousedown($event,item)" @mouseup="mouseup"
-             v-for="item in ruleForm.list"
-             :style="{left:item.left+'px',top:item.top+'px'}">
+        <img class="diagramImage" :src="diagramImageList[diagramImageIndex].url" onmousedown="return false;" onmouseup="return false;">
+        <blockquote v-for="item in ruleForm.list">
+          <div class="markImage"
+               :class="item.delete?'delete':(item.select?'select':'')"
+               @mousedown="mousedown($event,item)" @mouseup="mouseup"
+               :style="{left:item.left+'px',top:item.top+'px'}"
+               v-if="item.index === diagramImageIndex"
+          >
           <span onmousedown="return false;" onmouseup="return false;">
           {{ item.num }}
           </span>
-        </div>
+          </div>
+        </blockquote>
       </div>
+
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
         <div v-for="(item, index) in  ruleForm.list">
-          <el-form-item label="" :prop="`list[${index}].num`" :rules='rules.num'>
+          <el-form-item label="" :prop="`list[${index}].num`" :rules='rules.num' v-if="item.index === diagramImageIndex">
             &nbsp;&nbsp;&nbsp;&nbsp;
             <el-input v-model="item.num" title="序号"/>
             &nbsp;&nbsp;
@@ -205,7 +215,6 @@ export default {
             <el-button icon="RefreshLeft" @click="restDiagram(item)" title="恢复" v-if="item.delete"></el-button>
           </el-form-item>
         </div>
-
         &nbsp;&nbsp;&nbsp;
         <el-button icon="Plus" @click="addDiagram()" title="添加"></el-button>
       </el-form>
@@ -219,9 +228,19 @@ export default {
   </el-dialog>
 </template>
 <style lang="less" scoped>
+.el-button-group {
+  margin: 10px 30px;
+}
+
 .elForm {
   padding: 0px 30px;
   display: flex;
+
+}
+
+.el-form {
+  height: 700px;
+  overflow: scroll;
 }
 
 .el-input {

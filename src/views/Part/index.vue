@@ -32,26 +32,33 @@ const partCategoryMap = {}
 const partTypes = ref([])
 const partTypeMap = {}
 
-const initData = async () => {
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true})).data
-  for (const o of mcSeriesModels.value) {
-    mcSeriesModelMap[o.id] = o
-  }
 
-  partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100})).data.list
-  for (const o of partCategorys.value) {
-    partCategoryMap[o.id] = o
-  }
+const initData = async () => {
+
+  setTimeout(getList, 0)
 
   partTypes.value = (await listPartTypes()).data
   for (const o of partTypes.value) {
     partTypeMap[o.id] = o
   }
 
-  setTimeout(getList, 0)
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true})).data
+  for (const o of mcSeriesModels.value) {
+    mcSeriesModelMap[o.id] = o
+  }
+
+
 }
+
+async function getPartCategory(mcSeriesModelId) {
+  partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100, mcSeriesModelId: mcSeriesModelId})).data.list
+  for (const o of partCategorys.value) {
+    partCategoryMap[o.id] = o
+  }
+}
+
 const getList = async () => {
-  const params = {...searchForm,order:"created_time desc"}
+  const params = {...searchForm, order: "created_time desc"}
   // 接口请求
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPart({
@@ -112,17 +119,17 @@ onMounted(() => {
       <el-form-item label="配件" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
+
+      <el-form-item label="车型" prop="mcSeriesModelId">
+        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable @change="getPartCategory(searchForm.mcSeriesModelId)">
+          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+        </el-select>
+      </el-form-item>
       <el-form-item label="分类" prop="categoryId">
         <el-select v-model="searchForm.categoryId" placeholder="选择" clearable filterable>
           <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="车型" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-
       <el-form-item label="状态" prop="status">
         <el-select v-model="searchForm.status" placeholder="选择" clearable filterable>
           <el-option label="启用" :value="true"/>
@@ -151,12 +158,12 @@ onMounted(() => {
       <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
       <el-table-column label="分类">
         <template #default="scope">
-          {{ partCategoryMap[scope.row.categoryId].categoryName }}
+          {{ scope.row.partCategory ? scope.row.partCategory.categoryName : "" }}
         </template>
       </el-table-column>
       <el-table-column label="所属车型">
         <template #default="scope">
-          {{ mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId] ? mcSeriesModelMap[partCategoryMap[scope.row.categoryId].mcSeriesModelId].seriesModel : "" }}
+          {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
         </template>
       </el-table-column>
       <el-table-column label="类型">

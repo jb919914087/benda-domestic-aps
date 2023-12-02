@@ -19,7 +19,7 @@ export default {
         {required: true, message: '请选择所属车款', trigger: 'change'}
       ],
       mainImageList: [
-        {required: true, message: '请选择主图', trigger: 'change'}
+        {required: false, message: '请选择主图', trigger: 'change'}
       ],
       sortOrder: [
         {required: true, message: '请填写排序', trigger: 'change'},
