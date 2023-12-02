@@ -6,6 +6,7 @@ import {exportPoShipmentDetails, getPoShipmentDetails} from "@/api/po";
 import DoLogistics from "@/views/Po/DoLogistics.vue";
 import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 import {copyText} from "@/utils";
+import Logistics from "./Logistics.vue";
 
 const router = useRouter()
 
@@ -15,6 +16,7 @@ const multipleTableRef = ref(null)
 const tableData = ref([])
 const poLogisticsRef = ref()
 const poShipmentDetailRef = ref()
+const logisticsRef = ref()
 
 const setTableData = (data) => {
   tableData.value = []
@@ -40,7 +42,9 @@ const open100 = (poShipment) => {
   }, function (e) {
   })
 }
-
+const openLogistics = (poShipment) => {
+  logisticsRef.initData(poShipment)
+}
 const openPoShipmentDetails = async (poShipmentId) => {
   const details = (await getPoShipmentDetails({poShipmentId})).data
   poShipmentDetailRef.value.initData(details)
@@ -85,6 +89,7 @@ defineEmits(['refresh'])
           <el-button size="small" icon="Plus" @click="updatePoShipmentDetails(scope.row)" v-else v-show="has(p.updatePoShipment)" title="填写"></el-button>
           <el-button size="small" icon="CopyDocument" @click="copyLogisticsNumber(scope.row)" v-if="scope.row.logisticsNumber" title="复制"></el-button>
           <el-button size="small" icon="Link" @click="open100(scope.row)" v-if="scope.row.logisticsNumber" title="快捷打开快递页面"></el-button>
+          <el-button size="small" icon="Position" @click="openLogistics(scope.row)" v-if="scope.row.logisticsNumber" title="打开物流进度"></el-button>
         </template>
       </el-table-column>
       <el-table-column label="发货数量" prop="shippedQuantity"></el-table-column>
@@ -102,5 +107,5 @@ defineEmits(['refresh'])
 
   <DoLogistics ref="poLogisticsRef" @refresh="$emit('refresh')"></DoLogistics>
   <PoShipmentDetail ref="poShipmentDetailRef"></PoShipmentDetail>
-
+  <Logistics ref="logisticsRef"></Logistics>
 </template>
