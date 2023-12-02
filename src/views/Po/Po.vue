@@ -135,7 +135,7 @@ onMounted(() => {
     <el-button icon="Check" @click="doAudit(true)" type="primary" v-if="has(p.poAudit)">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning" v-if="has(p.poAudit)">拒绝</el-button>
   </div>
-  <div class="dialog-footer">
+  <div class="dialog-footer" v-if="false">
     <el-button icon="Close" @click="router.back()" type="primary">返回</el-button>
   </div>
 

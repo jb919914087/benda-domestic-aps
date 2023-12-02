@@ -158,7 +158,7 @@ const detailPo = (m) => {
     const dmsUrl = "detailPo?id=" + m.id
     const iframeUrl = "/DetailPo?id=" + m.id
     postDMSOpenTab(dmsUrl, iframeUrl);
-    // return
+    return
   }
 
   router.push({

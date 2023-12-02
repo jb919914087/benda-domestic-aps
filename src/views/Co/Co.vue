@@ -249,7 +249,7 @@ onMounted(() => {
     <el-button icon="Check" @click="doSign(true)" type="primary">签收</el-button>
     <el-button icon="Close" @click="doSign(false)" type="warning">配件不齐，拒绝签收</el-button>
   </div>
-  <div class="dialog-footer">
+  <div class="dialog-footer" v-if="false">
     <el-button icon="Close" @click="router.back()" type="primary">返回</el-button>
   </div>
 
