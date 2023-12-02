@@ -166,3 +166,10 @@ onMounted(() => {
   <SelectPart ref="dialogRef" @confirm="confirmAddPart"></SelectPart>
 
 </template>
+<style lang="less" scoped>
+.tablebar {
+   height: 600px;
+   overflow: scroll;
+}
+
+</style>
