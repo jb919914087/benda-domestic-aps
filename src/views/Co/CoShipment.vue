@@ -36,7 +36,7 @@ const open100 = (coShipment) => {
   })
 }
 const openLogistics = (coShipment) => {
-  logisticsRef.initData(coShipment)
+  logisticsRef.value.initData(coShipment)
 }
 
 

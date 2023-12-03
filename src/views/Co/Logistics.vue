@@ -15,6 +15,7 @@ export default {
     const tableData = ref([])
     const handleClose = () => {
       showDialog.value = false
+      tableData.value = []
     }
     const initData = (data) => {
       showDialog.value = true
@@ -22,7 +23,7 @@ export default {
       setTimeout(async () => {
         const r = await queryCoShipment({coShipmentId: data.id});
         tableData.value = []
-        for (const d of r) {
+        for (const d of r.data) {
           tableData.value.push(d)
         }
       }, 0)
@@ -40,16 +41,15 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="物流进度" width="400px"
+  <el-dialog v-model="showDialog" title="物流进度" width="900px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
 
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
-      <el-table-column label="名称" prop="comName"></el-table-column>
-      <el-table-column label="单号" prop="nu"></el-table-column>
-      <el-table-column label="状态" prop="state"></el-table-column>
-      <el-table-column label="时间" prop="ftime"></el-table-column>
+      <el-table-column label="状态" prop="status" width="160">
+        <template #default="scope"><span style="font-weight: bold">{{ scope.row.status   }}</span><br> {{ scope.row.ftime }}</template>
+      </el-table-column>
       <el-table-column label="内容" prop="context"></el-table-column>
     </el-table>
 

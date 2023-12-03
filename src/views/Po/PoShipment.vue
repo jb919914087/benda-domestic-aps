@@ -43,7 +43,7 @@ const open100 = (poShipment) => {
   })
 }
 const openLogistics = (poShipment) => {
-  logisticsRef.initData(poShipment)
+  logisticsRef.value.initData(poShipment)
 }
 const openPoShipmentDetails = async (poShipmentId) => {
   const details = (await getPoShipmentDetails({poShipmentId})).data
@@ -81,7 +81,7 @@ defineEmits(['refresh'])
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
-      <el-table-column label="物流" width="400">
+      <el-table-column label="物流" width="450">
         <template #default="scope">
           {{ scope.row.logisticsName }}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
           {{ scope.row.logisticsNumber }}&nbsp;&nbsp;&nbsp;&nbsp;
