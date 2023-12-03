@@ -119,7 +119,7 @@ onMounted(() => {
   </div>
 
   <div class="tablebar">
-    <el-table-v2 ref="multipleTableRef" :data="tableData" border>
+    <el-table ref="multipleTableRef" :data="tableData" border>
 
       <el-table-column label="配件编号">
         <template #default="scope">
@@ -160,7 +160,7 @@ onMounted(() => {
         </template>
       </el-table-column>
 
-    </el-table-v2>
+    </el-table>
   </div>
 
   <SelectPart ref="dialogRef" @confirm="confirmAddPart"></SelectPart>

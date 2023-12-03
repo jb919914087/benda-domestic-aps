@@ -1,26 +1,22 @@
-<u-table
-    v-loading="loading"
-    ref="billtable"
-    :data="list"
-    use-virtual
-    :row-height="30"
-    :height="600"
-    :big-data-checkbox="true"
-    row-key="orderNo"
-    @selection-change="handleSelectionChange"
->
-
-<u-table-column
-    type="selection"
-    width="50"
-    align="center"
-/>
-
-<u-table-column
-    label="订单号"
-    align="center"
-    prop="orderNo"
-/>
-</u-table>
-
- 
+.abow_dialog {
+display: flex;
+justify-content: center;
+align-items: Center;
+overflow: hidden;
+.el-dialog {
+margin: 0 auto !important;
+height: 90%;
+overflow: hidden;
+.el-dialog__body {
+position: absolute;
+left: 0;
+top: 54px;
+bottom: 0;
+right: 0;
+padding: 0;
+z-index: 1;
+overflow: hidden;
+overflow-y: auto;
+}
+}
+}

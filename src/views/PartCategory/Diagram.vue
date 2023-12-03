@@ -236,11 +236,6 @@ export default {
   margin: 0px 30px 5px 30px;
 }
 
-.el-dialog__body {
-  padding-top: 0;
-  padding-bottom: 0;
-}
-
 .elForm {
   padding: 0px 30px;
   display: flex;
@@ -248,7 +243,7 @@ export default {
 }
 
 .el-form {
-  height: 700px;
+  height: 650px;
   width: 500px;
   overflow: auto;
   border: rgba(101, 88, 88) solid 1px;
@@ -263,7 +258,7 @@ export default {
 
 .diagram {
   width: 100%;
-  height: 700px;
+  height: 650px;
   overflow: auto;
   position: relative;
   border: rgba(101, 88, 88) solid 1px;
