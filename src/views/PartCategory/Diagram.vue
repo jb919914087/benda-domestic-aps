@@ -28,6 +28,7 @@ export default {
     const diagramImageIndex = ref(0)
     const category = ref()
     const initData = (data) => {
+      data = JSON.parse(JSON.stringify(data))
       nextTick(() => {
         resetForm(ruleFormRef.value)
         if (!data.diagramImageList) {
@@ -62,6 +63,8 @@ export default {
     // 关闭
     const handleClose = () => {
       ruleForm.value = {list: []}
+      category.value = {}
+      setImageList(diagramImageList, null)
       resetForm(ruleFormRef.value)
       emit('update:showDialog', false)
     }
@@ -175,18 +178,19 @@ export default {
 <template>
   <el-dialog v-model="showDialog"
              :title="ruleForm.id ? '编辑图解':'编辑图解'"
-             width="90%"
              :before-close="handleClose"
-             :fullscreen="false"
+             :fullscreen="true"
              :closeOnClickModal="false">
 
     <el-button-group>
-      <el-button v-for="( img , index ) in diagramImageList" :type="diagramImageIndex === index ?'primary':''" @click="diagramImageIndex = index">{{ index + 1 }}</el-button>
+      <el-button v-for="( img , index ) in diagramImageList" :type="diagramImageIndex === index ?'primary':''" @click="diagramImageIndex = index">
+        第{{ index + 1 }}个图解图
+      </el-button>
     </el-button-group>
 
     <div class="elForm">
       <div class="diagram">
-        <img class="diagramImage" :src="diagramImageList[diagramImageIndex].url" onmousedown="return false;" onmouseup="return false;">
+        <img class="diagramImage" :src="diagramImageList && diagramImageList[diagramImageIndex] ? diagramImageList[diagramImageIndex].url:''" onmousedown="return false;" onmouseup="return false;">
         <blockquote v-for="item in ruleForm.list">
           <div class="markImage"
                :class="item.delete?'delete':(item.select?'select':'')"
@@ -221,7 +225,7 @@ export default {
     </div>
     <template #footer>
             <span class="dialog-footer" v-if="has(p.updatePartCategory)">
-                <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
+                <el-button icon="RefreshRight" @click="handleClose()">关闭</el-button>
                 <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
             </span>
     </template>
@@ -229,7 +233,12 @@ export default {
 </template>
 <style lang="less" scoped>
 .el-button-group {
-  margin: 10px 30px;
+  margin: 0px 30px 5px 30px;
+}
+
+.el-dialog__body {
+  padding-top: 0;
+  padding-bottom: 0;
 }
 
 .elForm {
@@ -240,7 +249,12 @@ export default {
 
 .el-form {
   height: 700px;
-  overflow: scroll;
+  width: 500px;
+  overflow: auto;
+  border: rgba(101, 88, 88) solid 1px;
+  border-radius: 5px;
+  margin-left: 10px;
+  padding: 5px;
 }
 
 .el-input {
@@ -248,10 +262,13 @@ export default {
 }
 
 .diagram {
-  width: 1000px;
+  width: 100%;
   height: 700px;
-  overflow: scroll;
+  overflow: auto;
   position: relative;
+  border: rgba(101, 88, 88) solid 1px;
+  border-radius: 5px;
+  padding: 5px;
 }
 
 .markImage {
