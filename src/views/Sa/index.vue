@@ -4,6 +4,8 @@ import {onMounted, reactive, ref} from 'vue';
 import {pageQuerySa, updateSa} from "@/api/sa";
 import {useRoute, useRouter} from "vue-router";
 import {listMcSeriesModels, listSaTypes} from "@/api/dict";
+import {useAppStore} from "@/Stores/App";
+import {postDMSOpenTab} from "@/utils";
 
 
 const router = useRouter()
@@ -64,14 +66,28 @@ const reset = () => {
 }
 
 const createSa = () => {
+  if (useAppStore().indms) {
+    const dmsUrl = "createSa"
+    const iframeUrl = "/createSa"
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
   router.push({
-    path: "/CreateSa",
+    path: "/createSa",
     query: {}
   })
 }
 const editSa = (m) => {
+  if (useAppStore().indms) {
+    const dmsUrl = "editeSa?id=" + m.id
+    const iframeUrl = "/editeSa?id=" + m.id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
   router.push({
-    path: "/EditeSa",
+    path: "/editeSa",
     query: {
       id: m.id,
       token: route.query.token
