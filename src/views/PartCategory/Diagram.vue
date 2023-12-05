@@ -87,10 +87,10 @@ export default {
     }
 
     const delDiagram = (item) => {
-      item.delete = true;
+      item.deleted = true;
     }
     const restDiagram = (item) => {
-      item.delete = false;
+      item.deleted = false;
     }
     const locateDiagram = (item) => {
       item.select = !item.select;
@@ -198,7 +198,7 @@ export default {
         <img class="diagramImage" :src="diagramImageList && diagramImageList[diagramImageIndex] ? diagramImageList[diagramImageIndex].url:''" onmousedown="return false;" onmouseup="return false;">
         <blockquote v-for="item in ruleForm.list">
           <div class="markImage"
-               :class="item.delete?'delete':(item.select?'select':'')"
+               :class="item.deleted?'deleted':(item.select?'select':'')"
                @mousedown="mousedown($event,item)" @mouseup="mouseup"
                :style="{left:item.left+'px',top:item.top+'px'}"
                v-if="item.index === diagramImageIndex"
@@ -223,8 +223,8 @@ export default {
             &nbsp;&nbsp;
             <el-button icon="aim" @click="locateDiagram(item)" title="定位"></el-button>
             &nbsp;&nbsp;
-            <el-button icon="Delete" @click="delDiagram(item)" title="删除" v-if="!item.delete"></el-button>
-            <el-button icon="RefreshLeft" @click="restDiagram(item)" title="恢复" v-if="item.delete"></el-button>
+            <el-button icon="Delete" @click="delDiagram(item)" title="删除" v-if="!item.deleted"></el-button>
+            <el-button icon="RefreshLeft" @click="restDiagram(item)" title="恢复" v-if="item.deleted"></el-button>
           </el-form-item>
         </div>
       </el-form>
@@ -300,7 +300,7 @@ export default {
   border: #ff0000 solid 5px;
 }
 
-.delete {
+.deleted {
   border: #0051ff solid 5px;
 }
 
