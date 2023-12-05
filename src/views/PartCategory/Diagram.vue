@@ -21,6 +21,7 @@ export default {
         }
       ],
     })
+    const addCount = ref(1)
 
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
@@ -28,7 +29,7 @@ export default {
     const diagramImageIndex = ref(0)
     const category = ref()
     const initData = (data) => {
-      data = JSON.parse(JSON.stringify(data))
+      addCount.value = 1
       nextTick(() => {
         resetForm(ruleFormRef.value)
         if (!data.diagramImageList) {
@@ -70,17 +71,19 @@ export default {
     }
 
     const addDiagram = () => {
-      let num = 1
-      if (ruleForm.value.list.length > 0) {
-        num = Number.parseInt(ruleForm.value.list[ruleForm.value.list.length - 1].num) + 1
+      for (let i = 0; i < addCount.value; i++) {
+        let num = 1
+        if (ruleForm.value.list.length > 0) {
+          num = Number.parseInt(ruleForm.value.list[ruleForm.value.list.length - 1].num) + 1
+        }
+        ruleForm.value.list.push({
+          categoryId: category.value.id,
+          index: diagramImageIndex.value,
+          num: num++,
+          left: 100,
+          top: 100,
+        })
       }
-      ruleForm.value.list.push({
-        categoryId: category.value.id,
-        index: diagramImageIndex.value,
-        num: num++,
-        left: 100,
-        top: 100,
-      })
     }
 
     const delDiagram = (item) => {
@@ -154,6 +157,8 @@ export default {
     return {
       has, p,
 
+      addCount,
+
       addDiagram,
       delDiagram,
       restDiagram,
@@ -204,7 +209,10 @@ export default {
           </div>
         </blockquote>
       </div>
-
+      <div>
+        <el-input v-model="addCount" title="数量" style="margin-left: 10px;width: 100px;"/>
+        <el-button icon="Plus" @click="addDiagram()" title="添加" style="margin-left: 10px"></el-button>
+      </div>
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
         <div v-for="(item, index) in  ruleForm.list">
           <el-form-item label="" :prop="`list[${index}].num`" :rules='rules.num' v-if="item.index === diagramImageIndex">
@@ -219,8 +227,6 @@ export default {
             <el-button icon="RefreshLeft" @click="restDiagram(item)" title="恢复" v-if="item.delete"></el-button>
           </el-form-item>
         </div>
-        &nbsp;&nbsp;&nbsp;
-        <el-button icon="Plus" @click="addDiagram()" title="添加"></el-button>
       </el-form>
     </div>
     <template #footer>
@@ -239,6 +245,7 @@ export default {
 .elForm {
   padding: 0px 30px;
   display: flex;
+  align-items: center;
 
 }
 

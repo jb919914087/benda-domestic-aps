@@ -3,7 +3,7 @@ import {nextTick, reactive, ref} from 'vue'
 import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {pageQueryPartCategory, updatePart} from "@/api/part";
-import {getImageList, needSubmitFile, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
+import {getImageList, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
 import {Select} from "@element-plus/icons-vue";
 
 export default {
@@ -110,7 +110,6 @@ export default {
     const submitForm = async (formEl) => {
       if (!formEl) return
 
-      if (await needSubmitFile([mainImageRef, detailImageRef])) return
       ruleForm.value.mainImageList = getImageList(mainImageList)
       ruleForm.value.detailImageList = getImageList(detailImageList)
 
@@ -216,8 +215,9 @@ export default {
               :on-preview="previewFile2"
               :file-list="mainImageList"
           >
-            <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+            <el-button slot="trigger" >选取文件</el-button>
           </el-upload>
+          <el-button slot="trigger" style="margin-left: 10px" @click="mainImageRef.submit()">上传</el-button>
         </el-form-item>
 
         <el-form-item label="详情图片:" prop="detailImageList">
@@ -234,8 +234,9 @@ export default {
               :on-preview="previewFile2"
               :file-list="detailImageList"
           >
-            <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+            <el-button slot="trigger" >选取文件</el-button>
           </el-upload>
+          <el-button slot="trigger" style="margin-left: 10px" @click="detailImageRef.submit()">上传</el-button>
         </el-form-item>
 
         <div class="line">

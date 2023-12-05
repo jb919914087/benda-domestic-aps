@@ -148,7 +148,7 @@ const detailSa = (saId) => {
 }
 
 const openWarrantyDate = () => {
-  warrantyDateRef.value.initData(coDtoRef.value.co)
+  warrantyDateRef.value.initData(JSON.parse(JSON.stringify(coDtoRef.value.co)))
 }
 
 const exportCoDetailsExcel = async () => {

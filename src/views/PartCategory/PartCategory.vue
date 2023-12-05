@@ -3,7 +3,7 @@ import {nextTick, reactive, ref} from 'vue'
 import {listMcSeriesModels} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
-import {getImageList, needSubmitFile, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
+import {getImageList, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
 
 export default {
   props: ['showDialog'],
@@ -65,7 +65,6 @@ export default {
     const submitForm = async (formEl) => {
       if (!formEl) return
 
-      if (await needSubmitFile([mainImageRef, diagramImageRef])) return
       ruleForm.value.mainImageList = getImageList(mainImageList)
       ruleForm.value.diagramImageList = getImageList(diagramImageList)
 
@@ -128,14 +127,14 @@ export default {
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
 
         <el-form-item label="分类名称" prop="categoryName">
-          <el-input v-model="ruleForm.categoryName" placeholder="" />
+          <el-input v-model="ruleForm.categoryName" placeholder=""/>
         </el-form-item>
         <el-form-item label="所属车款" prop="mcSeriesModelId">
           <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable>
             <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="主图列表" prop="mainImageList">
+        <el-form-item label="&nbsp;&nbsp;主图列表" prop="mainImageList">
           <el-upload
               class="upload-demo"
               action="action"
@@ -149,9 +148,9 @@ export default {
               :on-preview="previewFile2"
               :file-list="mainImageList"
           >
-            <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+            <el-button slot="trigger">选取文件</el-button>
           </el-upload>
-
+          <el-button style="margin-left: 10px" @click="mainImageRef.submit()">上传</el-button>
         </el-form-item>
         <el-form-item label="&nbsp;&nbsp;图解列表" prop="diagramImageList">
           <el-upload
@@ -167,9 +166,9 @@ export default {
               :on-preview="previewFile2"
               :file-list="diagramImageList"
           >
-            <el-button slot="trigger" size="small" type="primary">选取文件</el-button>
+            <el-button slot="trigger">选取文件</el-button>
           </el-upload>
-
+          <el-button style="margin-left: 10px" @click="diagramImageRef.submit()">上传</el-button>
         </el-form-item>
         <el-form-item label="排序" prop="sortOrder">
           <el-input v-model="ruleForm.sortOrder" placeholder="" style="width: 100%;"/>
@@ -181,7 +180,7 @@ export default {
       </el-form>
     </div>
     <template #footer>
-            <span class="dialog-footer"  v-if="has(p.updatePartCategory)">
+            <span class="dialog-footer" v-if="has(p.updatePartCategory)">
                 <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
                 <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
             </span>

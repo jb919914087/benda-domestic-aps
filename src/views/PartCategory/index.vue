@@ -64,12 +64,12 @@ const createPartCategory = () => {
   showDialogCreatePartCategory.value = true
 }
 const editDiagram = (m) => {
-  dialogDiagram.value.initData(m)
+  dialogDiagram.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogDiagram.value = true
 }
 
 const editPartCategory = (m) => {
-  dialogCreatePartCategory.value.initData(m)
+  dialogCreatePartCategory.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePartCategory.value = true
 }
 const delPartCategory = async (m) => {

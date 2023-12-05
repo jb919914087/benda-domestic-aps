@@ -1,10 +1,8 @@
 <script>
 import {reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {delivery, updatePoShipment} from "@/api/po";
-import {getImageList, needSubmitFile} from "@/api/file";
-import {updatePart} from "@/api/part";
-import {listLogistics, listShop} from "@/api/dict";
+import {updatePoShipment} from "@/api/po";
+import {listLogistics} from "@/api/dict";
 
 export default {
   props: [],

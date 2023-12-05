@@ -42,7 +42,7 @@ const initData = async () => {
 const openDelivery = async () => {
   const poId = route.query.id
   const poDto = (await getPoDto({poId})).data
-  poDoDeliveryRef.value.initData(poDto.poParts)
+  poDoDeliveryRef.value.initData(JSON.parse(JSON.stringify( poDto.poParts  )))
 }
 const doAudit = (approval) => {
   const poId = route.query.id

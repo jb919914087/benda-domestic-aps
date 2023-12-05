@@ -84,7 +84,7 @@ const createPart = () => {
   showDialogCreatePart.value = true
 }
 const editPart = (m) => {
-  dialogCreatePart.value.initData(m)
+  dialogCreatePart.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePart.value = true
 }
 const delPart = async (m) => {

@@ -11,18 +11,10 @@ export const uploadFile = async (data) => {
     })
 }
 export const needSubmitFile = async (uploadRefs) => {
+    console.log('needSubmitFile')
     let need = false
     for (const up of uploadRefs) {
-        if (!up.value.uploadFiles) continue
-        let needUpload = false
-        for (const file of up.value.uploadFiles) {
-            if (file.status === "ready") {
-                needUpload = true
-                break
-            }
-        }
-        if (needUpload) await up.value.submit()
-        need ||= needUpload
+       await up.value.submit()
     }
     if (need) ElMessage.success("请等待上传完毕！")
     return need

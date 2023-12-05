@@ -58,7 +58,7 @@ const createLabour = () => {
   showDialogCreateLabour.value = true
 }
 const editLabour = (m) => {
-  dialogCreateLabour.value.initData(m)
+  dialogCreateLabour.value.initData( JSON.parse(JSON.stringify(m)))
   showDialogCreateLabour.value = true
 }
 const delLabour = async (m) => {

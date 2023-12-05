@@ -26,7 +26,7 @@ const setTableData = (data) => {
 }
 
 const updatePoShipmentDetails = (poShipment) => {
-  poLogisticsRef.value.initData(poShipment)
+  poLogisticsRef.value.initData(  JSON.parse(JSON.stringify(poShipment )))
 }
 
 
@@ -43,7 +43,7 @@ const open100 = (poShipment) => {
   })
 }
 const openLogistics = (poShipment) => {
-  logisticsRef.value.initData(poShipment)
+  logisticsRef.value.initData(  JSON.parse(JSON.stringify(poShipment )))
 }
 const openPoShipmentDetails = async (poShipmentId) => {
   const details = (await getPoShipmentDetails({poShipmentId})).data
