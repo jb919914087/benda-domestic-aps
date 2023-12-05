@@ -13,6 +13,7 @@ export const uploadFile = async (data) => {
 export const needSubmitFile = async (uploadRefs) => {
     let need = false
     for (const up of uploadRefs) {
+        if (!up.value.uploadFiles) continue
         let needUpload = false
         for (const file of up.value.uploadFiles) {
             if (file.status === "ready") {
