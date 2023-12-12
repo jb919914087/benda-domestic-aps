@@ -68,7 +68,7 @@ const reset = () => {
 const createSa = () => {
   if (useAppStore().indms) {
     const dmsUrl = "createSa"
-    const iframeUrl = "/createSa"
+    const iframeUrl = "/createSa?1=1"
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
