@@ -204,8 +204,8 @@ onMounted(() => {
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
 
-      <el-form-item label="索赔单号" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="" style="width: 270px;"/>
+      <el-form-item label="索赔单号" prop="claimNumber">
+        <el-input v-model="searchForm.claimNumber" placeholder="" style="width: 270px;"/>
       </el-form-item>
 
       <el-form-item label="索赔门店" prop="shopId">
@@ -214,8 +214,8 @@ onMounted(() => {
         </el-select>
       </el-form-item>
 
-      <el-form-item label="车架号" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="" style="width: 270px;"/>
+      <el-form-item label="车架号" prop="vin">
+        <el-input v-model="searchForm.vin" placeholder="" style="width: 270px;"/>
       </el-form-item>
 
       <el-form-item label="服务类型" prop="saTypeId">
