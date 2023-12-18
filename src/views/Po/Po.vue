@@ -40,6 +40,7 @@ const initData = async () => {
 }
 
 const openDelivery = async () => {
+  if(!has(p.poDelivery))return
   const poId = route.query.id
   const poDto = (await getPoDto({poId})).data
   poDoDeliveryRef.value.initData(JSON.parse(JSON.stringify( poDto.poParts  )))
@@ -121,7 +122,7 @@ onMounted(() => {
         <el-form-item>
           <el-button type="primary" icon="Plus" @click="openDelivery" v-if="has(p.poDelivery)">发货</el-button>
         </el-form-item>
-        <el-form-item>
+        <el-form-item @click="openDelivery" style="cursor: pointer">
           待发货：<span> {{ (poRef.quantity - poRef.shippedQuantity) || 0 }} </span>
         </el-form-item>
       </el-form>

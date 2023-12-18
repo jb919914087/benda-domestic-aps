@@ -3,7 +3,7 @@ import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
 import {cancel, exportCo, exportCoDetails, pageQueryCo, pageSumCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
-import {listSaTypes} from "@/api/dict";
+import {listSaTypes, listShop} from "@/api/dict";
 import {parseTime, postDMSOpenTab} from "@/utils";
 import {useAppStore} from "@/Stores/App";
 
@@ -37,8 +37,8 @@ const statusMap = {
 const pageSum = ref({"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0})
 const currentStatus = ref("-100")
 
-// const shops = ref([])
-// const shopMap = {}
+const shops = ref([])
+const shopMap = {}
 
 const saTypes = ref([])
 const saTypeMap = {}
@@ -46,10 +46,10 @@ const saTypeMap = {}
 
 const initData = async () => {
 
-  // shops.value = (await listShop()).data
-  // for (const o of shops.value) {
-  //   shopMap[o.id] = o
-  // }
+  shops.value = (await listShop()).data
+  for (const o of shops.value) {
+    shopMap[o.id] = o
+  }
 
   saTypes.value = (await listSaTypes()).data
   for (const o of saTypes.value) {
@@ -203,9 +203,21 @@ onMounted(() => {
 <template>
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
+
+      <el-form-item label="索赔单号" prop="searchKey">
+        <el-input v-model="searchForm.searchKey" placeholder="" style="width: 270px;"/>
+      </el-form-item>
+
+      <el-form-item label="索赔门店" prop="shopId">
+        <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable>
+          <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="车架号" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="" style="width: 270px;"/>
       </el-form-item>
+
       <el-form-item label="服务类型" prop="saTypeId">
         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
         <el-select v-model="searchForm.saTypeId" placeholder="" clearable style="width: 200px;">

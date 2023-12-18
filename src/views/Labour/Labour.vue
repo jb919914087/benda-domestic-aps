@@ -184,7 +184,7 @@ export default {
         </el-table-column>
         <el-table-column label="工时费">
           <template #default="scope">
-            <span>{{ (ruleForm.price && scope.row.labourHours) ? ruleForm.price * scope.row.labourHours : "" }}</span>
+            <span>{{ (ruleForm.price && scope.row.labourHours) ? Number(ruleForm.price * scope.row.labourHours).toFixed(2)  : "" }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态">
