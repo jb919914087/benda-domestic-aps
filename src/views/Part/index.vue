@@ -5,6 +5,7 @@ import {pageQueryPart, pageQueryPartCategory, updatePart} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import Part from "./Part.vue"
+import PartLabours from "./PartLabours.vue"
 
 const router = useRouter()
 
@@ -22,6 +23,9 @@ const paging = reactive({
 })
 const showDialogCreatePart = ref(false)
 const dialogCreatePart = ref({})
+
+const showDialogCreatePartLabours = ref(false)
+const dialogCreatePartLabours = ref({})
 
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
@@ -86,6 +90,10 @@ const createPart = () => {
 const editPart = (m) => {
   dialogCreatePart.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePart.value = true
+}
+const editPartLabours = (m) => {
+  dialogCreatePartLabours.value.initData(JSON.parse(JSON.stringify(m)))
+  showDialogCreatePartLabours.value = true
 }
 const delPart = async (m) => {
   ElMessageBox.confirm(
@@ -188,6 +196,8 @@ onMounted(() => {
         <template #default="scope" v-if="has(p.updatePart)">
           <el-button size="small" @click="editPart(scope.row)">编辑</el-button>
           <br>
+          <el-button size="small" @click="editPartLabours(scope.row)">绑定工时</el-button>
+          <br>
           <el-button size="small" @click="delPart(scope.row)">删除</el-button>
         </template>
       </el-table-column>
@@ -201,4 +211,5 @@ onMounted(() => {
                    @current-change="getList" @size-change="getList"/>
   </div>
   <Part ref="dialogCreatePart" v-model:showDialog="showDialogCreatePart" @refresh="getList"/>
+  <PartLabours ref="dialogCreatePartLabours" v-model:showDialog="showDialogCreatePartLabours" @refresh="getList"/>
 </template>

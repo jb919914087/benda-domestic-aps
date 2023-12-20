@@ -222,9 +222,9 @@ onMounted(() => {
 
   <el-tabs type="card" v-model="select" v-if="has(p.getCoDto)">
     <el-tab-pane label="索赔明细" name="first">
-      <div class="paneTitle">配件费：<span>￥{{ coDtoRef.coPartAmount || 0 }}</span></div>
+      <div class="paneTitle">配件费：<span>￥{{ Number(coDtoRef.coPartAmount).toFixed(2) || 0 }}</span></div>
       <CoPart ref="coPartRef"></CoPart>
-      <div class="paneTitle">工时费：<span>￥{{ coDtoRef.coLabourAmount || 0 }}</span></div>
+      <div class="paneTitle">工时费：<span>￥{{ Number(coDtoRef.coLabourAmount).toFixed(2) || 0 }}</span></div>
       <CoLabour ref="coLabourRef"></CoLabour>
     </el-tab-pane>
     <el-tab-pane label="图片材料" name="second">
