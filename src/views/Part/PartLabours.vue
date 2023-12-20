@@ -36,7 +36,6 @@ export default {
       total: 0
     })
 
-    const diagramImageIndex = ref(0)
     const part = ref()
     const initData = (data) => {
       console.log('data', data)
@@ -132,17 +131,11 @@ export default {
     const delDiagram = (item) => {
       item.deleted = true;
     }
-    const restDiagram = (item) => {
-      item.deleted = false;
-    }
-
 
     return {
       has, p,
       addDiagram,
       delDiagram,
-      restDiagram,
-      diagramImageIndex,
       initData,
       handleClose,
       ruleFormRef,
@@ -201,7 +194,6 @@ export default {
       </div>
       <div>
         <el-button icon="" @click="addDiagram()" title="" style="margin-left: 10px">添加-&gt;</el-button>
-        <el-button icon="" @click="delDiagram()" title="" style="margin-left: 10px">&lt;-删除</el-button>
       </div>
       <el-form class="el-form2" ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
         <div v-for="item in  ruleForm.list">
