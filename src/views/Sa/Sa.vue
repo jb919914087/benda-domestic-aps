@@ -12,7 +12,7 @@ const router = useRouter()
 const route = useRoute()
 
 const ruleFormRef = ref(null)
-const ruleForm = ref({})
+const ruleForm = ref({includeAllPart:true,includeAllLabour:true})
 const rules = reactive({
   activityName: [
     {required: true, message: '请填写活动名称', trigger: 'change'}
@@ -211,10 +211,14 @@ onMounted(() => {
 
   <el-tabs type="card" v-model="select" style="width: 700px;"  v-if="has(p.updateSa)">
     <el-tab-pane label="适用配件" name="first">
-      <SaPart ref="saPartRef" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
+      <el-radio v-model="ruleForm.includeAllPart" :label="true">全部配件</el-radio>
+      <el-radio v-model="ruleForm.includeAllPart" :label="false">指定配件</el-radio>
+      <SaPart ref="saPartRef" v-if="!ruleForm.includeAllPart" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
     </el-tab-pane>
     <el-tab-pane label="工时标准" name="second">
-      <SaLabour ref="saLabourRef" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
+      <el-radio v-model="ruleForm.includeAllLabour" :label="true">全部工时</el-radio>
+      <el-radio v-model="ruleForm.includeAllLabour" :label="false">指定工时</el-radio>
+      <SaLabour ref="saLabourRef" v-if="!ruleForm.includeAllLabour" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
     </el-tab-pane>
     <el-tab-pane label="实施细则" name="third">
       <el-input
