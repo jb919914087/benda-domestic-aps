@@ -8,7 +8,7 @@ import CoOperationLog from "./CoOperationLog.vue"
 import CoShipment from "./CoShipment.vue"
 import HisCos from "./HisCos.vue"
 import WarrantyDate from "./WarrantyDate.vue"
-import {audit, exportCo, exportCoDetailByCoId, exportCoDetails, getCoDto, sign} from "@/api/co";
+import {audit, exportCoDetailByCoId, getCoDto, sign} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 
 

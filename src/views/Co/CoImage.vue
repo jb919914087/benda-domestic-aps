@@ -2,13 +2,15 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
-
+// import ElImageViewer from 'element-plus/packages/image/src/image-viewer.vue'
 
 const router = useRouter()
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
 const tableData = ref([])
+const picList = ref([])
+const showViewer = ref(false)
 
 const setTableData = (data) => {
   tableData.value = []
@@ -18,9 +20,11 @@ const setTableData = (data) => {
 }
 
 const show = (url) => {
-  window.open(url, '_blank')
+  // window.open(url, '_blank')
+  showViewer.value = true
+  picList.value = []
+  picList.value.push(url)
 }
-
 
 defineExpose({
   setTableData
@@ -28,7 +32,7 @@ defineExpose({
 
 </script>
 <template>
-  <el-row >
+  <el-row>
     <el-col
         v-for="(o,index) in tableData"
         :key="o"
@@ -41,6 +45,7 @@ defineExpose({
       </el-card>
     </el-col>
   </el-row>
+  <el-image-viewer v-if="showViewer" @close=" showViewer = false " :url-list="picList"/>
 </template>
 <style>
 
