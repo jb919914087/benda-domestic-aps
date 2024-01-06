@@ -28,7 +28,7 @@ const paging = reactive({
 const statusMap = {
   "-2": "已拒绝",
   "-1": "已取消",
-  "0": "待补充物流",
+  "0": "待旧件寄回",
   "1": "待审核",
   "2": "待返厂签收",
   "3": "已完成"
@@ -247,7 +247,7 @@ onMounted(() => {
       <el-form-item label="">
         <el-button-group>
           <el-button :type="currentStatus === '-100'?'primary':''" @click="selectStatus('-100')">全部（{{ pageSum["-100"] }}）</el-button>
-          <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus('0')">待补充物流（{{ pageSum["0"] }}）</el-button>
+          <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus('0')">待旧件寄回（{{ pageSum["0"] }}）</el-button>
           <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待审核（{{ pageSum["1"] }}）</el-button>
           <el-button :type="currentStatus === '2'?'primary':''" @click="selectStatus('2')">待返厂签收（{{ pageSum["2"] }}）</el-button>
           <el-button :type="currentStatus === '3'?'primary':''" @click="selectStatus('3')">已完结（{{ pageSum["3"] }}）</el-button>
