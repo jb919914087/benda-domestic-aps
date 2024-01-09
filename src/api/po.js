@@ -62,6 +62,13 @@ export const audit = async (params) => {
         params,
     })
 }
+export const poPrintFaceOrder = async (params) => {
+    return await request({
+        url: "/po/poPrintFaceOrder",
+        method: "get",
+        params,
+    })
+}
 export const cancel = async (params) => {
     return await request({
         url: "/po/poCancel",

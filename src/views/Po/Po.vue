@@ -4,7 +4,7 @@ import {hasPermission, PermissionConstants} from "@/api/Constants";
 import PoPart from "./PoPart.vue"
 import PoShipment from "./PoShipment.vue"
 import DoDelivery from "./DoDelivery.vue"
-import {audit, cancel, getPoDto} from "@/api/po";
+import {audit, cancel, getPoDto, poPrintFaceOrder} from "@/api/po";
 import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
 import {updatePart} from "@/api/part";
 
@@ -40,11 +40,12 @@ const initData = async () => {
 }
 
 const openDelivery = async () => {
-  if(!has(p.poDelivery))return
+  if (!has(p.poDelivery)) return
   const poId = route.query.id
   const poDto = (await getPoDto({poId})).data
-  poDoDeliveryRef.value.initData(JSON.parse(JSON.stringify( poDto.poParts  )))
+  poDoDeliveryRef.value.initData(JSON.parse(JSON.stringify(poDto.poParts)))
 }
+
 const doAudit = (approval) => {
   const poId = route.query.id
   //通过
@@ -82,6 +83,22 @@ const doAudit = (approval) => {
     }).catch(async () => {
     })
   }
+}
+const opePrintFace = () => {
+  const poId = route.query.id
+  ElMessageBox.confirm(
+      '确定要打印吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    const {message} = await poPrintFaceOrder({poId, remarks: ""})
+    ElMessage.success(message)
+  }).catch(async () => {
+  })
 }
 
 onBeforeRouteLeave((to, from, next) => {
@@ -124,6 +141,9 @@ onMounted(() => {
         </el-form-item>
         <el-form-item @click="openDelivery" style="cursor: pointer">
           待发货：<span> {{ (poRef.quantity - poRef.shippedQuantity) || 0 }} </span>
+        </el-form-item>
+        <el-form-item>
+          <el-button type="primary" icon="Plus" @click="opePrintFace" v-if="has(p.poPrintFaceOrder)">打印面单</el-button>
         </el-form-item>
       </el-form>
     </div>

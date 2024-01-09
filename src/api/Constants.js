@@ -101,6 +101,9 @@ export const PermissionConstants = {
     /**配件-发货*/
     poDelivery  : "accessory:po:poDelivery" ,
 
+    /**配件-打印面单*/
+    poPrintFaceOrder  : "accessory:po:poPrintFaceOrder" ,
+
     /**配件-更新物流单号*/
     updatePoShipment  : "accessory:po:updatePoShipment" ,
 
