@@ -11,7 +11,7 @@ export default {
     const showDialog = ref(false)
 
     const ruleFormRef = ref(null)
-    const ruleForm = ref({})
+    const ruleForm = ref({autoGenLogisticsNumber: false})
     const rules = reactive({
       logisticsId: [
         {required: true, message: '请选择物流公司', trigger: 'change'}
@@ -20,6 +20,7 @@ export default {
         {required: true, message: '请填写物流单号', trigger: 'change'}
       ],
     })
+
     const has = (c) => hasPermission(c)
     const p = PermissionConstants
 
@@ -52,10 +53,18 @@ export default {
       resetForm(ruleFormRef.value)
     }
 
+    const opeAutoGenLogisticsNumber = (data) => {
+      ruleForm.value.autoGenLogisticsNumber = !ruleForm.value.autoGenLogisticsNumber
+      if (ruleForm.value.autoGenLogisticsNumber) {
+        ruleForm.value.logisticsNumber = "********"
+      } else {
+        ruleForm.value.logisticsNumber = ""
+      }
+    }
     const initData = (data) => {
       data = JSON.parse(JSON.stringify(data))
       showDialog.value = true
-      ruleForm.value =data;
+      ruleForm.value = data;
     }
 
     return {
@@ -66,6 +75,7 @@ export default {
       rules,
       logistics,
       submitForm,
+      opeAutoGenLogisticsNumber,
       initData,
       handleClose,
     }
@@ -81,12 +91,13 @@ export default {
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
         <el-form-item label="物流公司：" prop="logisticsId">
-          <el-select v-model="ruleForm.logisticsId" placeholder="请选择" clearable filterable>
+          <el-select v-model="ruleForm.logisticsId" placeholder="请选择" clearable filterable @change="ruleForm.logisticsNumber = null">
             <el-option v-for="item in logistics" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="物流单号：" prop="logisticsNumber">
           <el-input v-model="ruleForm.logisticsNumber" placeholder="请输入"/>
+          <el-checkbox v-if="ruleForm.logisticsId === 1" @click="opeAutoGenLogisticsNumber">自动生成</el-checkbox>
         </el-form-item>
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;备注：" prop="remarks">
           <el-input v-model="ruleForm.remarks" placeholder="请输入"/>
@@ -95,7 +106,7 @@ export default {
     </div>
 
     <div class="dialog-footer" style="width: 100%; margin-top: 10px">
-      <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)"  v-if="has(p.updatePoShipment)">提交</el-button>
+      <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)" v-if="has(p.updatePoShipment)">提交</el-button>
     </div>
 
   </el-dialog>

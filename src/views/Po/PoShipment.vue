@@ -2,7 +2,7 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
-import {exportPoShipmentDetails, getPoShipmentDetails} from "@/api/po";
+import {exportPoShipmentDetails, getPoShipmentDetails, poPrintFaceOrder} from "@/api/po";
 import DoLogistics from "@/views/Po/DoLogistics.vue";
 import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 import {copyText} from "@/utils";
@@ -26,7 +26,7 @@ const setTableData = (data) => {
 }
 
 const updatePoShipmentDetails = (poShipment) => {
-  poLogisticsRef.value.initData(  JSON.parse(JSON.stringify(poShipment )))
+  poLogisticsRef.value.initData(JSON.parse(JSON.stringify(poShipment)))
 }
 
 
@@ -43,7 +43,7 @@ const open100 = (poShipment) => {
   })
 }
 const openLogistics = (poShipment) => {
-  logisticsRef.value.initData(  JSON.parse(JSON.stringify(poShipment )))
+  logisticsRef.value.initData(JSON.parse(JSON.stringify(poShipment)))
 }
 const openPoShipmentDetails = async (poShipmentId) => {
   const details = (await getPoShipmentDetails({poShipmentId})).data
@@ -73,6 +73,24 @@ const doExportPoShipmentDetails = async (poShipment) => {
   document.body.removeChild(link)
 }
 
+const opePrintFace = (poShipment) => {
+  const poShipmentId = poShipment.id
+  ElMessageBox.confirm(
+      '确定要打印吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    const {message} = await poPrintFaceOrder({poShipmentId, remarks: ""})
+    ElMessage.success(message)
+  }).catch(async () => {
+  })
+}
+
+
 defineExpose({setTableData})
 defineEmits(['refresh'])
 
@@ -100,6 +118,7 @@ defineEmits(['refresh'])
         <template #default="scope">
           <el-button size="small" @click="openPoShipmentDetails(scope.row.id)">明细</el-button>
           <el-button size="small" @click="doExportPoShipmentDetails(scope.row)" v-if="has(p.exportPoShipmentDetails)">下载</el-button>
+          <el-button size="small" @click="opePrintFace(scope.row)" type="primary" v-if="scope.row.logisticsId === 1 && has(p.poPrintFaceOrder)">打印</el-button>
         </template>
       </el-table-column>
     </el-table>

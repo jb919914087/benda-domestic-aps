@@ -84,22 +84,6 @@ const doAudit = (approval) => {
     })
   }
 }
-const opePrintFace = () => {
-  const poId = route.query.id
-  ElMessageBox.confirm(
-      '确定要打印吗？',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-      }
-  ).then(async () => {
-    const {message} = await poPrintFaceOrder({poId, remarks: ""})
-    ElMessage.success(message)
-  }).catch(async () => {
-  })
-}
 
 onBeforeRouteLeave((to, from, next) => {
   to.meta.keepAlive = true;
@@ -141,9 +125,6 @@ onMounted(() => {
         </el-form-item>
         <el-form-item @click="openDelivery" style="cursor: pointer">
           待发货：<span> {{ (poRef.quantity - poRef.shippedQuantity) || 0 }} </span>
-        </el-form-item>
-        <el-form-item v-if="false">
-          <el-button type="primary" icon="Plus" @click="opePrintFace" v-if="has(p.poPrintFaceOrder)">打印面单</el-button>
         </el-form-item>
       </el-form>
     </div>
