@@ -106,7 +106,7 @@ defineEmits(['refresh'])
           <el-button size="small" icon="EditPen" @click="updatePoShipmentDetails(scope.row)" v-if="scope.row.logisticsId" v-show="has(p.updatePoShipment)" title="修改"></el-button>
           <el-button size="small" icon="Plus" @click="updatePoShipmentDetails(scope.row)" v-else v-show="has(p.updatePoShipment)" title="填写"></el-button>
           <el-button size="small" icon="CopyDocument" @click="copyLogisticsNumber(scope.row)" v-if="scope.row.logisticsNumber" title="复制"></el-button>
-          <el-button size="small" icon="Link" @click="open100(scope.row)" v-if="scope.row.logisticsNumber" title="快捷打开快递页面"></el-button>
+          <el-button size="small" icon="Link" @click="open100(scope.row)" v-if="false && scope.row.logisticsNumber"  title="快捷打开快递页面"></el-button>
           <el-button size="small" icon="Position" @click="openLogistics(scope.row)" v-if="scope.row.logisticsNumber" title="打开物流进度"></el-button>
         </template>
       </el-table-column>
