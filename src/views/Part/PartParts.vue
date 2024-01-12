@@ -171,7 +171,7 @@ export default {
         <div class="tablebar" v-if="has(p.pageQueryLabour)">
           <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
             <el-table-column type="selection" width="55" align="center"/>
-            <el-table-column label="序号" prop="id"/>
+            <el-table-column label="序号" prop="diagramNum"/>
             <el-table-column label="名称" prop="partName"/>
             <el-table-column label="编号" prop="partNumber"/>
           </el-table>
@@ -191,7 +191,7 @@ export default {
           <block v-if="!item.deleted">
             <el-form-item label="">
               &nbsp;&nbsp;&nbsp;&nbsp;
-              {{ item.id }}&nbsp;{{ item.partName }}&nbsp;&nbsp;{{ item.partNumber }}
+              {{ item.diagramNum }}&nbsp;{{ item.partName }}&nbsp;&nbsp;{{ item.partNumber }}
               &nbsp;&nbsp;
               <el-button icon="Delete" @click="delDiagram(item)" title="删除" v-if="!item.deleted"></el-button>
             </el-form-item>

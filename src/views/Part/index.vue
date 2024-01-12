@@ -169,7 +169,7 @@ onMounted(() => {
 
   <div class="tablebar" v-if="has(p.pageQueryPart)">
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="序号" prop="id"/>
+      <el-table-column label="配件Id" prop="id"/>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
