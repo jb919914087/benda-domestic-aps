@@ -6,6 +6,7 @@ import {useRouter} from "vue-router";
 import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import Part from "./Part.vue"
 import PartLabours from "./PartLabours.vue"
+import PartParts from "./PartParts.vue"
 
 const router = useRouter()
 
@@ -26,6 +27,9 @@ const dialogCreatePart = ref({})
 
 const showDialogCreatePartLabours = ref(false)
 const dialogCreatePartLabours = ref({})
+
+const showDialogCreatePartParts = ref(false)
+const dialogCreatePartParts = ref({})
 
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
@@ -95,6 +99,10 @@ const editPartLabours = (m) => {
   dialogCreatePartLabours.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePartLabours.value = true
 }
+const editPartParts = (m) => {
+  dialogCreatePartParts.value.initData(JSON.parse(JSON.stringify(m)))
+  showDialogCreatePartParts.value = true
+}
 const delPart = async (m) => {
   ElMessageBox.confirm(
       '是否要删除？',
@@ -161,6 +169,7 @@ onMounted(() => {
 
   <div class="tablebar" v-if="has(p.pageQueryPart)">
     <el-table ref="multipleTableRef" :data="tableData" border>
+      <el-table-column label="序号" prop="id"/>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
@@ -198,6 +207,8 @@ onMounted(() => {
           <br>
           <el-button size="small" @click="editPartLabours(scope.row)">绑定工时</el-button>
           <br>
+          <el-button size="small" @click="editPartParts(scope.row)">配置总成</el-button>
+          <br>
           <el-button size="small" @click="delPart(scope.row)">删除</el-button>
         </template>
       </el-table-column>
@@ -212,4 +223,5 @@ onMounted(() => {
   </div>
   <Part ref="dialogCreatePart" v-model:showDialog="showDialogCreatePart" @refresh="getList"/>
   <PartLabours ref="dialogCreatePartLabours" v-model:showDialog="showDialogCreatePartLabours" @refresh="getList"/>
+  <PartParts ref="dialogCreatePartParts" v-model:showDialog="showDialogCreatePartParts" @refresh="getList"/>
 </template>

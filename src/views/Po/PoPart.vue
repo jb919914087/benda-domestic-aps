@@ -26,6 +26,7 @@ defineExpose({
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
+      <el-table-column label="配件序号" prop="partId"></el-table-column>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
       <el-table-column label="所属车型" prop="motorName"></el-table-column>
