@@ -171,7 +171,7 @@ export default {
         <div class="tablebar" v-if="has(p.pageQueryLabour)">
           <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
             <el-table-column type="selection" width="55" align="center"/>
-            <el-table-column label="序号" prop="diagramNum"/>
+            <el-table-column label="图解序号" prop="diagramNum"/>
             <el-table-column label="名称" prop="partName"/>
             <el-table-column label="编号" prop="partNumber"/>
           </el-table>
