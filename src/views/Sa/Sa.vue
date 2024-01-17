@@ -12,7 +12,7 @@ const router = useRouter()
 const route = useRoute()
 
 const ruleFormRef = ref(null)
-const ruleForm = ref({includeAllPart:true,includeAllLabour:true})
+const ruleForm = ref({includeAllPart: true, includeAllLabour: true})
 const rules = reactive({
   activityName: [
     {required: true, message: '请填写活动名称', trigger: 'change'}
@@ -100,7 +100,7 @@ const initData = async () => {
   if (id) {
     const saDto = (await getSaDto({id})).data
     lastMcSeriesModelId = saDto.sa.mcSeriesModelId
-    saDto.sa.materialTypeIds = JSON.parse(saDto.sa.materialTypeIds)
+    saDto.sa.materialTypeIds = saDto.sa.materialTypeIds ? JSON.parse(saDto.sa.materialTypeIds) : []
     ruleForm.value = saDto.sa
     saPartRef.value.setTableData(saDto.saParts)
     saLabourRef.value.setTableData(saDto.saLabours)
@@ -146,7 +146,7 @@ onMounted(() => {
 </script>
 <template>
 
-  <div class="elForm"  v-if="has(p.updateSa)">
+  <div class="elForm" v-if="has(p.updateSa)">
     <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
 
       <div class="line">
@@ -209,7 +209,7 @@ onMounted(() => {
     </el-form>
   </div>
 
-  <el-tabs type="card" v-model="select" style="width: 700px;"  v-if="has(p.updateSa)">
+  <el-tabs type="card" v-model="select" style="width: 700px;" v-if="has(p.updateSa)">
     <el-tab-pane label="适用配件" name="first">
       <el-radio v-model="ruleForm.includeAllPart" :label="true">全部配件</el-radio>
       <el-radio v-model="ruleForm.includeAllPart" :label="false">指定配件</el-radio>
@@ -231,7 +231,7 @@ onMounted(() => {
   </el-tabs>
 
   <div class="dialog-footer" style="width: 700px; margin-top: 10px">
-    <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)"  v-if="has(p.updateSa)">提交保存</el-button>
+    <el-button type="primary" icon="Select" @click="submitForm(ruleFormRef)" v-if="has(p.updateSa)">提交保存</el-button>
   </div>
 </template>
 <style lang="less" scoped>
