@@ -6,7 +6,7 @@ import {exportPoShipmentDetails, getPoShipmentDetails, poPrintFaceOrder} from "@
 import DoLogistics from "@/views/Po/DoLogistics.vue";
 import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 import {copyText} from "@/utils";
-import Logistics from "./Logistics.vue";
+import PoShipmentLogistics from "./PoShipmentLogistics.vue";
 
 const router = useRouter()
 
@@ -130,5 +130,5 @@ defineEmits(['refresh'])
 
   <DoLogistics ref="poLogisticsRef" @refresh="$emit('refresh')"></DoLogistics>
   <PoShipmentDetail ref="poShipmentDetailRef"></PoShipmentDetail>
-  <Logistics ref="logisticsRef"></Logistics>
+  <PoShipmentLogistics ref="logisticsRef"></PoShipmentLogistics>
 </template>
