@@ -114,7 +114,7 @@ defineEmits(['refresh'])
       <el-table-column label="发货人" prop="shippedUserName"></el-table-column>
       <el-table-column label="发货时间" prop="shippedTime">
         <template #default="scope">
-          {{ scope.row.shippedTime.replaceAll("T","") }}
+          {{ scope.row.shippedTime ? scope.row.shippedTime.replaceAll("T", " ") : "" }}
         </template>
       </el-table-column>
       <el-table-column label="备注" prop="remarks"></el-table-column>

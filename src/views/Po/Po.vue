@@ -104,7 +104,7 @@ onMounted(() => {
       <el-form-item label=""></el-form-item>
       <el-form-item label="门店名称：">{{ poRef.storeName }}</el-form-item>
       <el-form-item label="下单人：">{{ poRef.userName }}</el-form-item>
-      <el-form-item label="下单时间：">{{ poRef.orderTime.replaceAll("T","") }}</el-form-item>
+      <el-form-item label="下单时间：">{{ poRef.orderTime?poRef.orderTime.replaceAll("T"," ") :""}}</el-form-item>
       <el-form-item label="订单金额：">{{ poRef.orderAmount }}</el-form-item>
       <el-form-item label="备注：" class="remarks">{{ poRef.remarks }}</el-form-item>
     </el-form>
