@@ -3,10 +3,10 @@ import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
 import {exportPoShipmentDetails, getPoShipmentDetails, poPrintFaceOrder} from "@/api/po";
-import DoLogistics from "@/views/Po/DoLogistics.vue";
+import PoShipmentLogistics from "@/views/Po/PoShipmentLogistics.vue";
 import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 import {copyText} from "@/utils";
-import PoShipmentLogistics from "./PoShipmentLogistics.vue";
+import PoShipmentLogisticsTracking from "./PoShipmentLogisticsTracking.vue";
 
 const router = useRouter()
 
@@ -16,7 +16,7 @@ const multipleTableRef = ref(null)
 const tableData = ref([])
 const poLogisticsRef = ref()
 const poShipmentDetailRef = ref()
-const logisticsRef = ref()
+const logisticsTrackingRef = ref()
 
 const setTableData = (data) => {
   tableData.value = []
@@ -43,7 +43,7 @@ const open100 = (poShipment) => {
   })
 }
 const openLogistics = (poShipment) => {
-  logisticsRef.value.initData(JSON.parse(JSON.stringify(poShipment)))
+  logisticsTrackingRef.value.initData(JSON.parse(JSON.stringify(poShipment)))
 }
 const openPoShipmentDetails = async (poShipmentId) => {
   const details = (await getPoShipmentDetails({poShipmentId})).data
@@ -128,7 +128,7 @@ defineEmits(['refresh'])
     </el-table>
   </div>
 
-  <DoLogistics ref="poLogisticsRef" @refresh="$emit('refresh')"></DoLogistics>
   <PoShipmentDetail ref="poShipmentDetailRef"></PoShipmentDetail>
-  <PoShipmentLogistics ref="logisticsRef"></PoShipmentLogistics>
+  <PoShipmentLogistics ref="poLogisticsRef" @refresh="$emit('refresh')"></PoShipmentLogistics>
+  <PoShipmentLogisticsTracking ref="logisticsTrackingRef"></PoShipmentLogisticsTracking>
 </template>

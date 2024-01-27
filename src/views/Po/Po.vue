@@ -3,10 +3,9 @@ import {onMounted, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import PoPart from "./PoPart.vue"
 import PoShipment from "./PoShipment.vue"
-import DoDelivery from "./DoDelivery.vue"
-import {audit, cancel, getPoDto, poPrintFaceOrder} from "@/api/po";
+import PoDelivery from "./PoDelivery.vue"
+import {audit, getPoDto} from "@/api/po";
 import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
-import {updatePart} from "@/api/part";
 
 
 const router = useRouter()
@@ -15,7 +14,7 @@ const route = useRoute()
 const poRef = ref({})
 const poPartRef = ref()
 const poShipmentRef = ref()
-const poDoDeliveryRef = ref()
+const poDeliveryRef = ref()
 
 const statusMap = {
   "-2": "拒绝",
@@ -43,7 +42,7 @@ const openDelivery = async () => {
   if (!has(p.poDelivery)) return
   const poId = route.query.id
   const poDto = (await getPoDto({poId})).data
-  poDoDeliveryRef.value.initData(JSON.parse(JSON.stringify(poDto.poParts)))
+  poDeliveryRef.value.initData(JSON.parse(JSON.stringify(poDto.poParts)))
 }
 
 const doAudit = (approval) => {
@@ -131,7 +130,7 @@ onMounted(() => {
     <PoShipment ref="poShipmentRef" @refresh="initData"></PoShipment>
   </blockquote>
 
-  <DoDelivery ref="poDoDeliveryRef" @refresh="initData"></DoDelivery>
+  <PoDelivery ref="poDeliveryRef" @refresh="initData"></PoDelivery>
 
   <div class="dialog-footer" v-show="poRef.status === 1" v-if="has(p.getPoDto)">
     <el-button icon="Check" @click="doAudit(true)" type="primary" v-if="has(p.poAudit)">通过</el-button>

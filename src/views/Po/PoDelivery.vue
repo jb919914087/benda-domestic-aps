@@ -2,10 +2,8 @@
 import {ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {delivery} from "@/api/po";
-import DoLogistics from "@/views/Po/DoLogistics.vue";
 
 export default {
-  components: {DoLogistics},
   props: [],
   emits: ['refresh'],
   setup(props, {emit}) {
