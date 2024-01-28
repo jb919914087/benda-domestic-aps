@@ -174,7 +174,7 @@ onMounted(() => {
 
 </script>
 <template>
-  <div class="elForm" v-if="has(p.getPoDto)">
+  <div class="elForm" v-if="has(p.poCreate)">
     <el-form status-icon class="form" ref="ruleFormRef" :model="poRef" :rules="rules">
       <el-form-item label="采购门店：" prop="po.storeId">
         <el-select v-model="poRef.po.storeId" placeholder="选择" clearable filterable @change="onSelectShop">
@@ -183,7 +183,7 @@ onMounted(() => {
       </el-form-item>
       <el-form-item label="配件信息：" prop="poParts">
         <div class="tablebar" style="width: 100%">
-          <el-button icon="Plus" @click="openQueryPart" type="primary" v-if="has(p.poAudit)">添加配件</el-button>
+          <el-button icon="Plus" @click="openQueryPart" type="primary" v-if="has(p.poCreate)">添加配件</el-button>
           <el-table ref="multipleTableRef" :data="poRef.poParts" key="id" border>
             <el-table-column label="配件Id" prop="partId"></el-table-column>
             <el-table-column label="配件编号" prop="partNumber"></el-table-column>
@@ -224,7 +224,7 @@ onMounted(() => {
     </el-form>
   </div>
   <div class="dialog-footer">
-    <el-button icon="Check" @click="submit(ruleFormRef)" type="primary" v-if="has(p.poAudit)">立即下单</el-button>
+    <el-button icon="Check" @click="submit(ruleFormRef)" type="primary" v-if="has(p.poCreate)">立即下单</el-button>
     <el-button icon="Close" @click="cancel(ruleFormRef)" type="primary">返回</el-button>
   </div>
 

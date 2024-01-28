@@ -1,147 +1,149 @@
 import {permissions} from "@/utils/auth";
 
-export const Constants = {
-
-}
+export const Constants = {}
 
 export const PermissionConstants = {
 
     /**理赔-更新三包时间*/
-    updateWarrantyDate  : "service:co:updateWarrantyDate" ,
+    updateWarrantyDate: "service:co:updateWarrantyDate",
 
     /**理赔-理赔单列表查询*/
-    pageQueryCo  : "service:co:pageQueryCo" ,
+    pageQueryCo: "service:co:pageQueryCo",
 
     /**理赔-审核*/
-    coAudit  : "service:co:coAudit" ,
+    coAudit: "service:co:coAudit",
 
     /**理赔-取消*/
-    coCancel  : "service:co:coCancel" ,
+    coCancel: "service:co:coCancel",
 
     /**理赔-理赔单导出*/
-    exportCo  : "service:co:exportCo" ,
+    exportCo: "service:co:exportCo",
 
     /**理赔-理赔单明细导出*/
-    exportCoDetails  : "service:co:exportCoDetails" ,
+    exportCoDetails: "service:co:exportCoDetails",
 
 
     /**理赔-单个理赔单明细导出*/
-    exportCoDetailByCoId  : "service:co:exportCoDetailByCoId" ,
+    exportCoDetailByCoId: "service:co:exportCoDetailByCoId",
 
 
     /**理赔-签收*/
-    coSign  : "service:co:coSign" ,
+    coSign: "service:co:coSign",
 
     /**理赔-理赔单详情*/
-    getCoDto  : "service:co:getCoDto" ,
+    getCoDto: "service:co:getCoDto",
 
     /**理赔-是否可以提交理赔单据*/
-    submitCan  : "service:co:submitCan" ,
+    submitCan: "service:co:submitCan",
 
     /**理赔-我的理赔单列表查询*/
-    pageQueryMyCo  : "service:co:pageQueryMyCo" ,
+    pageQueryMyCo: "service:co:pageQueryMyCo",
 
     /**理赔-车架号查询*/
-    pageQueryVin  : "service:co:pageQueryVin" ,
+    pageQueryVin: "service:co:pageQueryVin",
 
     /**理赔-活动配件查询*/
-    pageQuerySaPart  : "service:co:pageQuerySaPart" ,
+    pageQuerySaPart: "service:co:pageQuerySaPart",
 
     /**理赔-提交理赔单据*/
-    submitCoDto  : "service:co:submitCoDto" ,
+    submitCoDto: "service:co:submitCoDto",
 
     /**理赔-物流：增加、更新、软删除*/
-    updateShipment  : "service:co:updateShipment" ,
+    updateShipment: "service:co:updateShipment",
 
     /**理赔-理赔单列表查询*/
-    pageSumCo  : "service:co:pageSumCo" ,
+    pageSumCo: "service:co:pageSumCo",
 
     /**理赔-我的理赔单详情*/
-    getMyCoDto  : "service:co:getMyCoDto" ,
+    getMyCoDto: "service:co:getMyCoDto",
 
     /**理赔-活动工时查询*/
-    pageQuerySaLabour  : "service:co:pageQuerySaLabour" ,
+    pageQuerySaLabour: "service:co:pageQuerySaLabour",
 
     /**工时-工时明细：增加、更新、软删除*/
-    updateLabourDetial  : "service:labour:updateLabourDetial" ,
+    updateLabourDetial: "service:labour:updateLabourDetial",
 
     /**工时-工时明细获取*/
-    getLabourDetailList  : "service:labour:getLabourDetailList" ,
+    getLabourDetailList: "service:labour:getLabourDetailList",
 
     /**工时-工时列表查询*/
-    pageQueryLabour  : "service:labour:pageQueryLabour" ,
+    pageQueryLabour: "service:labour:pageQueryLabour",
 
     /**工时-工时更新：增加、更新、软删除*/
-    updateLabour  : "service:labour:updateLabour" ,
+    updateLabour: "service:labour:updateLabour",
 
     /**配件-配件分类：增加、更新、软删除*/
-    updatePartCategory  : "accessory:part:updatePartCategory" ,
+    updatePartCategory: "accessory:part:updatePartCategory",
 
     /**配件-配件分类列表查询*/
-    pageQueryPartCategory  : "accessory:part:pageQueryPartCategory" ,
+    pageQueryPartCategory: "accessory:part:pageQueryPartCategory",
 
     /**配件-配件：增加、更新、软删除*/
-    updatePart  : "accessory:part:updatePart" ,
+    updatePart: "accessory:part:updatePart",
 
     /**配件-配件列表查询*/
-    pageQueryPart  : "accessory:part:pageQueryPart" ,
+    pageQueryPart: "accessory:part:pageQueryPart",
 
     /**配件-配件单物流单发货列表*/
-    getPoShipmentDetails  : "accessory:po:getPoShipmentDetails" ,
+    getPoShipmentDetails: "accessory:po:getPoShipmentDetails",
 
     /**配件-配件单发货明细导出*/
-    exportPoShipmentDetails  : "accessory:po:exportPoShipmentDetails" ,
+    exportPoShipmentDetails: "accessory:po:exportPoShipmentDetails",
 
     /**配件-配件单数量查询*/
-    pageSumPo  : "accessory:po:pageSumPo" ,
+    pageSumPo: "accessory:po:pageSumPo",
 
     /**配件-我的配件单列表*/
-    myPos  : "accessory:po:myPos" ,
+    myPos: "accessory:po:myPos",
 
     /**配件-发货*/
-    poDelivery  : "accessory:po:poDelivery" ,
+    poDelivery: "accessory:po:poDelivery",
 
     /**配件-打印面单*/
-    poPrintFaceOrder  : "accessory:po:poPrintFaceOrder" ,
+    poPrintFaceOrder: "accessory:po:poPrintFaceOrder",
 
     /**配件-更新物流单号*/
-    updatePoShipment  : "accessory:po:updatePoShipment" ,
+    updatePoShipment: "accessory:po:updatePoShipment",
 
     /**配件-审核*/
-    poAudit  : "accessory:po:poAudit" ,
+    poAudit: "accessory:po:poAudit",
 
     /**配件-配件详情获取*/
-    getPoDto  : "accessory:po:getPoDto" ,
+    getPoDto: "accessory:po:getPoDto",
 
     /**配件-取消*/
-    poCancel  : "accessory:po:poCancel" ,
+    poCancel: "accessory:po:poCancel",
 
     /**配件-配件单导出*/
-    exportPo  : "accessory:po:exportPo" ,
+    exportPo: "accessory:po:exportPo",
 
     /**配件-配件单所有明细导出*/
-    exportPoDetails  : "accessory:po:exportPoDetails" ,
+    exportPoDetails: "accessory:po:exportPoDetails",
 
     /**配件-配件列表查询*/
-    pageQueryPo  : "accessory:po:pageQueryPo" ,
+    pageQueryPo: "accessory:po:pageQueryPo",
 
     /**配件-我的配件单物流单发货列表*/
-    myPoShipmentDetails  : "accessory:po:myPoShipmentDetails" ,
+    myPoShipmentDetails: "accessory:po:myPoShipmentDetails",
 
     /**活动-工时详情列表查询*/
-    pageQueryLabourDetailDtos  : "service:sa:pageQueryLabourDetailDtos" ,
+    pageQueryLabourDetailDtos: "service:sa:pageQueryLabourDetailDtos",
 
     /**活动-配件详情列表查询*/
-    pageQueryPartDtos  : "service:sa:pageQueryPartDtos" ,
+    pageQueryPartDtos: "service:sa:pageQueryPartDtos",
 
     /**活动-活动列表查询*/
-    pageQuerySa  : "service:sa:pageQuerySa" ,
+    pageQuerySa: "service:sa:pageQuerySa",
 
     /**活动-活动：增加、更新、软删除*/
-    updateSa  : "service:sa:updateSa" ,
+    updateSa: "service:sa:updateSa",
 
     /**活动-活动详情获取*/
-    getSaDto  : "service:sa:getSaDto" ,
+    getSaDto: "service:sa:getSaDto",
+    /**
+     * 配件-采购创建
+     */
+    poCreate: "accessory:po:poCreate",
 
 }
 export const hasPermission = (p) => {
