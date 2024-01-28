@@ -210,7 +210,7 @@ onMounted(() => {
         </div>
 
       </el-form-item>
-      <el-form-item label="订单金额：" prop="orderAmount">{{ poRef.orderAmount }}</el-form-item>
+      <el-form-item label="订单金额：" prop="orderAmount">{{ Number(poRef.orderAmount).toFixed(2) || 0 }}</el-form-item>
       <el-form-item label="扣款账户：" prop="accTypeId">
         <el-radio-group v-model="poRef.accTypeId">
           <div v-for="acc in accs">
