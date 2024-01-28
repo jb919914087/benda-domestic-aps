@@ -2,6 +2,7 @@ import {login} from "@/api/login";
 import {getToken, setToken} from "@/utils/auth";
 import {useAppStore} from "@/Stores/App";
 import useClipboard from "vue-clipboard3";
+import {listAccType} from "@/api/acc";
 
 /**
  * Parse the time to string
@@ -190,3 +191,39 @@ export const autologin = () => {
     }, 100)
 }
 
+
+export const parseToThousandth = (num, point = 2, currencyType) => {
+    if (!num) return num
+
+    let [sInt, sFloat] = (Number.isInteger(num) ? `${num}` : num.toFixed(point)).split('.')
+    sInt = sInt.replace(/\d(?=(\d{3})+$)/g, '$&,')
+    let ret = sFloat ? `${sInt}.${sFloat}` : `${sInt}`
+
+    if (ret.indexOf(".") < 0) {
+        ret = ret + ".00"
+    }
+    if (currencyType) {
+        if (ret.indexOf("-") >= 0) {
+            ret = ret.replaceAll("-", "-" + currencyType)
+        } else {
+            ret = currencyType + ret
+        }
+    }
+    return ret
+}
+
+const accTypes = ref([])
+const accTypeMap = {}
+setTimeout(async () => {
+    accTypes.value = (await listAccType()).data
+    for (const o of accTypes.value) {
+        accTypeMap[o.id] = o
+    }
+}, 100)
+export const getCurrentType = (accTypeId) => {
+    let type = accTypes.value.find(t => t.id === accTypeId)
+    return type ? type.currencyType : ""
+}
+export const parseThousandthWithAccTypeId = (num, accTypeId) => {
+    return parseToThousandth(num, 2, getCurrentType(accTypeId))
+}

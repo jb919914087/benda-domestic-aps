@@ -6,6 +6,7 @@ import {listShop} from "@/api/dict";
 import OrderQueryPart from "./OrderQueryPart.vue"
 import {listAccType, queryAccount} from "@/api/acc";
 import {poCreate} from "@/api/po";
+import {parseThousandthWithAccTypeId} from "@/utils";
 
 
 const router = useRouter()
@@ -216,8 +217,8 @@ onMounted(() => {
           <div v-for="acc in accs">
             <el-radio :label="acc.accTypeId">
               <span style="display:inline-block;width: 150px">{{ acc.accTypeName }}</span>
-              <span style="display:inline-block;width: 150px">余额：￥{{ acc.accountBalance }}</span>
-              <span style="display:inline-block;width: 150px">授信：￥{{ acc.creditLimit }}</span>
+              <span style="display:inline-block;width: 150px">余额：{{parseThousandthWithAccTypeId( acc.accountBalance,acc.accTypeId) }}</span>
+              <span style="display:inline-block;width: 150px">授信：{{parseThousandthWithAccTypeId( acc.creditLimit,acc.accTypeId )}}</span>
             </el-radio>
           </div>
         </el-radio-group>
