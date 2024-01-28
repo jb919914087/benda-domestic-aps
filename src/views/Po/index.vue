@@ -170,6 +170,23 @@ const detailPo = (m) => {
   })
 
 }
+const createPo = () => {
+
+  if (useAppStore().indms) {
+    const dmsUrl = "createPo"
+    const iframeUrl = "/CreatePo"
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({
+    path: "/CreatePo",
+    query: {
+      token: route.query.token
+    }
+  })
+
+}
 
 const cancelPo = async (m) => {
   ElMessageBox.prompt(
@@ -220,6 +237,8 @@ onMounted(() => {
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPo)">重置</el-button>
         <el-button type="primary" icon="search" @click="exportExcel" v-if="has(p.exportPo)">导出列表</el-button>
         <el-button type="primary" icon="search" @click="exportDetailsExcel" v-if="has(p.exportPoDetails)">导出明细</el-button>
+        <el-button type="primary" icon="search" @click="createPo"  >创建采购单
+        </el-button>
       </el-form-item>
     </el-form>
   </div>

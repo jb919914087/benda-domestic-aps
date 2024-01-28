@@ -90,3 +90,10 @@ export const updatePoShipment = async (data) => {
         data,
     })
 }
+export const poCreate = async (data) => {
+    return await request({
+        url: "/po/poCreate",
+        method: "post",
+        data,
+    })
+}
