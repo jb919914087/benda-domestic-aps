@@ -121,6 +121,7 @@ const submit = (formEl) => {
     ).then(async () => {
       const {message} = await poCreate(poRef.value)
       ElMessage.success(message)
+      router.back()
     }).catch(async () => {
     })
 
