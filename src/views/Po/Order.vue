@@ -101,6 +101,7 @@ const deletePart = (part) => {
       }
   ).then(async () => {
     poRef.value.poParts = poRef.value.poParts.filter(item => item.partId !== part.partId);
+    updateAmount()
   }).catch(async () => {
   })
 }
@@ -162,6 +163,7 @@ const onSelectShop = async (shopId) => {
       data.accTypeName = accTypeName
       accs.value.push(data)
     }
+    poRef.value.accTypeId = accTypeId
   }
 
 
