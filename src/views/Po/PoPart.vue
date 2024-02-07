@@ -34,7 +34,8 @@ defineExpose({
       <el-table-column label="订购数量" prop="quantity"></el-table-column>
       <el-table-column label="订购金额" prop="amount"></el-table-column>
       <el-table-column label="发货进度">
-        <template #default="scope">{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</template>
+        <span style="color: red" v-if="(scope.row.shippedQuantity || 0 ) < scope.row.quantity ">{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</span>
+        <span style="color: red" v-else>{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</span>
       </el-table-column>
     </el-table>
   </div>

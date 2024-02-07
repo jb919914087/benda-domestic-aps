@@ -168,6 +168,9 @@ const onSelectShop = async (shopId) => {
 
 
 }
+
+
+
 onBeforeRouteLeave((to, from, next) => {
   to.meta.keepAlive = true;
   next(0);
@@ -188,7 +191,7 @@ onMounted(() => {
       <el-form-item label="配件信息：" prop="poParts">
         <div class="tablebar" style="width: 100%">
           <el-button icon="Plus" @click="openQueryPart" type="primary" v-if="has(p.poCreate)">添加配件</el-button>
-          <el-table ref="multipleTableRef" :data="poRef.poParts" key="id" border>
+          <el-table ref="multipleTableRef" :data="poRef.poParts" key="id" border >
             <el-table-column label="配件Id" prop="partId"></el-table-column>
             <el-table-column label="配件编号" prop="partNumber"></el-table-column>
             <el-table-column label="配件名称" prop="partName"></el-table-column>
@@ -219,8 +222,8 @@ onMounted(() => {
           <div v-for="acc in accs">
             <el-radio :label="acc.accTypeId">
               <span style="display:inline-block;width: 150px">{{ acc.accTypeName }}</span>
-              <span style="display:inline-block;width: 150px">余额：{{parseThousandthWithAccTypeId( acc.accountBalance,acc.accTypeId) }}</span>
-              <span style="display:inline-block;width: 150px">授信：{{parseThousandthWithAccTypeId( acc.creditLimit,acc.accTypeId )}}</span>
+              <span style="display:inline-block;width: 150px">余额：{{ parseThousandthWithAccTypeId(acc.accountBalance, acc.accTypeId) }}</span>
+              <span style="display:inline-block;width: 150px">授信：{{ parseThousandthWithAccTypeId(acc.creditLimit, acc.accTypeId) }}</span>
             </el-radio>
           </div>
         </el-radio-group>

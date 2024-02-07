@@ -271,7 +271,10 @@ onMounted(() => {
         <template #default="scope">{{ scope.row.orderTime.replaceAll("T", " ") }}</template>
       </el-table-column>
       <el-table-column label="状态" prop="status">
-        <template #default="scope">{{ statusMap[scope.row.status] }}</template>
+        <template #default="scope">
+          <span style="color: red" v-if="[2,3].includes(scope.row.status)">{{ statusMap[scope.row.status] }}</span>
+          <span style="color: red" v-else>{{ statusMap[scope.row.status] }}</span>
+        </template>
       </el-table-column>
       <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
