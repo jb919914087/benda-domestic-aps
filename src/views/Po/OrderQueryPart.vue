@@ -67,6 +67,19 @@ const handleClose = () => {
 const selectionChange = (val) => {
   multipleSelection.value = val
 }
+const handleRowClick = (row) => {
+  console.log('handleRowClick', row)
+  // 从已选中数据中 判断当前点击的是否被选中
+  const selected = multipleSelection.value.some(item => item.id === row.id)
+  if (!selected) { // 不包含
+    multipleSelection.value.push(row)
+    multipleTableRef.value.toggleRowSelection(row, true);
+  } else {
+    multipleSelection.value = multipleSelection.value.filter((item) => item.id !== row.id)
+    multipleTableRef.value.toggleRowSelection(row, false);
+  }
+}
+
 
 async function getPartCategory(mcSeriesModelId) {
   partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100, mcSeriesModelId: mcSeriesModelId})).data.list
@@ -140,7 +153,7 @@ const reset = () => {
     </div>
 
     <div class="tablebar" v-if="has(p.pageQueryPart)">
-      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
+      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
