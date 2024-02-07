@@ -9,12 +9,14 @@ const has = (c) => hasPermission(c)
 const p = PermissionConstants
 const multipleTableRef = ref(null)
 const tableData = ref([])
+const poRef = ref({})
 
-const setTableData = (data) => {
+const setTableData = (data, po) => {
   tableData.value = []
   for (const d of data) {
     tableData.value.push(d)
   }
+  poRef.value = po
 }
 
 defineExpose({
@@ -34,8 +36,10 @@ defineExpose({
       <el-table-column label="订购数量" prop="quantity"></el-table-column>
       <el-table-column label="订购金额" prop="amount"></el-table-column>
       <el-table-column label="发货进度">
-        <span style="color: red" v-if="(scope.row.shippedQuantity || 0 ) < scope.row.quantity ">{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</span>
-        <span style="color: red" v-else>{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</span>
+        <template #default="scope">
+          <span style="color: red" v-if=" [2,3].includes(poRef.status)">{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</span>
+          <span style="" v-else>{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</span>
+        </template>
       </el-table-column>
     </el-table>
   </div>
