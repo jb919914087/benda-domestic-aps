@@ -163,9 +163,25 @@ const onSelectShop = async (shopId) => {
       data.accTypeName = accTypeName
       accs.value.push(data)
     }
-    poRef.value.accTypeId = accTypeId
   }
 
+
+  {
+    const accTypeId = 11
+    const accTypeName = accTypeMap[accTypeId] ? accTypeMap[accTypeId].name : "售后补贴账户"
+
+    const {data} = await queryAccount({
+      entityId: shopId,
+      entityTypeId: 3,
+      entityName: shop.shopName,
+      accTypeId
+    })
+    if (data) {
+      data.accTypeName = accTypeName
+      accs.value.push(data)
+    }
+    poRef.value.accTypeId = accTypeId
+  }
 
 }
 
@@ -218,7 +234,7 @@ onMounted(() => {
       </el-form-item>
       <el-form-item label="订单金额：" prop="orderAmount">{{ parseThousandthWithAccTypeId(poRef.orderAmount, poRef.accTypeId) }}</el-form-item>
       <el-form-item label="扣款账户：" prop="accTypeId">
-        <el-radio-group v-model="poRef.accTypeId">
+        <el-radio-group v-model="poRef.accTypeId" style="display: flex;flex-direction: column;">
           <div v-for="acc in accs">
             <el-radio :label="acc.accTypeId">
               <span style="display:inline-block;width: 150px">{{ acc.accTypeName }}</span>
