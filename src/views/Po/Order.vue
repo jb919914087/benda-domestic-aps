@@ -239,7 +239,7 @@ onMounted(() => {
             <el-radio :label="acc.accTypeId">
               <span style="display:inline-block;width: 150px">{{ acc.accTypeName }}</span>
               <span style="display:inline-block;width: 150px">余额：{{ parseThousandthWithAccTypeId(acc.accountBalance, acc.accTypeId) }}</span>
-              <span style="display:inline-block;width: 150px">授信：{{ parseThousandthWithAccTypeId(acc.creditLimit, acc.accTypeId) }}</span>
+              <span style="display:inline-block;width: 150px">授信：{{ parseThousandthWithAccTypeId(acc.creditLimit, acc.accTypeId) }}{{ acc.creditStatus !== 1 ? "（不可用）" : ""}}</span>
             </el-radio>
           </div>
         </el-radio-group>
