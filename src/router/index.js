@@ -42,8 +42,8 @@ export const routes = [
                 component: () => import('../views/Po/Po.vue'),
                 meta: {title: '采购单详情', icon: 'Help'}
             }, {
-                path: 'createPo',
-                name: 'createPo',
+                path: 'poCreate',
+                name: 'poCreate',
                 hidden: true,
                 component: () => import('../views/Po/Order.vue'),
                 meta: {title: '创建采购单', icon: 'Help'}

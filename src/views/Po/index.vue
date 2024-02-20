@@ -173,14 +173,14 @@ const detailPo = (m) => {
 const createPo = () => {
 
   if (useAppStore().indms) {
-    const dmsUrl = "createPo"
-    const iframeUrl = "/CreatePo"
+    const dmsUrl = "poCreate"
+    const iframeUrl = "/poCreate"
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
 
   router.push({
-    path: "/CreatePo",
+    path: "/poCreate",
     query: {
       token: route.query.token
     }
