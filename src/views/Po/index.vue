@@ -174,7 +174,7 @@ const createPo = () => {
 
   if (useAppStore().indms) {
     const dmsUrl = "poCreate"
-    const iframeUrl = "/poCreate"
+    const iframeUrl = "/poCreate?1=1"
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
