@@ -59,7 +59,7 @@ const initData = async () => {
 }
 
 async function getPartCategory(mcSeriesModelId) {
-  partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100, mcSeriesModelId: mcSeriesModelId})).data.list
+  partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 1000000, mcSeriesModelId: mcSeriesModelId})).data.list
   for (const o of partCategorys.value) {
     partCategoryMap[o.id] = o
   }

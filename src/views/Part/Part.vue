@@ -62,7 +62,7 @@ export default {
 
     const partCategorys = ref([])
     setTimeout(async () => {
-      partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100})).data.list
+      partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100000})).data.list
     }, 100)
 
     const mcSeriesModels = ref([])
