@@ -36,6 +36,13 @@ export const updatePart = async (data) => {
         data,
     })
 }
+export const updateParts = async (data) => {
+    return await request({
+        url: "/part/updateParts",
+        method: "post",
+        data,
+    })
+}
 export const updatePartLabours = async (data) => {
     return await request({
         url: "/part/updatePartLabours",

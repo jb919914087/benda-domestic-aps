@@ -1,7 +1,7 @@
 <script>
 import {nextTick, reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {pageQueryPart, updatePart, updatePartLabours} from "@/api/part";
+import {pageQueryPart, updatePart, updatePartLabours, updateParts} from "@/api/part";
 import {pageQueryLabour} from "@/api/labour";
 
 export default {
@@ -51,7 +51,7 @@ export default {
     const getList = async () => {
       const partIds = []
       // partIds.push(part.value.id)//排除自己 , 业务不需要
-      ruleForm.value.list.filter(p => !p.deleted).forEach(p => partIds.push(p.id))
+      ruleForm.value.list.filter(p => !p.deleted).forEach(p => partIds.push(p.childPartId))
       const params = {...searchForm, categoryId: part.value.categoryId, excludeIds: partIds.join(",")}
       // 接口请求
       const {curPage, pageSize} = paging
@@ -82,10 +82,7 @@ export default {
       formEl.validate(async (valid) => {
         if (valid) {
           console.log(ruleForm.value.list)
-          const partIds = []
-          ruleForm.value.list.filter(p => !p.deleted).forEach(p => partIds.push(p.id))
-          part.value.partIds = JSON.stringify(partIds);
-          const {message} = await updatePart(part.value)
+          const {message} = await updateParts(ruleForm.value.list)
           ElMessage.success(message)
           handleClose()
           emit('refresh')
@@ -108,16 +105,17 @@ export default {
     }
 
     const addDiagram = () => {
-      for (const part of multipleSelection.value) {
-        const old = ruleForm.value.list.find(p => p.id === part.id)
+      for (const sPart of multipleSelection.value) {
+        const old = ruleForm.value.list.find(p => p.childPartId === sPart.id)
         if (old) {
           old.deleted = false
         } else {
           ruleForm.value.list.push({
-            id: part.id,
-            partName: part.partName,
-            partNumber: part.partNumber,
+            partId: part.value.id,
+            childPartId: sPart.id,
+            num: 1,
             deleted: false,
+            childPart: sPart
           })
         }
       }
@@ -154,7 +152,7 @@ export default {
              title="总成配置"
              :before-close="handleClose"
              :fullscreen="false"
-             width="1200px"
+             width="1400px"
              :closeOnClickModal="false">
     <div class="elForm">
       <div class="diagram">
@@ -168,15 +166,15 @@ export default {
             </el-form-item>
           </el-form>
         </div>
-        <div class="tablebar" v-if="has(p.pageQueryLabour)">
+        <div class="tablebar">
           <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
             <el-table-column type="selection" width="55" align="center"/>
-            <el-table-column label="图解序号" prop="diagramNum"/>
-            <el-table-column label="名称" prop="partName"/>
-            <el-table-column label="编号" prop="partNumber"/>
+            <el-table-column label="图解" prop="diagramNum" width="80px" align="center"/>
+            <el-table-column label="名称" prop="partName" width="200px"/>
+            <el-table-column label="编号" prop="partNumber" width="150px"/>
           </el-table>
         </div>
-        <div class="paging" v-if="has(p.pageQueryLabour)">
+        <div class="paging">
           <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                          :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                          :total="paging.total"
@@ -190,9 +188,8 @@ export default {
         <div v-for="item in  ruleForm.list">
           <block v-if="!item.deleted">
             <el-form-item label="">
-              &nbsp;&nbsp;&nbsp;&nbsp;
-              {{ item.diagramNum }}&nbsp;{{ item.partName }}&nbsp;&nbsp;{{ item.partNumber }}
-              &nbsp;&nbsp;
+              {{ item.childPart.diagramNum }}&nbsp;{{ item.childPart.partName }}&nbsp;&nbsp;{{ item.childPart.partNumber }}
+              <el-input-number v-model="item.num" min="1" max="100" size="3"></el-input-number>
               <el-button icon="Delete" @click="delDiagram(item)" title="删除" v-if="!item.deleted"></el-button>
             </el-form-item>
           </block>
@@ -220,7 +217,7 @@ export default {
 }
 
 .el-form2 {
-  width: 500px;
+  width: 650px;
   height: 570px;
   overflow: auto;
   border: rgba(101, 88, 88) solid 1px;
@@ -234,7 +231,7 @@ export default {
 }
 
 .diagram {
-  width: 700px;
+  width: 550px;
   height: 570px;
   overflow: auto;
   position: relative;
