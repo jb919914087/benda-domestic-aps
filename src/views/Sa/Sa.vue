@@ -47,7 +47,7 @@ const p = PermissionConstants
 
 const mcSeriesModels = ref([])
 setTimeout(async () => {
-  mcSeriesModels.value = (await listMcSeriesModels()).data
+  mcSeriesModels.value = (await listMcSeriesModels({"filterOnline": false})).data
 }, 100)
 
 const saTypes = ref([])

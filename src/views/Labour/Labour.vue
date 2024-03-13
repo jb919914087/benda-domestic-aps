@@ -41,7 +41,7 @@ export default {
 
     const initData = async (data) => {
       data = JSON.parse(JSON.stringify(data))//copy数据，有可能会把父数据搞空
-      mcSeriesModels.value = (await listMcSeriesModels()).data
+      mcSeriesModels.value = (await listMcSeriesModels({"filterOnline": false})).data
       for (const o of mcSeriesModels.value) {
         mcSeriesModelMap[o.id] = o
       }
@@ -173,7 +173,7 @@ export default {
         <el-table-column label="车型">
           <template #default="scope">
             <span>{{
-                mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel
+                mcSeriesModelMap[scope.row.mcSeriesModelId] ? mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel : scope.row.mcSeriesModelId
               }} {{ scope.row.id ? "" : "(新增)" }}</span>
           </template>
         </el-table-column>
@@ -184,7 +184,7 @@ export default {
         </el-table-column>
         <el-table-column label="工时费">
           <template #default="scope">
-            <span>{{ (ruleForm.price && scope.row.labourHours) ? Number(ruleForm.price * scope.row.labourHours).toFixed(2)  : "" }}</span>
+            <span>{{ (ruleForm.price && scope.row.labourHours) ? Number(ruleForm.price * scope.row.labourHours).toFixed(2) : "" }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态">

@@ -31,7 +31,7 @@ const saTypes = ref([])
 const saTypeMap = {}
 
 const initData = async () => {
-  mcSeriesModels.value = (await listMcSeriesModels()).data
+  mcSeriesModels.value = (await listMcSeriesModels({"filterOnline": false})).data
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
   }

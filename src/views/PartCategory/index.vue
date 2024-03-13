@@ -30,7 +30,7 @@ const dialogCreatePartCategory = ref({})
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
 const initData = async () => {
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true})).data
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true,"filterOnline": false})).data
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
   }
