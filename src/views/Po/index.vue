@@ -298,8 +298,12 @@ onMounted(() => {
         <template #default="scope">{{ scope.row.storeId }} {{ scope.row.storeName }}</template>
       </el-table-column>
       <el-table-column label="采购金额" prop="orderAmount"></el-table-column>
-      <el-table-column label="发运数量">
-        <template #default="scope">{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }}</template>
+      <el-table-column label="发货进度">
+        <template #default="scope">
+          数量：{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }}
+          <br>
+          样数：{{ scope.row.shippedTypeQuantity }} / {{ scope.row.typeQuantity }}
+        </template>
       </el-table-column>
       <el-table-column label="提交时间" prop="orderTime">
         <template #default="scope">{{ scope.row.orderTime.replaceAll("T", " ") }}</template>
