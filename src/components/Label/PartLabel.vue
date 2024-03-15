@@ -9,10 +9,11 @@ const router = useRouter()
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
 
+const title = ref("打印配件标签")
 const showDialog = ref(false)
-const searchRef = ref(null)
+const searchRef = ref({})
 const searchForm = reactive({})
-const multipleTableRef = ref(null)
+const multipleTableRef = ref({})
 const tableData = ref([])
 const multipleSelection = ref([])
 
@@ -44,11 +45,16 @@ const confirmPrint = async () => {
 }
 
 const print = async () => {
+  let printCount = 1
+  let sumCount = multipleSelection.value.length
+  let name = "打印配件标签，进度：";
+  title.value = name + (printCount + "/" + sumCount)
   for (const label of multipleSelection.value) {
     const {data} = await printPartLabel(label)
     if (!data.success) {
       const ret = await ElMessageBox.confirm(data.message + '，没有打印成功，是否继续？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
-      if (!ret) break;
+      if (!ret) break
+      title.value = name + (printCount++ + "/" + sumCount)
     }
   }
 }
@@ -83,13 +89,13 @@ const search = () => {
   getList()
 }
 const reset = () => {
-  searchRef.value.resetFields()
+  if (searchRef.value.resetFields) searchRef.value.resetFields()
   search()
 }
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="打印配件标签" width="1200px"
+  <el-dialog v-model="showDialog" :title="title" width="1000px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
@@ -112,8 +118,8 @@ const reset = () => {
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
         <el-table-column label="所属车型" prop="mcSeriesModels"></el-table-column>
-        <el-table-column label="待发货数量" prop="shipQuantity"></el-table-column>
-        <el-table-column label="打印数量" prop="printQuantity"></el-table-column>
+        <el-table-column label="待发货数量" prop="shipQuantity" width="100px"></el-table-column>
+        <el-table-column label="打印数量" prop="printQuantity" width="100px"></el-table-column>
       </el-table>
     </div>
 
