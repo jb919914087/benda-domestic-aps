@@ -1,6 +1,6 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
-import {reactive, ref} from 'vue';
+import {nextTick, reactive, ref, watchEffect} from 'vue';
 import {useRouter} from "vue-router";
 import {printPartLabel, queryPartLabel} from "@/api/label";
 
@@ -10,6 +10,7 @@ const has = (c) => hasPermission(c)
 const p = PermissionConstants
 
 const title = ref("打印配件标签")
+const info = ref("")
 const showDialog = ref(false)
 const searchRef = ref({})
 const searchForm = reactive({})
@@ -45,18 +46,24 @@ const confirmPrint = async () => {
 }
 
 const print = async () => {
-  let printCount = 1
+  let printCount = 0
   let sumCount = multipleSelection.value.length
-  let name = "打印配件标签，进度：";
-  title.value = name + (printCount + "/" + sumCount)
+  let name = "进度：";
+  info.value = name + (printCount + "/" + sumCount)
+
+
   for (const label of multipleSelection.value) {
     const {data} = await printPartLabel(label)
     if (!data.success) {
       const ret = await ElMessageBox.confirm(data.message + '，没有打印成功，是否继续？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
       if (!ret) break
-      title.value = name + (printCount++ + "/" + sumCount)
     }
+    await nextTick(() => {
+      info.value = name + ((++printCount) + "/" + sumCount)
+    })
+
   }
+
 }
 
 const handleClose = () => {
@@ -86,6 +93,7 @@ const getList = async () => {
 }
 
 const search = () => {
+  info.value = ""
   getList()
 }
 const reset = () => {
@@ -95,7 +103,7 @@ const reset = () => {
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title" width="1000px"
+  <el-dialog v-model="showDialog" :title="title+' '+info" width="1000px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
@@ -124,7 +132,7 @@ const reset = () => {
     </div>
 
     <div class="paging" v-if="has(p.pageQueryPart)">
-      <el-button type="primary" icon="Check" @click="confirmPrint" v-if="has(p.pageQueryPart)">打印</el-button>
+      <el-button type="primary" icon="Printer" @click="confirmPrint" v-if="has(p.pageQueryPart)">打印&nbsp;&nbsp;{{ info }}</el-button>
     </div>
 
   </el-dialog>
