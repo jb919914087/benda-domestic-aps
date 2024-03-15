@@ -7,6 +7,7 @@ import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import Part from "./Part.vue"
 import PartLabours from "./PartLabours.vue"
 import PartParts from "./PartParts.vue"
+import PartLabel from "@/components/Label/PartLabel.vue";
 
 const router = useRouter()
 
@@ -17,6 +18,7 @@ const searchForm = reactive({})
 const multipleTableRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
+const partLabelRef = ref()
 const paging = reactive({
   curPage: 1,
   pageSize: 10,
@@ -50,7 +52,7 @@ const initData = async () => {
     partTypeMap[o.id] = o
   }
 
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true,"filterOnline": false})).data
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
   }
@@ -123,7 +125,32 @@ const changeStatus = async (m) => {
   const {message} = await updatePart(m)
   ElMessage.success(message)
 }
-
+const selectionChange = (val) => {
+  multipleSelection.value = val
+}
+const handleRowClick = (row) => {
+  console.log('handleRowClick', row)
+  // 从已选中数据中 判断当前点击的是否被选中
+  const selected = multipleSelection.value.some(item => item.id === row.id)
+  if (!selected) { // 不包含
+    multipleSelection.value.push(row)
+    multipleTableRef.value.toggleRowSelection(row, true);
+  } else {
+    multipleSelection.value = multipleSelection.value.filter((item) => item.id !== row.id)
+    multipleTableRef.value.toggleRowSelection(row, false);
+  }
+}
+const printPartLabel = (part) => {
+  const partIdList = []
+  if (part) {
+    partIdList.push(part.id)
+  } else {
+    for (const po of multipleSelection.value) {
+      partIdList.push(po.id)
+    }
+  }
+  partLabelRef.value.initData({partIdList})
+}
 onMounted(() => {
   initData()
 })
@@ -163,12 +190,14 @@ onMounted(() => {
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
         <el-button type="primary" icon="search" @click="createPart" v-if="has(p.updatePart)">添加配件</el-button>
+        <el-button type="primary" icon="search" @click="printPartLabel" v-if="has(p.pageQueryPart)">打印标签</el-button>
       </el-form-item>
     </el-form>
   </div>
 
   <div class="tablebar" v-if="has(p.pageQueryPart)">
-    <el-table ref="multipleTableRef" :data="tableData" border>
+    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
+      <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="配件Id" prop="id"/>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
@@ -209,6 +238,8 @@ onMounted(() => {
           <br>
           <el-button size="small" @click="editPartParts(scope.row)">配置总成</el-button>
           <br>
+          <el-button size="small" @click="printPartLabel(scope.row)">打印标签</el-button>
+          <br>
           <el-button size="small" @click="delPart(scope.row)">删除</el-button>
         </template>
       </el-table-column>
@@ -224,4 +255,5 @@ onMounted(() => {
   <Part ref="dialogCreatePart" v-model:showDialog="showDialogCreatePart" @refresh="getList"/>
   <PartLabours ref="dialogCreatePartLabours" v-model:showDialog="showDialogCreatePartLabours" @refresh="getList"/>
   <PartParts ref="dialogCreatePartParts" v-model:showDialog="showDialogCreatePartParts" @refresh="getList"/>
+  <PartLabel ref="partLabelRef"></PartLabel>
 </template>

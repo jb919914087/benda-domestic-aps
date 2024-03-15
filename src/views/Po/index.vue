@@ -7,6 +7,7 @@ import {listShop} from "@/api/dict";
 import {getTokenFromUrl, parseTime, postDMSOpenTab} from "@/utils";
 import {useAppStore} from "@/Stores/App";
 import {getToken} from "@/utils/auth";
+import PartLabel from "@/components/Label/PartLabel.vue";
 
 
 const router = useRouter()
@@ -18,6 +19,7 @@ const searchForm = reactive({})
 const multipleTableRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
+const partLabelRef = ref()
 const paging = reactive({
   curPage: 1,
   pageSize: 10,
@@ -205,6 +207,34 @@ const cancelPo = async (m) => {
   })
 }
 
+const selectionChange = (val) => {
+  multipleSelection.value = val
+}
+const handleRowClick = (row) => {
+  console.log('handleRowClick', row)
+  // 从已选中数据中 判断当前点击的是否被选中
+  const selected = multipleSelection.value.some(item => item.id === row.id)
+  if (!selected) { // 不包含
+    multipleSelection.value.push(row)
+    multipleTableRef.value.toggleRowSelection(row, true);
+  } else {
+    multipleSelection.value = multipleSelection.value.filter((item) => item.id !== row.id)
+    multipleTableRef.value.toggleRowSelection(row, false);
+  }
+}
+const printPartLabel = (po) => {
+  const poIdList = []
+  if (po) {
+    poIdList.push(po.id)
+  } else {
+    for (const po of multipleSelection.value) {
+      poIdList.push(po.id)
+    }
+  }
+  partLabelRef.value.initData({poIdList})
+}
+
+
 onMounted(() => {
   initData()
 })
@@ -237,8 +267,8 @@ onMounted(() => {
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPo)">重置</el-button>
         <el-button type="primary" icon="search" @click="exportExcel" v-if="has(p.exportPo)">导出列表</el-button>
         <el-button type="primary" icon="search" @click="exportDetailsExcel" v-if="has(p.exportPoDetails)">导出明细</el-button>
-        <el-button type="primary" icon="search" @click="createPo" v-if="has(p.poCreate)">创建采购单
-        </el-button>
+        <el-button type="primary" icon="search" @click="createPo" v-if="has(p.poCreate)">创建采购单</el-button>
+        <el-button type="primary" icon="search" @click="printPartLabel" v-if="has(p.poCreate)">打印标签</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -258,7 +288,8 @@ onMounted(() => {
     </el-form>
   </div>
   <div class="tablebar" v-if="has(p.pageQueryPo)">
-    <el-table ref="multipleTableRef" :data="tableData" border>
+    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
+      <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="采购单号" prop="orderNumber"></el-table-column>
       <el-table-column label="采购门店">
         <template #default="scope">{{ scope.row.storeId }} {{ scope.row.storeName }}</template>
@@ -281,6 +312,7 @@ onMounted(() => {
         <template #default="scope">
           <el-button size="small" @click="detailPo(scope.row)" v-if="has(p.getPoDto)">详情</el-button>
           <el-button size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2" v-if="has(p.poCancel)">取消</el-button>
+          <el-button size="small" @click="printPartLabel(scope.row)" v-if="has(p.getPoDto)">打印标签</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -293,4 +325,5 @@ onMounted(() => {
                    @current-change="getList" @size-change="getList"/>
   </div>
 
+  <PartLabel ref="partLabelRef"></PartLabel>
 </template>

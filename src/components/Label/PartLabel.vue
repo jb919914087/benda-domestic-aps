@@ -1,0 +1,134 @@
+<script setup>
+import {hasPermission, PermissionConstants} from '@/api/Constants'
+import {reactive, ref} from 'vue';
+import {pageQueryPart, pageQueryPartCategory} from "@/api/part";
+import {useRouter} from "vue-router";
+import {listMcSeriesModels, listPartTypes} from "@/api/dict";
+import {printPartLabel, queryPartLabel} from "@/api/label";
+import {aw} from "../../../dist/static/js/index.0a8a5bb2.1710290841732";
+
+const router = useRouter()
+
+const has = (c) => hasPermission(c)
+const p = PermissionConstants
+
+const showDialog = ref(false)
+const searchRef = ref(null)
+const searchForm = reactive({})
+const multipleTableRef = ref(null)
+const tableData = ref([])
+const multipleSelection = ref([])
+
+let poIdList = null
+let partIdList = null
+
+const initData = async (param) => {
+  showDialog.value = true
+  poIdList = param.poIdList || []
+  partIdList = param.partIdList || []
+  reset()
+}
+
+// 暴露出去
+defineExpose({
+  initData
+})
+
+
+const confirmPrint = async () => {
+  if (!multipleSelection.value || multipleSelection.value.length === 0) {
+    ElMessageBox.alert(
+        '请选择需要打印的配件？',
+        '提示',
+        {
+          confirmButtonText: '确定',
+          type: 'warning',
+        }
+    )
+  } else {
+    if (await ElMessageBox.confirm('确定要打印吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning',})) {
+      print()
+    }
+  }
+}
+
+const print = async () => {
+  for (const label of multipleSelection.value) {
+    const {data} = await printPartLabel(label)
+    if (!data.success) {
+      const ret = await ElMessageBox.confirm(data.message + '，没有打印成功，是否继续？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
+      if (!ret) break;
+    }
+  }
+}
+
+const handleClose = () => {
+  showDialog.value = false
+  tableData.value = []
+}
+
+const selectionChange = (val) => {
+  multipleSelection.value = val
+}
+const handleRowClick = (row) => {
+  // 从已选中数据中 判断当前点击的是否被选中
+  const selected = multipleSelection.value.some(item => item.id === row.id)
+  if (!selected) { // 不包含
+    multipleSelection.value.push(row)
+    multipleTableRef.value.toggleRowSelection(row, true);
+  } else {
+    multipleSelection.value = multipleSelection.value.filter((item) => item.id !== row.id)
+    multipleTableRef.value.toggleRowSelection(row, false);
+  }
+}
+
+const getList = async () => {
+  const params = {...searchForm, poIdList, partIdList, order: "created_time desc"}
+  const {data} = await queryPartLabel({...params,})
+  tableData.value = data || []
+}
+
+const search = () => {
+  getList()
+}
+const reset = () => {
+  searchRef.value.resetFields()
+  search()
+}
+
+</script>
+<template>
+  <el-dialog v-model="showDialog" title="打印配件标签" width="1200px"
+             :before-close="handleClose"
+             :fullscreen="false"
+             :closeOnClickModal="false">
+
+    <div class="searchbar">
+      <el-form ref="searchRef" :inline="true" :model="searchForm">
+        <el-form-item label="配件" prop="searchKey">
+          <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
+        </el-form-item>
+
+        <el-form-item>
+          <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">查询</el-button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <div class="tablebar" v-if="has(p.pageQueryPart)">
+      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
+        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column label="配件名称" prop="partName"></el-table-column>
+        <el-table-column label="配件编号" prop="partNumber"></el-table-column>
+        <el-table-column label="所属车型" prop="mcSeriesModels"></el-table-column>
+        <el-table-column label="待发货数量" prop="shipQuantity"></el-table-column>
+        <el-table-column label="打印数量" prop="printQuantity"></el-table-column>
+      </el-table>
+    </div>
+
+    <div class="paging" v-if="has(p.pageQueryPart)">
+      <el-button type="primary" icon="Check" @click="confirmPrint" v-if="has(p.pageQueryPart)">打印</el-button>
+    </div>
+
+  </el-dialog>
+</template>
