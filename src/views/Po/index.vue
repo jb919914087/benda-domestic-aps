@@ -313,9 +313,11 @@ onMounted(() => {
       <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button size="small" @click="detailPo(scope.row)" v-if="has(p.getPoDto)">详情</el-button>
-          <el-button size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2" v-if="has(p.poCancel)">取消</el-button>
-          <el-button size="small" @click="printPartLabel(scope.row)" v-if="has(p.getPoDto)">打印标签</el-button>
+          <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
+          <el-button style="margin: 5px" size="small" @click="detailPo(scope.row)" v-if="has(p.getPoDto)">详情</el-button>
+          <el-button style="margin: 5px" size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2" v-if="has(p.poCancel)">取消</el-button>
+          <el-button style="margin: 5px" size="small" @click="printPartLabel(scope.row)" v-if="has(p.getPoDto)">打印标签</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>

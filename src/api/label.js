@@ -15,3 +15,13 @@ export const printPartLabel = async (data) => {
         data,
     })
 }
+export const uploadPartLabel = async (data) => {
+    return await request({
+        url: "/partLabel/upload",
+        method: "post",
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+        data,
+    })
+}

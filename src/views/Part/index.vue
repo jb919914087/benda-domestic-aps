@@ -8,6 +8,9 @@ import Part from "./Part.vue"
 import PartLabours from "./PartLabours.vue"
 import PartParts from "./PartParts.vue"
 import PartLabel from "@/components/Label/PartLabel.vue";
+import {uploadFile, uploadFile2} from "@/api/file";
+import download from "@element-plus/icons-vue/dist/es/download.mjs";
+import {uploadPartLabel} from "@/api/label";
 
 const router = useRouter()
 
@@ -42,7 +45,11 @@ const partCategoryMap = {}
 const partTypes = ref([])
 const partTypeMap = {}
 
-
+const mainImageList = ref([])
+const mainImageRef = ref({});
+const mainImageUpload = async (params) => {
+  await uploadFile2(params, "PartLabelExcelTemplate", mainImageList)
+}
 const initData = async () => {
 
   setTimeout(getList, 0)
@@ -155,6 +162,16 @@ const printPartLabel = (part) => {
   }
   partLabelRef.value.initData({partIdList})
 }
+const downloadPrintPartLabelTemplate = () => {
+  window.open('https://benda-motor-resource.oss-cn-hangzhou.aliyuncs.com/servicetest/PartLabelExcelTemplate/2024-03-15/5a39c8575cbb4a709be4cea5f60e5999PartLabelTemplate.xlsx', '_blank');
+}
+const batchPrintPartLabel = async (params) => {
+  const formData = new FormData();
+  formData.append('file', params.file);
+  const {data} = await uploadPartLabel(formData);
+  if (data.length === 0) return
+  partLabelRef.value.initData({partLabelList: data})
+}
 onMounted(() => {
   initData()
 })
@@ -193,8 +210,22 @@ onMounted(() => {
       <el-form-item>
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
-        <el-button type="primary" icon="search" @click="createPart" v-if="has(p.updatePart)">添加配件</el-button>
-        <el-button type="primary" icon="search" @click="printPartLabel" v-if="has(p.pageQueryPart)">打印标签</el-button>
+        <el-button type="primary" icon="Plus" @click="createPart" v-if="has(p.updatePart)">添加配件</el-button>
+        <el-button type="primary" icon="Printer" @click="printPartLabel" v-if="has(p.pageQueryPart)">打印标签</el-button>
+        <el-upload
+            class="upload-demo"
+            action="action"
+            ref="mainImageRef"
+            accept=".xlsx, .xls, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
+            :limit="1"
+            :auto-upload="true"
+            :http-request="batchPrintPartLabel"
+            :show-file-list="false"
+        >
+          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer" @click="batchPrintPartLabel" v-if="has(p.pageQueryPart)">批量打印标签</el-button>
+        </el-upload>
+        <el-button type="primary" icon="Download" @click="downloadPrintPartLabelTemplate" v-if="has(p.pageQueryPart)">下载模版</el-button>
+
       </el-form-item>
     </el-form>
   </div>

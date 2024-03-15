@@ -18,16 +18,24 @@ const multipleTableRef = ref({})
 const tableData = ref([])
 const multipleSelection = ref([])
 
-let poIdList = null
-let partIdList = null
+let poIdList = ref([])
+let partIdList = ref([])
+let partLabelList = ref([])
 
 const initData = async (param) => {
   showDialog.value = true
+  info.value = ""
   if (param) {
-    poIdList = param.poIdList || []
-    partIdList = param.partIdList || []
+    poIdList.value = param.poIdList || []
+    partIdList.value = param.partIdList || []
+    partLabelList.value = param.partLabelList || []
   }
-  reset()
+  if (partLabelList.value.length > 0) {
+    tableData.value = partLabelList.value
+  } else {
+    reset()
+  }
+
 }
 
 // 暴露出去
@@ -87,8 +95,8 @@ const handleRowClick = (row) => {
 }
 
 const getList = async () => {
-  const params = {...searchForm, poIdList, partIdList, order: "created_time desc"}
-  const {data} = await queryPartLabel({...params,})
+  const params = {...searchForm, poIdList: poIdList.value, partIdList: partIdList.value, order: "created_time desc"}
+  const {data} = await queryPartLabel({...params})
   tableData.value = data || []
 }
 
@@ -108,7 +116,7 @@ const reset = () => {
              :fullscreen="false"
              :closeOnClickModal="false">
 
-    <div class="searchbar">
+    <div class="searchbar" v-if="partLabelList.length === 0">
       <el-form ref="searchRef" :inline="true" :model="searchForm">
         <el-form-item label="配件" prop="searchKey">
           <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
@@ -126,7 +134,7 @@ const reset = () => {
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
         <el-table-column label="所属车型" prop="mcSeriesModels"></el-table-column>
-        <el-table-column label="待发货数量" prop="shipQuantity" width="100px"></el-table-column>
+        <el-table-column label="待发货数量" prop="shipQuantity" width="100px" v-if="partLabelList.length === 0"></el-table-column>
         <el-table-column label="打印数量" prop="printQuantity" width="100px"></el-table-column>
       </el-table>
     </div>
