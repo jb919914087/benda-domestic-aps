@@ -1,12 +1,11 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
-import {computed, onMounted, reactive, ref} from 'vue';
+import {onMounted, reactive, ref} from 'vue';
 import {cancel, exportPo, exportPoDetails, pageQueryPo, pageSumPo} from "@/api/po";
-import {onBeforeRouteLeave, onBeforeRouteUpdate, useRoute, useRouter} from "vue-router";
+import {useRoute, useRouter} from "vue-router";
 import {listShop} from "@/api/dict";
-import {getTokenFromUrl, parseTime, postDMSOpenTab} from "@/utils";
+import {parseTime, postDMSOpenTab} from "@/utils";
 import {useAppStore} from "@/Stores/App";
-import {getToken} from "@/utils/auth";
 import PartLabel from "@/components/Label/PartLabel.vue";
 
 
@@ -224,9 +223,13 @@ const handleRowClick = (row) => {
 }
 const printPartLabel = (po) => {
   const poIdList = []
-  if (po) {
+  if (po && po.id) {
     poIdList.push(po.id)
   } else {
+    if (multipleSelection.value.length === 0) {
+      ElMessageBox.alert('请选择需要打印的订单？', '提示', {confirmButtonText: '确定', type: 'warning',})
+      return
+    }
     for (const po of multipleSelection.value) {
       poIdList.push(po.id)
     }

@@ -142,9 +142,13 @@ const handleRowClick = (row) => {
 }
 const printPartLabel = (part) => {
   const partIdList = []
-  if (part) {
+  if (part && part.id) {
     partIdList.push(part.id)
   } else {
+    if (multipleSelection.value.length === 0) {
+      ElMessageBox.alert('请选择需要打印的配件？', '提示', {confirmButtonText: '确定', type: 'warning',})
+      return
+    }
     for (const po of multipleSelection.value) {
       partIdList.push(po.id)
     }

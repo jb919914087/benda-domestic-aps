@@ -1,11 +1,8 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {reactive, ref} from 'vue';
-import {pageQueryPart, pageQueryPartCategory} from "@/api/part";
 import {useRouter} from "vue-router";
-import {listMcSeriesModels, listPartTypes} from "@/api/dict";
 import {printPartLabel, queryPartLabel} from "@/api/label";
-import {aw} from "../../../dist/static/js/index.0a8a5bb2.1710290841732";
 
 const router = useRouter()
 
@@ -24,8 +21,10 @@ let partIdList = null
 
 const initData = async (param) => {
   showDialog.value = true
-  poIdList = param.poIdList || []
-  partIdList = param.partIdList || []
+  if (param) {
+    poIdList = param.poIdList || []
+    partIdList = param.partIdList || []
+  }
   reset()
 }
 
@@ -34,17 +33,9 @@ defineExpose({
   initData
 })
 
-
 const confirmPrint = async () => {
   if (!multipleSelection.value || multipleSelection.value.length === 0) {
-    ElMessageBox.alert(
-        '请选择需要打印的配件？',
-        '提示',
-        {
-          confirmButtonText: '确定',
-          type: 'warning',
-        }
-    )
+    ElMessageBox.alert('请选择需要打印的配件？', '提示', {confirmButtonText: '确定', type: 'warning',})
   } else {
     if (await ElMessageBox.confirm('确定要打印吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning',})) {
       print()
