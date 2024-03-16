@@ -211,7 +211,7 @@ onMounted(() => {
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
         <el-button type="primary" icon="Plus" @click="createPart" v-if="has(p.updatePart)">添加配件</el-button>
-        <el-button type="primary" icon="Printer" @click="printPartLabel" v-if="has(p.pageQueryPart)">打印标签</el-button>
+        <el-button type="primary" icon="Printer" @click="printPartLabel" v-if="has(p.printPart)">打印标签</el-button>
         <el-upload
             class="upload-demo"
             action="action"
@@ -222,9 +222,9 @@ onMounted(() => {
             :http-request="batchPrintPartLabel"
             :show-file-list="false"
         >
-          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer" @click="batchPrintPartLabel" v-if="has(p.pageQueryPart)">批量打印标签</el-button>
+          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer" @click="batchPrintPartLabel" v-if="has(p.printPart)">批量打印标签</el-button>
         </el-upload>
-        <el-button type="primary" icon="Download" @click="downloadPrintPartLabelTemplate" v-if="has(p.pageQueryPart)">下载模版</el-button>
+        <el-button type="primary" icon="Download" @click="downloadPrintPartLabelTemplate" v-if="has(p.printPart)">下载模版</el-button>
 
       </el-form-item>
     </el-form>
@@ -266,16 +266,14 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="操作">
-        <template #default="scope" v-if="has(p.updatePart)">
-          <el-button size="small" @click="editPart(scope.row)">编辑</el-button>
-          <br>
-          <el-button size="small" @click="editPartLabours(scope.row)">绑定工时</el-button>
-          <br>
-          <el-button size="small" @click="editPartParts(scope.row)">配置总成</el-button>
-          <br>
-          <el-button size="small" @click="printPartLabel(scope.row)">打印标签</el-button>
-          <br>
-          <el-button size="small" @click="delPart(scope.row)">删除</el-button>
+        <template #default="scope" v-if="has(p.updatePart)" >
+          <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
+          <el-button size="small" style="margin: 5px;" @click="editPart(scope.row)">编辑</el-button>
+          <el-button size="small" style="margin: 5px;" @click="editPartLabours(scope.row)">绑定工时</el-button>
+          <el-button size="small" style="margin: 5px;" @click="editPartParts(scope.row)">配置总成</el-button>
+          <el-button size="small" style="margin: 5px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
+          <el-button size="small" style="margin: 5px;" @click="delPart(scope.row)">删除</el-button>
+          </div>
         </template>
       </el-table-column>
     </el-table>
