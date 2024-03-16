@@ -75,7 +75,7 @@ const print = async () => {
 
   if (data.success) {
     info.value = name + (data.successCount + "/" + sumCount)
-    ElMessageBox.alert("打印结束,标签个数：" + data.successCount + "个", '提示', {confirmButtonText: '确定', type: 'info',})
+    ElMessageBox.alert("发送打印命令,标签个数：" + data.successCount + "个", '提示', {confirmButtonText: '确定', type: 'info',})
   } else {
     ElMessageBox.confirm(data.message, '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
   }
