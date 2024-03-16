@@ -55,20 +55,26 @@ const confirmPrint = async () => {
 
 const print = async () => {
   let printCount = 0
-  let sumCount = multipleSelection.value.length
+  let sumCount = 0
+  for (const label of multipleSelection.value) {
+    sumCount += label.printQuantity * 1
+  }
+
   let name = "进度：";
   info.value = name + (printCount + "/" + sumCount)
 
-
   for (const label of multipleSelection.value) {
-    const {data} = await printPartLabel(label)
-    if (!data.success) {
-      const ret = await ElMessageBox.confirm(data.message + '，没有打印成功，是否继续？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
-      if (!ret) break
+    let i = 0;
+    for (; i < label.printQuantity; i++) {
+      const {data} = await printPartLabel(label)
+      if (!data.success) {
+        const ret = await ElMessageBox.confirm(data.message + '，没有打印成功，是否继续？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
+        if (!ret) break
+      }
+      await nextTick(() => {
+        info.value = name + ((++printCount) + "/" + sumCount)
+      })
     }
-    await nextTick(() => {
-      info.value = name + ((++printCount) + "/" + sumCount)
-    })
 
   }
 
@@ -135,7 +141,11 @@ const reset = () => {
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
         <el-table-column label="所属车型" prop="mcSeriesModels"></el-table-column>
         <el-table-column label="待发货数量" prop="shipQuantity" width="100px" v-if="partLabelList.length === 0"></el-table-column>
-        <el-table-column label="打印数量" prop="printQuantity" width="100px"></el-table-column>
+        <el-table-column label="打印数量" prop="printQuantity" width="100px">
+          <template #default="scope">
+            <el-input v-model="scope.row.printQuantity" placeholder="数字" type="number"/>
+          </template>
+        </el-table-column>
       </el-table>
     </div>
 
