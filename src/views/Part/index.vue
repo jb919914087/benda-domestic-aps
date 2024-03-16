@@ -268,11 +268,11 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope" v-if="has(p.updatePart)" >
           <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
-          <el-button size="small" style="margin: 5px;" @click="editPart(scope.row)">编辑</el-button>
-          <el-button size="small" style="margin: 5px;" @click="editPartLabours(scope.row)">绑定工时</el-button>
-          <el-button size="small" style="margin: 5px;" @click="editPartParts(scope.row)">配置总成</el-button>
-          <el-button size="small" style="margin: 5px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
-          <el-button size="small" style="margin: 5px;" @click="delPart(scope.row)">删除</el-button>
+          <el-button size="small" style="margin: 2px;" @click="editPart(scope.row)">编辑</el-button>
+          <el-button size="small" style="margin: 2px;" @click="editPartLabours(scope.row)">绑定工时</el-button>
+          <el-button size="small" style="margin: 2px;" @click="editPartParts(scope.row)">配置总成</el-button>
+          <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
+          <el-button size="small" style="margin: 2px;" @click="delPart(scope.row)">删除</el-button>
           </div>
         </template>
       </el-table-column>

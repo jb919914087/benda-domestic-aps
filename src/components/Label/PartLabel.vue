@@ -100,6 +100,7 @@ const selectionChange = (val) => {
 const handleRowClick = (row) => {
   // 从已选中数据中 判断当前点击的是否被选中
   const selected = multipleSelection.value.some(item => item.id === row.id)
+  console.log('selected', selected)
   if (!selected) { // 不包含
     multipleSelection.value.push(row)
     multipleTableRef.value.toggleRowSelection(row, true);
@@ -115,12 +116,12 @@ const getList = async () => {
   tableData.value = data || []
 
   // TODO：选中不生效
-  // await nextTick(() => {
-  //   for (const row in tableData.value) {
-  //     multipleSelection.value.push(row)
-  //     multipleTableRef.value.toggleRowSelection(row, true);
-  //   }
-  // })
+  await nextTick(() => {
+    for (const row of tableData.value) {
+      multipleSelection.value.push(row)
+      multipleTableRef.value.toggleRowSelection(row, true);
+    }
+  })
 
 }
 
