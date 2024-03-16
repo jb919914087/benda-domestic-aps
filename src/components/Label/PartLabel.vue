@@ -32,6 +32,14 @@ const initData = async (param) => {
   }
   if (partLabelList.value.length > 0) {
     tableData.value = partLabelList.value
+
+    await nextTick(() => {
+      for (const row of tableData.value) {
+        multipleSelection.value.push(row)
+        multipleTableRef.value.toggleRowSelection(row, true);
+      }
+    })
+
   } else {
     reset()
   }
@@ -115,7 +123,7 @@ const getList = async () => {
   const {data} = await queryPartLabel({...params})
   tableData.value = data || []
 
-  // TODO：选中不生效
+  // 选中不生效
   await nextTick(() => {
     for (const row of tableData.value) {
       multipleSelection.value.push(row)
