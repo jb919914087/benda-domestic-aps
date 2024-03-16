@@ -77,7 +77,7 @@ const print = async () => {
     info.value = name + (data.successCount + "/" + sumCount)
     ElMessageBox.alert("打印结束，标签个数：" + data.successCount + "个", '提示', {confirmButtonText: '确定', type: 'info',})
   } else {
-    ElMessageBox.confirm(data.message, '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
+    ElMessageBox.alert("请检擦打印结果，参考服务端返回的信息：" + data.message, '提示', {confirmButtonText: '确定', type: 'error',})
   }
 
   // for (const label of multipleSelection.value) {
