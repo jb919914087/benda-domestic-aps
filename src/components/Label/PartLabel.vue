@@ -113,6 +113,15 @@ const getList = async () => {
   const params = {...searchForm, poIdList: poIdList.value, partIdList: partIdList.value, order: "created_time desc"}
   const {data} = await queryPartLabel({...params})
   tableData.value = data || []
+
+  // TODO：选中不生效
+  // await nextTick(() => {
+  //   for (const row in tableData.value) {
+  //     multipleSelection.value.push(row)
+  //     multipleTableRef.value.toggleRowSelection(row, true);
+  //   }
+  // })
+
 }
 
 const search = () => {

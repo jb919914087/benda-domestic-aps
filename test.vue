@@ -1,21 +1,18 @@
-// 部分数据不能被选，选框禁用
-handleSelectable (row, index) {
-console.log(this.parentTableData, this.parentTableData.includes(row.uid), row.uid)
-if (!this.parentTableData.includes(row.uid)) {
-return true
+this.$http({
+url: ' ', //后端提供的接口
+method: 'get'
+}).then(({data}) => {
+let list = []
+this.dataList.forEach((item) => {
+data.data.forEach(val => {
+if (val.customerId === item.id) {
+list.push(item)
 }
-},
-
-// 部分数据不能被选，整行不能选中
-handleRowClick (row) {
-if (!this.parentTableData.includes(row.uid)) {
-this.$refs.multipleTable.toggleRowSelection(row)
-// 获取当前选中的数据
-const _selectData = this.$refs.multipleTable.selection
-this.handleSelectRow(_selectData)
+})
+})
+if (list) {
+list.forEach((row) => {
+this.$refs.dataTable.toggleRowSelection(row, true)
+})
 }
-},
-
-handleSelectRow (row) {
-this.tableSelectedRows = row
-}
+})
