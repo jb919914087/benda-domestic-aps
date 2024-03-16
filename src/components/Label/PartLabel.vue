@@ -63,20 +63,29 @@ const print = async () => {
   let name = "进度：";
   info.value = name + (printCount + "/" + sumCount)
 
-  for (const label of multipleSelection.value) {
-    let i = 0;
-    for (; i < label.printQuantity; i++) {
-      const {data} = await printPartLabel(label)
-      if (!data.success) {
-        const ret = await ElMessageBox.confirm(data.message + '，没有打印成功，是否继续？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
-        if (!ret) break
-      }
-      await nextTick(() => {
-        info.value = name + ((++printCount) + "/" + sumCount)
-      })
-    }
+  const {data} = await printPartLabel(multipleSelection.value)
 
+  if (data.success) {
+    info.value = name + (data.successCount + "/" + sumCount)
+    ElMessageBox.alert("打印结束,标签个数：" + data.successCount + "个", '提示', {confirmButtonText: '确定', type: 'info',})
+  } else {
+    ElMessageBox.confirm(data.message, '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
   }
+
+  // for (const label of multipleSelection.value) {
+  //   let i = 0;
+  //   for (; i < label.printQuantity; i++) {
+  //     const {data} = await printPartLabel(label)
+  //     if (!data.success) {
+  //       const ret = await ElMessageBox.confirm(data.message + '，没有打印成功，是否继续？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'error',})
+  //       if (!ret) break
+  //     }
+  //     await nextTick(() => {
+  //       info.value = name + ((++printCount) + "/" + sumCount)
+  //     })
+  //   }
+  //
+  // }
 
 }
 
@@ -140,6 +149,7 @@ const reset = () => {
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
         <el-table-column label="所属车型" prop="mcSeriesModels"></el-table-column>
+        <el-table-column label="零售价" prop="retailPriceCny"></el-table-column>
         <el-table-column label="待发货数量" prop="shipQuantity" width="100px" v-if="partLabelList.length === 0"></el-table-column>
         <el-table-column label="打印数量" prop="printQuantity" width="100px">
           <template #default="scope">
