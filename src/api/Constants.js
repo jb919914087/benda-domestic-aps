@@ -87,6 +87,8 @@ export const PermissionConstants = {
     /**配件-配件打印*/
     printPart: "accessory:part:printPart",
 
+
+
     /**配件-配件单物流单发货列表*/
     getPoShipmentDetails: "accessory:po:getPoShipmentDetails",
 
@@ -128,6 +130,10 @@ export const PermissionConstants = {
 
     /**配件-我的配件单物流单发货列表*/
     myPoShipmentDetails: "accessory:po:myPoShipmentDetails",
+
+    /**配件-我的采购单配件打印*/
+    printPoPart: "accessory:po:printPart",
+
 
     /**活动-工时详情列表查询*/
     pageQueryLabourDetailDtos: "service:sa:pageQueryLabourDetailDtos",

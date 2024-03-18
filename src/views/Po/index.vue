@@ -271,7 +271,7 @@ onMounted(() => {
         <el-button type="primary" icon="search" @click="exportExcel" v-if="has(p.exportPo)">导出列表</el-button>
         <el-button type="primary" icon="search" @click="exportDetailsExcel" v-if="has(p.exportPoDetails)">导出明细</el-button>
         <el-button type="primary" icon="search" @click="createPo" v-if="has(p.poCreate)">创建采购单</el-button>
-        <el-button type="primary" icon="search" @click="printPartLabel" v-if="has(p.printPart)">打印标签</el-button>
+        <el-button type="primary" icon="search" @click="printPartLabel" v-if="has(p.printPoPart)">打印标签</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -320,7 +320,7 @@ onMounted(() => {
           <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
           <el-button style="margin: 2px" size="small" @click="detailPo(scope.row)" v-if="has(p.getPoDto)">详情</el-button>
           <el-button style="margin: 2px" size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2" v-if="has(p.poCancel)">取消</el-button>
-          <el-button style="margin: 2px" size="small" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
+          <el-button style="margin: 2px" size="small" @click="printPartLabel(scope.row)" v-if="has(p.printPoPart)">打印标签</el-button>
           </div>
         </template>
       </el-table-column>

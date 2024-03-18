@@ -156,12 +156,12 @@ const reset = () => {
         </el-form-item>
 
         <el-form-item>
-          <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">查询</el-button>
+          <el-button type="primary" icon="search" @click="search" v-if="has(p.printPoPart) || has(p.printPart)">查询</el-button>
         </el-form-item>
       </el-form>
     </div>
 
-    <div class="tablebar" v-if="has(p.pageQueryPart)">
+    <div class="tablebar" v-if="has(p.printPoPart) || has(p.printPart)">
       <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
@@ -177,8 +177,8 @@ const reset = () => {
       </el-table>
     </div>
 
-    <div class="paging" v-if="has(p.pageQueryPart)">
-      <el-button type="primary" icon="Printer" @click="confirmPrint" v-if="has(p.pageQueryPart)">打印&nbsp;&nbsp;{{ info }}</el-button>
+    <div class="paging" v-if="has(p.printPoPart) || has(p.printPart)">
+      <el-button type="primary" icon="Printer" @click="confirmPrint" >打印&nbsp;&nbsp;{{ info }}</el-button>
     </div>
 
   </el-dialog>
