@@ -162,7 +162,7 @@ const reset = () => {
     </div>
 
     <div class="tablebar" v-if="has(p.printPoPart) || has(p.printPart)">
-      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
+      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
