@@ -1,8 +1,8 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
-import {ref} from 'vue';
+import {nextTick, ref} from 'vue';
 import {useRouter} from "vue-router";
-// import ElImageViewer from 'element-plus/packages/image/src/image-viewer.vue'
+
 
 const router = useRouter()
 
@@ -11,6 +11,10 @@ const p = PermissionConstants
 const tableData = ref([])
 const picList = ref([])
 const showViewer = ref(false)
+const showDialog = ref(false)
+const video = ref({})
+const videoPlayer = ref({})
+
 
 const setTableData = (data) => {
   tableData.value = []
@@ -25,6 +29,19 @@ const show = (url) => {
   picList.value = []
   picList.value.push(url)
 }
+const showVideo = (obj) => {
+  video.value = obj
+  showDialog.value = true
+  nextTick(() => {
+    videoPlayer.value.play()
+  })
+}
+const closeVideo = () => {
+  videoPlayer.value.pause()
+  showDialog.value = false
+  video.value = {}
+}
+
 
 defineExpose({
   setTableData
@@ -40,12 +57,22 @@ defineExpose({
         :offset="index > 0 ? 1 : 0"
     >
       <el-card>
-        <img :src="o.url" class="image" :body-style="{ padding: '0px'}" @click="show(o.url)"/>
+        <img v-if="o.url.includes('.png','.jpg')" :src="o.url" class="image" :body-style="{ padding: '0px'}" @click="show(o.url)"/>
+        <video v-else :auto-play="false" :src="o.url" class="image" @click="showVideo(o)"></video>
         <div style="padding: 14px">{{ o.name }}</div>
       </el-card>
     </el-col>
   </el-row>
   <el-image-viewer v-if="showViewer" @close=" showViewer = false " :url-list="picList"/>
+
+
+  <el-dialog v-model="showDialog" :title="video.name" width="800px"
+             :before-close="closeVideo"
+             :fullscreen="false"
+             :closeOnClickModal="false">
+    <video ref="videoPlayer" :src="video.url" class="image"></video>
+  </el-dialog>
+
 </template>
 <style>
 
