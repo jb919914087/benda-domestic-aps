@@ -57,7 +57,7 @@ defineExpose({
         :offset="index > 0 ? 1 : 0"
     >
       <el-card>
-        <img v-if="o.url.includes('.png','.jpg')" :src="o.url" class="image" :body-style="{ padding: '0px'}" @click="show(o.url)"/>
+        <img v-if="o.url.includes('.jpg') || o.url.includes('.png')" :src="o.url" class="image" :body-style="{ padding: '0px'}" @click="show(o.url)"/>
         <video v-else :auto-play="false" :src="o.url" class="image" @click="showVideo(o)"></video>
         <div style="padding: 14px">{{ o.name }}</div>
       </el-card>
@@ -70,7 +70,9 @@ defineExpose({
              :before-close="closeVideo"
              :fullscreen="false"
              :closeOnClickModal="false">
-    <video ref="videoPlayer" :src="video.url" class="image"></video>
+    <div style="display: flex;justify-content: center;width: 100%">
+      <video ref="videoPlayer" :src="video.url" style="margin: auto;  height: 100%;object-fit: cover;"></video>
+    </div>
   </el-dialog>
 
 </template>
