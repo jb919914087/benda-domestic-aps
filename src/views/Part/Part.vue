@@ -13,10 +13,10 @@ export default {
   setup(props, {emit}) {
     const ruleFormRef = ref(null)
     const ruleForm = ref({
-      minPurchaseQuantity:1,
-      maxPurchaseQuantity:2000,
-      creditLimit:true,
-      status:true
+      minPurchaseQuantity: 1,
+      maxPurchaseQuantity: 2000,
+      creditLimit: true,
+      status: true
 
     })
     const rules = reactive({
@@ -68,7 +68,7 @@ export default {
     const mcSeriesModels = ref([])
     const mcSeriesModelMap = {}
     setTimeout(async () => {
-      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true,"filterOnline": false})).data
+      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
       for (const o of mcSeriesModels.value) {
         mcSeriesModelMap[o.id] = o
       }
@@ -174,18 +174,18 @@ export default {
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
 
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;分类:" prop="categoryId">
-          <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable>
+          <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable :disabled="ruleForm.id>0">
             <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName+' - '+mcSeriesModelMap[item.mcSeriesModelId].seriesModel" :value="item.id"/>
           </el-select>
         </el-form-item>
 
         <div class="line">
           <el-form-item label="配件名称:" prop="partName">
-            <el-input v-model="ruleForm.partName" placeholder="请输入"/>
+            <el-input v-model="ruleForm.partName" placeholder="请输入"  :disabled="ruleForm.id>0"/>
           </el-form-item>
           <div class="unit">&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="配件编号:" prop="partNumber">
-            <el-input v-model="ruleForm.partNumber" placeholder="请输入"/>
+            <el-input v-model="ruleForm.partNumber" placeholder="请输入"  :disabled="ruleForm.id>0"/>
           </el-form-item>
         </div>
 
@@ -215,7 +215,7 @@ export default {
               :on-preview="previewFile2"
               :file-list="mainImageList"
           >
-            <el-button slot="trigger" >选取文件</el-button>
+            <el-button slot="trigger">选取文件</el-button>
           </el-upload>
           <el-button slot="trigger" style="margin-left: 10px" @click="mainImageRef.submit()">上传</el-button>
         </el-form-item>
@@ -234,7 +234,7 @@ export default {
               :on-preview="previewFile2"
               :file-list="detailImageList"
           >
-            <el-button slot="trigger" >选取文件</el-button>
+            <el-button slot="trigger">选取文件</el-button>
           </el-upload>
           <el-button slot="trigger" style="margin-left: 10px" @click="detailImageRef.submit()">上传</el-button>
         </el-form-item>
