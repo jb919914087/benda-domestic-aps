@@ -62,6 +62,14 @@ const confirmPrint = async () => {
 }
 
 const print = async () => {
+
+  {
+    printPartLabel(JSON.parse(JSON.stringify(multipleSelection.value)))
+    handleClose()
+    return // 直接返回关闭
+  }
+
+
   let printCount = 0
   let sumCount = 0
   for (const label of multipleSelection.value) {
@@ -178,7 +186,7 @@ const reset = () => {
     </div>
 
     <div class="paging" v-if="has(p.printPoPart) || has(p.printPart)">
-      <el-button type="primary" icon="Printer" @click="confirmPrint" >打印&nbsp;&nbsp;{{ info }}</el-button>
+      <el-button type="primary" icon="Printer" @click="confirmPrint">打印&nbsp;&nbsp;{{ info }}</el-button>
     </div>
 
   </el-dialog>
