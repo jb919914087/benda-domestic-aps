@@ -73,8 +73,12 @@ const doExportPoShipmentDetails = async (poShipment) => {
   document.body.removeChild(link)
 }
 
-const opePrintFace = (poShipment) => {
+const opePrintFace = async (poShipment) => {
   const poShipmentId = poShipment.id
+
+  const {message} = await poPrintFaceOrder({poShipmentId, remarks: ""})
+  return
+
   ElMessageBox.confirm(
       '确定要打印吗？',
       '提示',
@@ -88,6 +92,7 @@ const opePrintFace = (poShipment) => {
     ElMessage.success(message)
   }).catch(async () => {
   })
+
 }
 
 
