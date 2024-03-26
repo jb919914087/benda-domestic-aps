@@ -55,6 +55,10 @@ const confirmPrint = async () => {
   if (!multipleSelection.value || multipleSelection.value.length === 0) {
     ElMessageBox.alert('请选择需要打印的配件？', '提示', {confirmButtonText: '确定', type: 'warning',})
   } else {
+
+    print()
+
+    return //直接返回
     if (await ElMessageBox.confirm('确定要打印吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning',})) {
       print()
     }
