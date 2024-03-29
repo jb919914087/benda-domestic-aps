@@ -6,6 +6,7 @@ import PoShipment from "./PoShipment.vue"
 import PoDelivery from "./PoDelivery.vue"
 import {audit, getPoDto} from "@/api/po";
 import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
+import PoOperationLog from "@/views/Po/PoOperationLog.vue";
 
 
 const router = useRouter()
@@ -15,6 +16,7 @@ const poRef = ref({})
 const poPartRef = ref()
 const poShipmentRef = ref()
 const poDeliveryRef = ref()
+const poOperationLogRef = ref()
 
 const statusMap = {
   "-2": "拒绝",
@@ -34,8 +36,8 @@ const initData = async () => {
   const poDto = (await getPoDto({poId})).data
   poRef.value = poDto.po
   poPartRef.value.setTableData(poDto.poParts, poDto.po)
-
   poShipmentRef.value.setTableData(poDto.poShipments)
+  poOperationLogRef.value.setTableData(poDto.poOperationLogs)
 }
 
 const openDelivery = async () => {
@@ -129,6 +131,13 @@ onMounted(() => {
     </div>
     <PoShipment ref="poShipmentRef" @refresh="initData"></PoShipment>
   </blockquote>
+
+  <div class="paneTitle">
+    操作记录
+  </div>
+
+  <PoOperationLog ref="poOperationLogRef"></PoOperationLog>
+
 
   <PoDelivery ref="poDeliveryRef" @refresh="initData"></PoDelivery>
 
