@@ -75,3 +75,10 @@ export const updateWarrantyDate = async (params) => {
         params,
     })
 }
+export const updateCoRepaymentPlan = async (params) => {
+    return await request({
+        url: "/co/updateCoRepaymentPlan",
+        method: "get",
+        params,
+    })
+}

@@ -10,6 +10,7 @@ import HisCos from "./HisCos.vue"
 import WarrantyDate from "./WarrantyDate.vue"
 import {audit, exportCoDetailByCoId, getCoDto, sign} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
+import RepaymentPlan from "@/views/Co/RepaymentPlan.vue";
 
 
 const router = useRouter()
@@ -34,6 +35,7 @@ const coShipmentRef = ref()
 const hisCosRef = ref()
 const coOperationLogRef = ref()
 const warrantyDateRef = ref()
+const repaymentPlanRef = ref()
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
@@ -150,6 +152,9 @@ const detailSa = (saId) => {
 const openWarrantyDate = () => {
   warrantyDateRef.value.initData(JSON.parse(JSON.stringify(coDtoRef.value.co)))
 }
+const openRepaymentPlan = () => {
+  repaymentPlanRef.value.initData(JSON.parse(JSON.stringify(coDtoRef.value)))
+}
 
 const exportCoDetailsExcel = async () => {
   // 接口请求
@@ -241,6 +246,9 @@ onMounted(() => {
     </el-tab-pane>
   </el-tabs>
 
+  <div class="dialog-footer" v-if="coDtoRef.co.status === 4" v-show="has(p.updateRepaymentPlan)">
+    <el-button icon="Check" @click="openRepaymentPlan()" type="primary">补充门店</el-button>
+  </div>
   <div class="dialog-footer" v-if="coDtoRef.co.status === 1" v-show="has(p.coAudit)">
     <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
@@ -254,6 +262,7 @@ onMounted(() => {
   </div>
 
   <WarrantyDate ref="warrantyDateRef" @refresh="initData"></WarrantyDate>
+  <RepaymentPlan ref="repaymentPlanRef" @refresh="initData"></RepaymentPlan>
 
 </template>
 

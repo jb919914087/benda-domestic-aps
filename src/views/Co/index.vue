@@ -31,10 +31,11 @@ const statusMap = {
   "0": "待旧件寄回",
   "1": "待审核",
   "2": "待返厂签收",
-  "3": "已完成"
+  "3": "已完成",
+  "4": "待补充门店",
 }
 
-const pageSum = ref({"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0})
+const pageSum = ref({"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0, "4": 0})
 const currentStatus = ref("-100")
 
 const shops = ref([])
@@ -82,7 +83,7 @@ const getList = async () => {
 const getSum = async () => {
   const params = getParams()
   const {data} = await pageSumCo(params)
-  pageSum.value = {"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0}
+  pageSum.value = {"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0, "4": 0}
   if (data) {
     for (const m of data) {
       pageSum.value[m.status] = m.sum
@@ -247,6 +248,7 @@ onMounted(() => {
       <el-form-item label="">
         <el-button-group>
           <el-button :type="currentStatus === '-100'?'primary':''" @click="selectStatus('-100')">全部（{{ pageSum["-100"] }}）</el-button>
+          <el-button :type="currentStatus === '4'?'primary':''" @click="selectStatus('4')">待补充门店（{{ pageSum["4"] }}）</el-button>
           <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待审核（{{ pageSum["1"] }}）</el-button>
           <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus('0')">待旧件寄回（{{ pageSum["0"] }}）</el-button>
           <el-button :type="currentStatus === '2'?'primary':''" @click="selectStatus('2')">待返厂签收（{{ pageSum["2"] }}）</el-button>

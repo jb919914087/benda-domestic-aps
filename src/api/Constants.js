@@ -51,6 +51,9 @@ export const PermissionConstants = {
     /**理赔-物流：增加、更新、软删除*/
     updateShipment: "service:co:updateShipment",
 
+    /**理赔-补充门店*/
+    updateRepaymentPlan: "service:co:updateRepaymentPlan",
+
     /**理赔-理赔单列表查询*/
     pageSumCo: "service:co:pageSumCo",
 
