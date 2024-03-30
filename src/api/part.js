@@ -50,3 +50,17 @@ export const updatePartLabours = async (data) => {
         data,
     })
 }
+export const pageQueryPartSupplier = async (params) => {
+    return await request({
+        url: "/part/pageQueryPartSupplier",
+        method: "get",
+        params,
+    })
+}
+export const updatePartSupplier = async (data) => {
+    return await request({
+        url: "/part/updatePartSupplier",
+        method: "post",
+        data,
+    })
+}

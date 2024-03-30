@@ -31,6 +31,11 @@ export const routes = [
                 component: () => import('../views/Part/index.vue'),
                 meta: {title: '配件列表', icon: 'Help'}
             }, {
+                path: 'partSupplier',
+                name: 'partSupplier',
+                component: () => import('../views/PartSupplier/index.vue'),
+                meta: {title: '配件供应商', icon: 'Help'}
+            }, {
                 path: 'po',
                 name: 'po',
                 component: () => import('../views/Po/index.vue'),

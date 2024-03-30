@@ -90,7 +90,8 @@ export const PermissionConstants = {
     /**配件-配件打印*/
     printPart: "accessory:part:printPart",
 
-
+    /** 配件-配件供应商：增加、更新、软删除 */
+    updatePartSupplier: "accessory:part:updatePartSupplier",
 
     /**配件-配件单物流单发货列表*/
     getPoShipmentDetails: "accessory:po:getPoShipmentDetails",
