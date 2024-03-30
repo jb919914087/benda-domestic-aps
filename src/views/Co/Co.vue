@@ -229,7 +229,17 @@ onMounted(() => {
     <el-tab-pane label="索赔明细" name="first">
       <div class="paneTitle">配件费：<span>￥{{ Number(coDtoRef.coPartAmount).toFixed(2) || 0 }}</span></div>
       <CoPart ref="coPartRef"></CoPart>
-      <div class="paneTitle">工时费：<span>￥{{ Number(coDtoRef.coLabourAmount).toFixed(2) || 0 }}</span></div>
+      <span class="paneTitle" style="margin-right: 50px;">
+        工时费：<span>￥{{ Number(coDtoRef.coLabourAmount).toFixed(2) || 0 }}</span>
+      </span>
+      <span class="paneTitle" v-if="coDtoRef.co.repaymentPlan !== 0" style="margin-right: 50px;">
+        费用承担方:
+        <span v-if="coDtoRef.co.repaymentPlan === 1">{{ coDtoRef.co.sellingStoreName }}（门店）</span>
+        <span v-if="coDtoRef.co.repaymentPlan === 2">{{ coDtoRef.co.sellingDistributorName }}（经销商）</span>
+        <span v-if="coDtoRef.co.repaymentPlan === 3">平台</span>
+      </span>
+      <br>
+      <br>
       <CoLabour ref="coLabourRef"></CoLabour>
     </el-tab-pane>
     <el-tab-pane label="图片材料" name="second">
