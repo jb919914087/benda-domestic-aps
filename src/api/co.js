@@ -82,3 +82,10 @@ export const updateCoRepaymentPlan = async (params) => {
         params,
     })
 }
+export const updateCo = async (data) => {
+    return await request({
+        url: "/co/updateCo",
+        method: "post",
+        data,
+    })
+}

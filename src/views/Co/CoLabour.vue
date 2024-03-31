@@ -9,8 +9,13 @@ const has = (c) => hasPermission(c)
 const p = PermissionConstants
 const multipleTableRef = ref(null)
 const tableData = ref([])
-
-const setTableData = (data) => {
+const edit = ref(false)
+const needClaims = ref([
+  {id: true, name: "支持"},
+  {id: false, name: "不支持"}
+])
+const setTableData = (data, editAction) => {
+  edit.value = editAction
   tableData.value = []
   for (const d of data) {
     tableData.value.push(d)
@@ -35,7 +40,24 @@ defineExpose({
           {{ scope.row.undertaker === 1 ? "平台" : (scope.row.undertaker === 2 ? "门店" : "")}}
         </template>
       </el-table-column>
-      <el-table-column label="备注" prop="remarks"></el-table-column>
+      <el-table-column label="支持索赔">
+        <template #default="scope" v-if="edit">
+          <el-select v-model="scope.row.needClaim " placeholder="选择">
+            <el-option v-for="item in needClaims" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </template>
+        <template #default="scope" v-else>
+          {{ scope.row.needClaim ? "支持" : "不支持" }}
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" prop="remarks">
+        <template #default="scope" v-if="edit">
+          <el-input v-model="scope.row.remarks" placeholder=""/>
+        </template>
+        <template #default="scope" v-else>
+          {{ scope.row.remarks }}
+        </template>
+      </el-table-column>
     </el-table>
   </div>
 

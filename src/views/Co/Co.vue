@@ -8,7 +8,7 @@ import CoOperationLog from "./CoOperationLog.vue"
 import CoShipment from "./CoShipment.vue"
 import HisCos from "./HisCos.vue"
 import WarrantyDate from "./WarrantyDate.vue"
-import {audit, exportCoDetailByCoId, getCoDto, sign} from "@/api/co";
+import {audit, exportCoDetailByCoId, getCoDto, sign, updateCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 import RepaymentPlan from "@/views/Co/RepaymentPlan.vue";
 import {exportExcel} from "@/utils";
@@ -37,17 +37,25 @@ const hisCosRef = ref()
 const coOperationLogRef = ref()
 const warrantyDateRef = ref()
 const repaymentPlanRef = ref()
+const edit = ref(false)
 
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
 
 const initData = async () => {
   const coId = route.query.id
-  console.log("coId", coId)
+  const action = route.query.action
+  edit.value = action === "edit";
   const coDto = (await getCoDto({coId})).data
+  if (edit) {
+    if (![0, 1, 2, 4].includes(coDto.co.status)) { //状态（-2:已拒绝,-1:已取消,0:待补充物流,1:待审核,2:待返厂签收,3:已完成,4:待补充门店）
+      edit.value = false//不可编辑
+    }
+  }
+
   coDtoRef.value = coDto
-  coPartRef.value.setTableData(coDto.coParts)
-  coLabourRef.value.setTableData(coDto.coLabours)
+  coPartRef.value.setTableData(coDto.coParts, edit.value)
+  coLabourRef.value.setTableData(coDto.coLabours, edit.value)
   coShipmentRef.value.setTableData(coDto.coShipments)
   hisCosRef.value.setTableData(coDto.hisCos)
   coOperationLogRef.value.setTableData(coDto.coOperationLogs)
@@ -91,6 +99,23 @@ const doAudit = (approval) => {
     }).catch(async () => {
     })
   }
+}
+
+const updateCoOper = ( ) => {
+    ElMessageBox.confirm(
+        '确定要提交吗？',
+        '提示',
+        {
+          confirmButtonText: '确定',
+          cancelButtonText: '取消',
+          type: 'warning',
+        }
+    ).then(async () => {
+      const {message} = await updateCo(coDtoRef.value)
+      await initData()
+      ElMessage.success(message)
+    }).catch(async () => {
+    })
 }
 
 
@@ -239,18 +264,21 @@ onMounted(() => {
     </el-tab-pane>
   </el-tabs>
 
-  <div class="dialog-footer" v-if="coDtoRef.co.status === 4" v-show="has(p.updateRepaymentPlan)">
+  <div class="dialog-footer" v-if="edit" v-show="has(p.updateCo)">
+    <el-button icon="Check" @click="updateCoOper()" type="primary">编辑保存</el-button>
+  </div>
+  <div class="dialog-footer" v-else-if="coDtoRef.co.status === 4" v-show="has(p.updateRepaymentPlan)">
     <el-button icon="Check" @click="openRepaymentPlan()" type="primary">补充门店</el-button>
   </div>
-  <div class="dialog-footer" v-if="coDtoRef.co.status === 1" v-show="has(p.coAudit)">
+  <div class="dialog-footer" v-else-if="coDtoRef.co.status === 1" v-show="has(p.coAudit)">
     <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
   </div>
-  <div class="dialog-footer" v-if="coDtoRef.co.status === 2" v-show="has(p.coSign)">
+  <div class="dialog-footer" v-else-if="coDtoRef.co.status === 2" v-show="has(p.coSign)">
     <el-button icon="Check" @click="doSign(true)" type="primary">签收</el-button>
     <el-button icon="Close" @click="doSign(false)" type="warning">配件不齐，拒绝签收</el-button>
   </div>
-  <div class="dialog-footer" v-if="false">
+  <div class="dialog-footer" v-else-if="false">
     <el-button icon="Close" @click="router.back()" type="primary">返回</el-button>
   </div>
 

@@ -2,6 +2,7 @@
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {ref} from 'vue';
 import {useRouter} from "vue-router";
+import {pageQueryPartSupplier} from "@/api/part";
 
 const router = useRouter()
 
@@ -9,12 +10,21 @@ const has = (c) => hasPermission(c)
 const p = PermissionConstants
 const multipleTableRef = ref(null)
 const tableData = ref([])
-
-const setTableData = (data) => {
+const edit = ref(false)
+const partSuppliers = ref([])
+const requiresFactoryReturns = ref([
+  {id: true, name: "需要"},
+  {id: false, name: "不需要"}
+])
+const setTableData = async (data2, editAction) => {
+  edit.value = editAction
   tableData.value = []
-  for (const d of data) {
+  for (const d of data2) {
     tableData.value.push(d)
   }
+  partSuppliers.value = []
+  const {data} = await pageQueryPartSupplier({status: true, pageSize: 10000})
+  partSuppliers.value = data.list
 }
 
 defineExpose({
@@ -33,11 +43,30 @@ defineExpose({
       <el-table-column label="数量" prop="quantity"></el-table-column>
       <el-table-column label="金额" prop="amount"></el-table-column>
       <el-table-column label="原配件需返厂">
-        <template #default="scope">
+        <template #default="scope" v-if="edit">
+          <el-select v-model="scope.row.requiresFactoryReturn " placeholder="选择">
+            <el-option v-for="item in requiresFactoryReturns" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </template>
+        <template #default="scope" v-else>
           {{ scope.row.requiresFactoryReturn ? "需要" : "不需要" }}
         </template>
       </el-table-column>
-      <el-table-column label="备注" prop="remarks"></el-table-column>
+      <el-table-column label="退回供应商">
+        <template #default="scope">
+          <el-select v-model="scope.row.partSupplierId " placeholder="选择" :disabled="!edit">
+            <el-option v-for="item in partSuppliers" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </template>
+      </el-table-column>
+      <el-table-column label="备注" prop="remarks">
+        <template #default="scope" v-if="edit">
+          <el-input v-model="scope.row.remarks" placeholder=""/>
+        </template>
+        <template #default="scope" v-else>
+          {{ scope.row.remarks }}
+        </template>
+      </el-table-column>
     </el-table>
   </div>
 
