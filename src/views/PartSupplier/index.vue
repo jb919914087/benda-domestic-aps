@@ -90,7 +90,7 @@ onMounted(() => {
   <div class="searchbar">
     <el-form ref="searchRef" :inline="true" :model="searchForm">
       <el-form-item label="名称" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="名称/ERP名称" style="width: 270px;"/>
+        <el-input v-model="searchForm.searchKey" placeholder="名称/ERP编码" style="width: 270px;"/>
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="searchForm.status" placeholder="选择" clearable filterable>
@@ -116,7 +116,7 @@ onMounted(() => {
         </template>
       </el-table-column>
 
-      <el-table-column label="供应商ERP名称">
+      <el-table-column label="供应商ERP编码">
         <template #default="scope">
           <span>{{ scope.row.erpName }}</span>
         </template>

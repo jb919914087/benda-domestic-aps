@@ -14,7 +14,7 @@ export default {
         {required: true, message: '名称', trigger: 'change'}
       ],
       erpName: [
-        {required: true, message: 'ERP名称', trigger: 'change'}
+        {required: true, message: 'ERP编码', trigger: 'change'}
       ],
     })
     const has = (c) => hasPermission(c)
@@ -77,7 +77,7 @@ export default {
         <el-form-item label="名称" prop="name">
           <el-input v-model="ruleForm.name" placeholder="" style="width: 100%;"/>
         </el-form-item>
-        <el-form-item label="ERP名称" prop="erpName">
+        <el-form-item label="ERP编码" prop="erpName">
           <el-input v-model="ruleForm.erpName" placeholder="" style="width: 100%;"/>
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
