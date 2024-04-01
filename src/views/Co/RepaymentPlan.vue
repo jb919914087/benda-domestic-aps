@@ -50,7 +50,7 @@ export default {
       showDialog.value = true
       ruleForm.value = JSON.parse(JSON.stringify(data))
 
-      if(ruleForm.vin.sellingStoreId){
+      if(ruleForm.value.vin.sellingStoreId){
         repaymentPlans.value.push({id: 1, name: "门店承担工时费"})
       } else{
         repaymentPlans.value.push( {id: 3, name: "平台承担工时费"})

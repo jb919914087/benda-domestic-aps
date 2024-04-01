@@ -12,7 +12,6 @@ import {audit, exportCoDetailByCoId, getCoDto, sign, updateCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 import RepaymentPlan from "@/views/Co/RepaymentPlan.vue";
 import {exportExcel} from "@/utils";
-import {co} from "../../../dist/static/js/index.dae96aa0.1711961910374";
 
 
 const router = useRouter()
@@ -47,15 +46,21 @@ const initData = async () => {
   const coId = route.query.id
 
   const coDto = (await getCoDto({coId})).data
-  edit.value = coDto.co.status === 1
+  edit.value = false
 
   coDtoRef.value = coDto
-  coPartRef.value.setTableData(coDto.coParts, edit.value)
-  coLabourRef.value.setTableData(coDto.coLabours, edit.value)
-  coShipmentRef.value.setTableData(coDto.coShipments)
-  hisCosRef.value.setTableData(coDto.hisCos)
-  coOperationLogRef.value.setTableData(coDto.coOperationLogs)
-  coImageRef.value.setTableData(JSON.parse(coDto.co.imageData))
+  coPartRef.value.setTableData(coDtoRef.value.coParts, edit.value)
+  coLabourRef.value.setTableData(coDtoRef.value.coLabours, edit.value)
+  coShipmentRef.value.setTableData(coDtoRef.value.coShipments)
+  hisCosRef.value.setTableData(coDtoRef.value.hisCos)
+  coOperationLogRef.value.setTableData(coDtoRef.value.coOperationLogs)
+  coImageRef.value.setTableData(JSON.parse(coDtoRef.value.co.imageData))
+}
+
+const openEditAble = ( ) => {
+  edit.value = true
+  coPartRef.value.setTableData(coDtoRef.value.coParts, edit.value)
+  coLabourRef.value.setTableData(coDtoRef.value.coLabours, edit.value)
 }
 
 const doAudit = (approval) => {
@@ -261,12 +266,13 @@ onMounted(() => {
   </el-tabs>
 
   <div class="dialog-footer" v-if="edit" v-show="has(p.updateCo)">
-    <el-button icon="Check" @click="updateCoOper()" type="primary">编辑保存</el-button>
+    <el-button icon="Check" @click="updateCoOper()" type="primary">保存</el-button>
   </div>
   <div class="dialog-footer" v-else-if="coDtoRef.co.status === 4" v-show="has(p.updateRepaymentPlan)">
     <el-button icon="Check" @click="openRepaymentPlan()" type="primary">补充门店</el-button>
   </div>
-  <div class="dialog-footer" v-else-if="coDtoRef.co.status === 1" v-show="has(p.coAudit)">
+  <div class="dialog-footer" v-else-if="!edit && coDtoRef.co.status === 1" v-show="has(p.coAudit)">
+    <el-button icon="Check" @click="openEditAble" type="primary">编辑</el-button>
     <el-button icon="Check" @click="doAudit(true)" type="primary">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning">拒绝</el-button>
   </div>
