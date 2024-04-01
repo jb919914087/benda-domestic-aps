@@ -22,9 +22,9 @@ export default {
     })
     const repaymentPlans = ref([
       {id: 0, name: "继续联系门店交付车辆"},
-      {id: 1, name: "门店承担工时费"},
-      {id: 2, name: "经销商承担工时费"},
-      {id: 3, name: "平台承担工时费"},
+      // {id: 1, name: "门店承担工时费"},
+      // {id: 2, name: "经销商承担工时费"},
+      // {id: 3, name: "平台承担工时费"},
     ])
     const handleClose = () => {
       showDialog.value = false
@@ -49,6 +49,13 @@ export default {
     const initData = (data) => {
       showDialog.value = true
       ruleForm.value = JSON.parse(JSON.stringify(data))
+
+      if(ruleForm.vin.sellingStoreId){
+        repaymentPlans.value.push({id: 1, name: "门店承担工时费"})
+      } else{
+        repaymentPlans.value.push( {id: 3, name: "平台承担工时费"})
+      }
+
     }
 
     return {
