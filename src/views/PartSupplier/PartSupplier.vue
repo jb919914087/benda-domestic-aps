@@ -74,10 +74,10 @@ export default {
 
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
-        <el-form-item label="名称" prop="name">
+        <el-form-item label="供应商名称" prop="name">
           <el-input v-model="ruleForm.name" placeholder="" style="width: 100%;"/>
         </el-form-item>
-        <el-form-item label="ERP编码" prop="erpName">
+        <el-form-item label="供应商ERP编码" prop="erpName">
           <el-input v-model="ruleForm.erpName" placeholder="" style="width: 100%;"/>
         </el-form-item>
         <el-form-item label="备注" prop="remarks">
