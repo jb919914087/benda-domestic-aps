@@ -12,6 +12,7 @@ import {audit, exportCoDetailByCoId, getCoDto, sign, updateCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 import RepaymentPlan from "@/views/Co/RepaymentPlan.vue";
 import {exportExcel} from "@/utils";
+import {co} from "../../../dist/static/js/index.dae96aa0.1711961910374";
 
 
 const router = useRouter()
@@ -44,14 +45,9 @@ const p = PermissionConstants
 
 const initData = async () => {
   const coId = route.query.id
-  const action = route.query.action
-  edit.value = action === "edit";
+
   const coDto = (await getCoDto({coId})).data
-  if (edit) {
-    if (![0, 1, 2, 4].includes(coDto.co.status)) { //状态（-2:已拒绝,-1:已取消,0:待补充物流,1:待审核,2:待返厂签收,3:已完成,4:待补充门店）
-      edit.value = false//不可编辑
-    }
-  }
+  edit.value = coDto.co.status === 1
 
   coDtoRef.value = coDto
   coPartRef.value.setTableData(coDto.coParts, edit.value)
@@ -101,21 +97,21 @@ const doAudit = (approval) => {
   }
 }
 
-const updateCoOper = ( ) => {
-    ElMessageBox.confirm(
-        '确定要提交吗？',
-        '提示',
-        {
-          confirmButtonText: '确定',
-          cancelButtonText: '取消',
-          type: 'warning',
-        }
-    ).then(async () => {
-      const {message} = await updateCo(coDtoRef.value)
-      await initData()
-      ElMessage.success(message)
-    }).catch(async () => {
-    })
+const updateCoOper = () => {
+  ElMessageBox.confirm(
+      '确定要提交吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    const {message} = await updateCo(coDtoRef.value)
+    await initData()
+    ElMessage.success(message)
+  }).catch(async () => {
+  })
 }
 
 

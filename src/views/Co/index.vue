@@ -142,23 +142,6 @@ const detailCo = (m) => {
     }
   })
 }
-const editCo = (m) => {
-  if (useAppStore().indms) {
-    const dmsUrl = "detailCo?id=" + m.id + "&action=edit"
-    const iframeUrl = "/DetailCo?id=" + m.id + "&action=edit"
-    postDMSOpenTab(dmsUrl, iframeUrl);
-    return
-  }
-
-  router.push({
-    path: "/DetailCo",
-    query: {
-      id: m.id,
-      action: "edit",
-      token: route.query.token
-    }
-  })
-}
 
 const cancelCo = async (m) => {
   ElMessageBox.prompt(
@@ -260,7 +243,6 @@ onMounted(() => {
       <el-table-column label="备注" prop="remarks"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope" v-if="has(p.getCoDto)">
-          <el-button size="small" @click="editCo(scope.row)" v-if="[0, 1, 2, 4].includes(scope.row.status)">编辑</el-button>
           <el-button size="small" @click="detailCo(scope.row)">详情</el-button>
         </template>
       </el-table-column>
