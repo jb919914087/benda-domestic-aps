@@ -54,7 +54,7 @@ defineExpose({
       </el-table-column>
       <el-table-column label="退回供应商">
         <template #default="scope">
-          <el-select v-model="scope.row.partSupplierId " placeholder="选择" :disabled="!edit">
+          <el-select v-model="scope.row.partSupplierId " placeholder="选择" :disabled="!edit" filterable>
             <el-option v-for="item in partSuppliers" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </template>
