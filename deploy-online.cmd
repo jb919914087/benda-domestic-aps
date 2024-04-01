@@ -13,4 +13,6 @@ ssh root@47.99.41.98  "echo webService ; ls -l /usr/local/nginx/html/webService/
 ssh root@47.99.41.98  "echo js ; ls -l /usr/local/nginx/html/webService/static/js"
 ssh root@47.99.41.98  "echo css ; ls -l /usr/local/nginx/html/webService/static/css"
 
+call deploy-online-create-tag.cmd
+
 read -n1 -p "Press any key to continue..."
