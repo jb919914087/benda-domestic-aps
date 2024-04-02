@@ -146,13 +146,13 @@ const reset = () => {
           </el-select>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
-          <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
+          <el-button type="primary" icon="search" @click="search">筛选</el-button>
+          <el-button type="primary" icon="RefreshRight" @click="reset">重置</el-button>
         </el-form-item>
       </el-form>
     </div>
 
-    <div class="tablebar" v-if="has(p.pageQueryPart)">
+    <div class="tablebar">
       <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
@@ -177,12 +177,12 @@ const reset = () => {
       </el-table>
     </div>
 
-    <div class="paging" v-if="has(p.pageQueryPart)">
+    <div class="paging">
       <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                      :page-sizes="[10, 20, 50, 100]" layout="total,prev,pager,next"
                      :total="paging.total"
                      @current-change="getList" @size-change="getList"/>
-      <el-button type="primary" icon="Check" @click="confirm" v-if="has(p.pageQueryPart)">确定</el-button>
+      <el-button type="primary" icon="Check" @click="confirm">确定</el-button>
     </div>
   </el-dialog>
 </template>
