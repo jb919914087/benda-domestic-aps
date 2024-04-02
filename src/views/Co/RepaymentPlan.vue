@@ -20,12 +20,7 @@ export default {
         {repaymentPlan: true, message: '请选择计划', trigger: 'change'}
       ],
     })
-    const repaymentPlans = ref([
-      {id: 0, name: "继续联系门店交付车辆"},
-      // {id: 1, name: "门店承担工时费"},
-      // {id: 2, name: "经销商承担工时费"},
-      // {id: 3, name: "平台承担工时费"},
-    ])
+    const repaymentPlans = ref([])
     const handleClose = () => {
       showDialog.value = false
       ruleForm.value = {}
@@ -50,13 +45,20 @@ export default {
       showDialog.value = true
       ruleForm.value = JSON.parse(JSON.stringify(data))
 
-      if(ruleForm.value.vin.sellingStoreId){
+      repaymentPlans.value = [
+        {id: 0, name: "继续联系门店交付车辆"},
+        // {id: 1, name: "门店承担工时费"},
+        // {id: 2, name: "经销商承担工时费"},
+        // {id: 3, name: "平台承担工时费"},
+      ]
+
+      if (ruleForm.value.vin.sellingStoreId) {
         repaymentPlans.value.push({id: 1, name: "门店承担工时费"})
-      } else if(ruleForm.value.vin.sellingDistributorId) {
-        repaymentPlans.value.push( {id: 2, name: "经销商（一网门店）承担工时费"})
-        repaymentPlans.value.push( {id: 3, name: "平台承担工时费"})
-      }else {
-        repaymentPlans.value.push( {id: 3, name: "平台承担工时费"})
+      } else if (ruleForm.value.vin.sellingDistributorId) {
+        repaymentPlans.value.push({id: 2, name: "经销商（一网门店）承担工时费"})
+        repaymentPlans.value.push({id: 3, name: "平台承担工时费"})
+      } else {
+        repaymentPlans.value.push({id: 3, name: "平台承担工时费"})
       }
 
     }
