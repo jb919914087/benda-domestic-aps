@@ -244,7 +244,7 @@ onMounted(() => {
       <span class="paneTitle" v-if="coDtoRef.co.repaymentPlan !== 0" style="margin-right: 50px;">
         费用承担方:
         <span v-if="coDtoRef.co.repaymentPlan === 1">{{ coDtoRef.co.sellingStoreName }}（门店）</span>
-        <span v-if="coDtoRef.co.repaymentPlan === 2">{{ coDtoRef.co.sellingDistributorName }}（经销商）</span>
+        <span v-if="coDtoRef.co.repaymentPlan === 2">{{ coDtoRef.co.sellingStoreName }}（门店）</span>
         <span v-if="coDtoRef.co.repaymentPlan === 3">平台</span>
       </span>
       <br>
