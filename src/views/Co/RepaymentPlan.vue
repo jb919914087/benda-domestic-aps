@@ -55,7 +55,7 @@ export default {
       if (ruleForm.value.vin.sellingStoreId) {
         repaymentPlans.value.push({id: 1, name: "门店承担工时费"})
       } else if (ruleForm.value.vin.sellingDistributorId) {
-        repaymentPlans.value.push({id: 2, name: "经销商（一网门店）承担工时费"})
+        repaymentPlans.value.push({id: 2, name: "经销商承担工时费"})
         repaymentPlans.value.push({id: 3, name: "平台承担工时费"})
       } else {
         repaymentPlans.value.push({id: 3, name: "平台承担工时费"})
