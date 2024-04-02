@@ -22,7 +22,7 @@ const paging = reactive({
 const showDialogCreatePartSupplier = ref(false)
 const dialogCreatePartSupplier = ref({})
 const statuss = ref([
-  {id: -1, name: "全部"},
+  {id: null, name: "全部"},
   {id: 0, name: "停用"},
   {id: 1, name: "启用"},
 ])
