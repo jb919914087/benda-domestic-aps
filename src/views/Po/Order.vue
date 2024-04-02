@@ -7,7 +7,7 @@ import OrderQueryPart from "./OrderQueryPart.vue"
 import {listAccType, queryAccount} from "@/api/acc";
 import {poCreate} from "@/api/po";
 import {parseThousandthWithAccTypeId} from "@/utils";
-import {isAdmin} from "@/utils/auth";
+import {isAdmin, isShop, shop} from "@/utils/auth";
 
 
 const router = useRouter()
@@ -58,7 +58,11 @@ const initData = async () => {
   for (const o of accTypes.value) {
     accTypeMap[o.id] = o
   }
-
+  if (isShop) {
+    const loginShop = shop();
+    poRef.value.po.storeId = loginShop.id
+    await onSelectShop(loginShop.id)
+  }
 }
 const openQueryPart = async () => {
   orderQueryPartRef.value.initData()
@@ -189,7 +193,6 @@ const onSelectShop = async (shopId) => {
 }
 
 
-
 onBeforeRouteLeave((to, from, next) => {
   to.meta.keepAlive = true;
   next(0);
@@ -202,7 +205,7 @@ onMounted(() => {
 <template>
   <div class="elForm" v-if="has(p.poCreate)">
     <el-form status-icon class="form" ref="ruleFormRef" :model="poRef" :rules="rules">
-      <el-form-item label="采购门店：" prop="po.storeId"  v-if="admin">
+      <el-form-item label="采购门店：" prop="po.storeId" v-if="admin">
         <el-select v-model="poRef.po.storeId" placeholder="选择" clearable filterable @change="onSelectShop">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
@@ -210,8 +213,8 @@ onMounted(() => {
       <el-form-item label="配件信息：" prop="poParts">
         <div class="tablebar" style="width: 100%">
           <el-button icon="Plus" @click="openQueryPart" type="primary" v-if="has(p.poCreate)">添加配件</el-button>
-          <el-table ref="multipleTableRef" :data="poRef.poParts" key="id" border >
-            <el-table-column label="配件Id" prop="partId"></el-table-column>
+          <el-table ref="multipleTableRef" :data="poRef.poParts" key="id" border>
+            <el-table-column label="配件Id" prop="partId" width="100px"></el-table-column>
             <el-table-column label="配件编号" prop="partNumber"></el-table-column>
             <el-table-column label="配件名称" prop="partName"></el-table-column>
             <el-table-column label="所属车型">
@@ -219,14 +222,14 @@ onMounted(() => {
                 {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
               </template>
             </el-table-column>
-            <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
+            <el-table-column label="单价" prop="purchasePriceCny" width="100px"></el-table-column>
             <el-table-column label="订购数量">
               <template #default="scope">
                 <el-input-number v-model="scope.row.quantity" min="1" max="10000" @change="updateCurrentAmount(scope.row)"></el-input-number>
               </template>
             </el-table-column>
-            <el-table-column label="订购金额" prop="amount"></el-table-column>
-            <el-table-column label="操作">
+            <el-table-column label="订购金额" prop="amount" width="100px"></el-table-column>
+            <el-table-column label="操作" width="100px">
               <template #default="scope">
                 <el-button icon="Close" @click="deletePart(scope.row)" type="primary">删除</el-button>
               </template>
