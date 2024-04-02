@@ -36,13 +36,13 @@ defineExpose({
 
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" key="id" border>
-      <el-table-column label="配件Id" prop="partId"></el-table-column>
+      <el-table-column label="配件Id" prop="partId" width="100px"></el-table-column>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
-      <el-table-column label="单价" prop="unitPrice"></el-table-column>
-      <el-table-column label="数量" prop="quantity"></el-table-column>
-      <el-table-column label="金额" prop="amount"></el-table-column>
-      <el-table-column label="原配件需返厂">
+      <el-table-column label="单价" prop="unitPrice" width="100px"></el-table-column>
+      <el-table-column label="数量" prop="quantity" width="100px"></el-table-column>
+      <el-table-column label="金额" prop="amount" width="100px"></el-table-column>
+      <el-table-column label="原配件需返厂"  width="120px">
         <template #default="scope" v-if="edit">
           <el-select v-model="scope.row.requiresFactoryReturn " placeholder="选择">
             <el-option v-for="item in requiresFactoryReturns" :key="item.id" :label="item.name" :value="item.id"/>
@@ -54,7 +54,7 @@ defineExpose({
       </el-table-column>
       <el-table-column label="退回供应商">
         <template #default="scope">
-          <el-select v-model="scope.row.partSupplierId " placeholder="选择" :disabled="!edit" filterable>
+          <el-select v-model="scope.row.partSupplierId " placeholder="选择" :disabled="!edit" filterable style="width: 100%">
             <el-option v-for="item in partSuppliers" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </template>
