@@ -83,15 +83,20 @@ export default {
              :fullscreen="false"
              :closeOnClickModal="false">
     <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
-      <el-form-item label="售出经销商" prop="categoryId">
+      <el-form-item label="售出经销商" prop="">
         <div>{{ ruleForm.vin ? ruleForm.vin.sellingDistributorName || "未找到" : "未找到" }}</div>
       </el-form-item>
-      <el-form-item label="售出门店" prop="categoryId">
+      <el-form-item label="售出门店" prop="">
         <div>{{ ruleForm.vin ? ruleForm.vin.sellingStoreName || "未找到" : "未找到" }}</div>
       </el-form-item>
       <el-form-item label="处理方案" prop="repaymentPlan">
         <el-select v-model="ruleForm.repaymentPlan" placeholder="请选择" filterable>
           <el-option v-for="item in repaymentPlans" :key="item.id" :label="item.name" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="一网门店" prop="" v-if="ruleForm.repaymentPlan === 2 ">
+        <el-select v-model=" ruleForm.vin.sellingStoreId" placeholder="选择" clearable filterable>
+          <el-option v-for="item in ruleForm.stores" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
     </el-form>
