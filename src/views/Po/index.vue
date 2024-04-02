@@ -7,6 +7,7 @@ import {listShop} from "@/api/dict";
 import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
 import {useAppStore} from "@/Stores/App";
 import PartLabel from "@/components/Label/PartLabel.vue";
+import {isAdmin} from "@/utils/auth";
 
 
 const router = useRouter()
@@ -39,8 +40,10 @@ const statusMap = {
 const pageSum = ref({"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0, "4": 0, "5": 0})
 const currentStatus = ref("-1")
 
-const initData = async () => {
+const admin = ref(false)
 
+const initData = async () => {
+  admin.value = isAdmin()
   shops.value = (await listShop()).data
   for (const o of shops.value) {
     shopMap[o.id] = o
@@ -213,8 +216,7 @@ onMounted(() => {
       <el-form-item label="采购单号" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="采购单号/配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
-
-      <el-form-item label="采购门店" prop="shopId">
+      <el-form-item label="采购门店" prop="shopId" v-if="admin">
         <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
