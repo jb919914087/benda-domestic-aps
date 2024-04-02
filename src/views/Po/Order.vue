@@ -7,6 +7,7 @@ import OrderQueryPart from "./OrderQueryPart.vue"
 import {listAccType, queryAccount} from "@/api/acc";
 import {poCreate} from "@/api/po";
 import {parseThousandthWithAccTypeId} from "@/utils";
+import {isAdmin} from "@/utils/auth";
 
 
 const router = useRouter()
@@ -39,11 +40,13 @@ const rules = reactive({
     {required: true, message: '请添加配件', trigger: 'change'}
   ],
   "po.storeId": [
-    {required: true, message: '请选择采购门店', trigger: 'change'}
+    {required: false, message: '请选择采购门店', trigger: 'change'}
   ],
 })
+const admin = ref(false)
 
 const initData = async () => {
+  admin.value = isAdmin()
   poRef.value = {po: {}, poParts: []}
 
   shops.value = (await listShop()).data
@@ -199,7 +202,7 @@ onMounted(() => {
 <template>
   <div class="elForm" v-if="has(p.poCreate)">
     <el-form status-icon class="form" ref="ruleFormRef" :model="poRef" :rules="rules">
-      <el-form-item label="采购门店：" prop="po.storeId">
+      <el-form-item label="采购门店：" prop="po.storeId"  v-if="admin">
         <el-select v-model="poRef.po.storeId" placeholder="选择" clearable filterable @change="onSelectShop">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>

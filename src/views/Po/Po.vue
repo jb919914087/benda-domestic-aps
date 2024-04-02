@@ -7,6 +7,7 @@ import PoDelivery from "./PoDelivery.vue"
 import {audit, getPoDto} from "@/api/po";
 import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
 import PoOperationLog from "@/views/Po/PoOperationLog.vue";
+import {isAdmin} from "@/utils/auth";
 
 
 const router = useRouter()
@@ -31,7 +32,10 @@ const statusMap = {
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
 
+const admin = ref(false)
+
 const initData = async () => {
+  admin.value = isAdmin()
   const poId = route.query.id
   const poDto = (await getPoDto({poId})).data
   poRef.value = poDto.po
@@ -141,7 +145,7 @@ onMounted(() => {
 
   <PoDelivery ref="poDeliveryRef" @refresh="initData"></PoDelivery>
 
-  <div class="dialog-footer" v-show="poRef.status === 1" v-if="has(p.getPoDto)">
+  <div class="dialog-footer" v-show="poRef.status === 1" v-if="admin && has(p.getPoDto)">
     <el-button icon="Check" @click="doAudit(true)" type="primary" v-if="has(p.poAudit)">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning" v-if="has(p.poAudit)">拒绝</el-button>
   </div>
