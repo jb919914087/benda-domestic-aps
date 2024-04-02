@@ -240,7 +240,7 @@ onMounted(() => {
       <el-table-column label="状态">
         <template #default="scope">{{ statusMap[scope.row.status] }}</template>
       </el-table-column>
-      <el-table-column label="备注" prop="remarks"></el-table-column>
+      <el-table-column label="备注" prop="remarks" v-if="false"></el-table-column>
       <el-table-column label="操作">
         <template #default="scope" v-if="has(p.getCoDto)">
           <el-button size="small" @click="detailCo(scope.row)">详情</el-button>
