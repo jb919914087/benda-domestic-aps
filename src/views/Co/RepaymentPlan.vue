@@ -46,7 +46,7 @@ export default {
       ruleForm.value = JSON.parse(JSON.stringify(data))
 
       repaymentPlans.value = [
-        {id: 0, name: "继续联系门店交付车辆"},
+        //{id: 0, name: "继续联系门店交付车辆"},
         // {id: 1, name: "门店承担工时费"},
         // {id: 2, name: "经销商承担工时费"},
         // {id: 3, name: "平台承担工时费"},
@@ -55,9 +55,11 @@ export default {
       if (ruleForm.value.vin.sellingStoreId) {
         repaymentPlans.value.push({id: 1, name: "门店承担工时费"})
       } else if (ruleForm.value.vin.sellingDistributorId) {
+        repaymentPlans.value.push({id: 0, name: "继续联系门店交付车辆"},)
         repaymentPlans.value.push({id: 2, name: "经销商承担工时费"})
         repaymentPlans.value.push({id: 3, name: "平台承担工时费"})
       } else {
+        repaymentPlans.value.push({id: 0, name: "继续联系门店交付车辆"},)
         repaymentPlans.value.push({id: 3, name: "平台承担工时费"})
       }
 
