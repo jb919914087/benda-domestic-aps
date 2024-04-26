@@ -8,16 +8,20 @@ import {audit, getPoDto} from "@/api/po";
 import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
 import PoOperationLog from "@/views/Po/PoOperationLog.vue";
 import {isAdmin} from "@/utils/auth";
+import {listAccType} from "@/api/acc";
 
 
 const router = useRouter()
 const route = useRoute()
 
+const poDtoRef = ref({})
 const poRef = ref({})
 const poPartRef = ref()
 const poShipmentRef = ref()
 const poDeliveryRef = ref()
 const poOperationLogRef = ref()
+const accTypes = ref([])
+const accTypeMap = {}
 
 const statusMap = {
   "-2": "拒绝",
@@ -35,9 +39,14 @@ const p = PermissionConstants
 const admin = ref(false)
 
 const initData = async () => {
+  accTypes.value = (await listAccType()).data
+  for (const o of accTypes.value) {
+    accTypeMap[o.id] = o
+  }
   admin.value = isAdmin()
   const poId = route.query.id
   const poDto = (await getPoDto({poId})).data
+  poDtoRef.value = poDto
   poRef.value = poDto.po
   poPartRef.value.setTableData(poDto.poParts, poDto.po)
   poShipmentRef.value.setTableData(poDto.poShipments)
@@ -106,10 +115,12 @@ onMounted(() => {
     <el-form status-icon class="form">
       <el-form-item label="采购单号：">{{ poRef.orderNumber }}</el-form-item>
       <el-form-item label="状态：">{{ statusMap[poRef.status] }}</el-form-item>
-      <el-form-item label=""></el-form-item>
       <el-form-item label="门店名称：">{{ poRef.storeName }}</el-form-item>
+      <el-form-item label=""></el-form-item>
       <el-form-item label="下单人：">{{ poRef.userName }}</el-form-item>
       <el-form-item label="下单时间：">{{ poRef.orderTime ? poRef.orderTime.replaceAll("T", " ") : "" }}</el-form-item>
+      <el-form-item label="扣款账户："> {{ accTypeMap[poDtoRef.accTypeId ] ? accTypeMap[poDtoRef.accTypeId ].name : "" }}</el-form-item>
+      <el-form-item label=""></el-form-item>
       <el-form-item label="订单金额：">{{ poRef.orderAmount }}</el-form-item>
       <el-form-item label="备注：" class="remarks">{{ poRef.remarks }}</el-form-item>
     </el-form>
@@ -162,7 +173,7 @@ onMounted(() => {
 
 .elForm .form {
   display: grid;
-  grid-template-columns: 300px 200px 300px;
+  grid-template-columns: 300px 300px 300px 300px;
 }
 
 .elForm .form .remarks {
