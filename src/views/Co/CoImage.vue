@@ -28,6 +28,11 @@ const show = (url) => {
   showViewer.value = true
   picList.value = []
   picList.value.push(url)
+  for (const d of tableData.value) {
+    if (d.url !== url) {
+      picList.value.push(d.url)
+    }
+  }
 }
 const showVideo = (obj) => {
   video.value = obj
