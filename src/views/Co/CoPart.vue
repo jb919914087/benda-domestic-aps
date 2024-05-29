@@ -40,9 +40,16 @@ defineExpose({
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
       <el-table-column label="单价" prop="unitPrice" width="100px"></el-table-column>
-      <el-table-column label="数量" prop="quantity" width="100px"></el-table-column>
+      <el-table-column label="数量" prop="quantity" width="140px">
+        <template #default="scope">
+          {{ scope.row.quantity }}
+          <span v-if="scope.row.canClaimQuantity > -1">
+          &nbsp;&nbsp;&nbsp;&nbsp;可索赔量:{{ scope.row.canClaimQuantity || 0 }}
+          </span>
+        </template>
+      </el-table-column>
       <el-table-column label="金额" prop="amount" width="100px"></el-table-column>
-      <el-table-column label="原配件需返厂"  width="120px">
+      <el-table-column label="原配件需返厂" width="120px">
         <template #default="scope" v-if="edit">
           <el-select v-model="scope.row.requiresFactoryReturn " placeholder="选择">
             <el-option v-for="item in requiresFactoryReturns" :key="item.id" :label="item.name" :value="item.id"/>
