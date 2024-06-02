@@ -11,6 +11,7 @@ import PartLabel from "@/components/Label/PartLabel.vue";
 import {uploadFile, uploadFile2} from "@/api/file";
 import download from "@element-plus/icons-vue/dist/es/download.mjs";
 import {uploadPartLabel} from "@/api/label";
+import PartRelation from "@/views/Part/PartRelation.vue";
 
 const router = useRouter()
 
@@ -35,6 +36,9 @@ const dialogCreatePartLabours = ref({})
 
 const showDialogCreatePartParts = ref(false)
 const dialogCreatePartParts = ref({})
+
+const showDialogCreatePartRelation = ref(false)
+const dialogCreatePartRelation = ref({})
 
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
@@ -75,7 +79,11 @@ async function getPartCategory(mcSeriesModelId) {
 }
 
 const getList = async () => {
-  const params = {...searchForm, order: "created_time desc"}
+  const params = {
+    ...searchForm,
+    order: "created_time desc",
+    excludeTypes: ["Sa", "PartLabour", "PartPartsDto", "PartRelationDto"].join(',')
+  }
   // 接口请求
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPart({
@@ -85,8 +93,20 @@ const getList = async () => {
   })
   tableData.value = data.list || []
   paging.total = +data.total || 0
-
 }
+
+const getByPartNumber = async (partNumber, type) => {
+  const params = {
+    ...searchForm,
+    order: "created_time desc",
+    excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto"].join(',').replaceAll(type, "ignore")
+  }
+  params.searchKey = partNumber
+  const {data} = await pageQueryPart({...params, curPage: 1, pageSize: 1})
+  console.log(data)
+  return data.list[0]
+}
+
 const search = () => {
   paging.curPage = 1
   getList()
@@ -104,13 +124,20 @@ const editPart = (m) => {
   dialogCreatePart.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePart.value = true
 }
-const editPartLabours = (m) => {
-  dialogCreatePartLabours.value.initData(JSON.parse(JSON.stringify(m)))
+const editPartLabours = async (m) => {
+  const partDto = await getByPartNumber(m.partNumber, "PartLabour")
+  dialogCreatePartLabours.value.initData(JSON.parse(JSON.stringify(partDto)))
   showDialogCreatePartLabours.value = true
 }
-const editPartParts = (m) => {
-  dialogCreatePartParts.value.initData(JSON.parse(JSON.stringify(m)))
+const editPartParts = async (m) => {
+  const partDto = await getByPartNumber(m.partNumber, "PartPartsDto")
+  dialogCreatePartParts.value.initData(JSON.parse(JSON.stringify(partDto)))
   showDialogCreatePartParts.value = true
+}
+const editPartRelation = async (m) => {
+  const partDto = await getByPartNumber(m.partNumber, "PartRelationDto")
+  dialogCreatePartRelation.value.initData(JSON.parse(JSON.stringify(partDto)))
+  showDialogCreatePartRelation.value = true
 }
 const delPart = async (m) => {
   ElMessageBox.confirm(
@@ -266,13 +293,14 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="操作">
-        <template #default="scope" v-if="has(p.updatePart)" >
+        <template #default="scope" v-if="has(p.updatePart)">
           <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
-          <el-button size="small" style="margin: 2px;" @click="editPart(scope.row)">编辑</el-button>
-          <el-button size="small" style="margin: 2px;" @click="editPartLabours(scope.row)">绑定工时</el-button>
-          <el-button size="small" style="margin: 2px;" @click="editPartParts(scope.row)">配置总成</el-button>
-          <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
-          <el-button size="small" style="margin: 2px;" @click="delPart(scope.row)">删除</el-button>
+            <el-button size="small" style="margin: 2px;" @click="editPart(scope.row)">编辑</el-button>
+            <el-button size="small" style="margin: 2px;" @click="editPartLabours(scope.row)">绑定工时</el-button>
+            <el-button size="small" style="margin: 2px;" @click="editPartParts(scope.row)">配置总成</el-button>
+            <el-button size="small" style="margin: 2px;" @click="editPartRelation(scope.row)">关联配件</el-button>
+            <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
+            <el-button size="small" style="margin: 2px;" @click="delPart(scope.row)">删除</el-button>
           </div>
         </template>
       </el-table-column>
@@ -288,5 +316,6 @@ onMounted(() => {
   <Part ref="dialogCreatePart" v-model:showDialog="showDialogCreatePart" @refresh="getList"/>
   <PartLabours ref="dialogCreatePartLabours" v-model:showDialog="showDialogCreatePartLabours" @refresh="getList"/>
   <PartParts ref="dialogCreatePartParts" v-model:showDialog="showDialogCreatePartParts" @refresh="getList"/>
+  <PartRelation ref="dialogCreatePartRelation" v-model:showDialog="showDialogCreatePartRelation" @refresh="getList"/>
   <PartLabel ref="partLabelRef"></PartLabel>
 </template>

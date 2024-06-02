@@ -52,7 +52,12 @@ export default {
       const partIds = []
       // partIds.push(part.value.id)//排除自己 , 业务不需要
       ruleForm.value.list.filter(p => !p.deleted).forEach(p => partIds.push(p.childPartId))
-      const params = {...searchForm, categoryId: part.value.categoryId, excludeIds: partIds.join(",")}
+      const params = {
+        ...searchForm,
+        categoryId: part.value.categoryId,
+        excludeIds: partIds.join(","),
+        excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto"].join(',')
+      }
       // 接口请求
       const {curPage, pageSize} = paging
       const {data} = await pageQueryPart({
