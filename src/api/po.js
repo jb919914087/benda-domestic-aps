@@ -97,3 +97,10 @@ export const poCreate = async (data) => {
         data,
     })
 }
+export const submitErpOrder = async (data) => {
+    return await request({
+        url: "/po/submitErpOrder",
+        method: "post",
+        data,
+    })
+}

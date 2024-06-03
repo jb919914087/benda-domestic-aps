@@ -8,6 +8,7 @@ import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
 import {useAppStore} from "@/Stores/App";
 import PartLabel from "@/components/Label/PartLabel.vue";
 import {isAdmin} from "@/utils/auth";
+import ErpOrder from "@/views/Po/ErpOrder.vue";
 
 
 const router = useRouter()
@@ -20,6 +21,7 @@ const multipleTableRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
 const partLabelRef = ref()
+const makeErpOrderRef = ref()
 const paging = reactive({
   curPage: 1,
   pageSize: 10,
@@ -203,6 +205,21 @@ const printPartLabel = (po) => {
   }
   partLabelRef.value.initData({poIdList})
 }
+const makeErpOrder = (po) => {
+  const poIdList = []
+  if (po && po.id) {
+    poIdList.push(po.id)
+  } else {
+    if (multipleSelection.value.length === 0) {
+      ElMessageBox.alert('请选择需要制单的订单？', '提示', {confirmButtonText: '确定', type: 'warning',})
+      return
+    }
+    for (const po of multipleSelection.value) {
+      poIdList.push(po.id)
+    }
+  }
+  makeErpOrderRef.value.initData({poIdList})
+}
 
 
 onMounted(() => {
@@ -247,6 +264,7 @@ onMounted(() => {
         <el-button-group>
           <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
           <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
+          <el-button :type="currentStatus === 5?'primary':''" @click="selectStatus(5)">待制单（{{ pageSum["5"] }}）</el-button>
           <el-button :type="currentStatus === 2?'primary':''" @click="selectStatus(2)">待发货（{{ pageSum["2"] }}）</el-button>
           <el-button :type="currentStatus === 3?'primary':''" @click="selectStatus(3)">发货中（{{ pageSum["3"] }}）</el-button>
           <el-button :type="currentStatus === 4?'primary':''" @click="selectStatus(4)">已完结（{{ pageSum["4"] }}）</el-button>
@@ -284,8 +302,9 @@ onMounted(() => {
       <el-table-column label="操作">
         <template #default="scope">
           <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
+            <el-button style="margin: 2px" size="small" @click="makeErpOrder(scope.row)" v-if="scope.row.status === 5 && has(p.poAudit)">制单</el-button>
             <el-button style="margin: 2px" size="small" @click="detailPo(scope.row)" v-if="has(p.getPoDto)">详情</el-button>
-            <el-button style="margin: 2px" size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2" v-if="has(p.poCancel)">取消</el-button>
+            <el-button style="margin: 2px" size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 5" v-if="has(p.poCancel)">取消</el-button>
             <el-button style="margin: 2px" size="small" @click="printPartLabel(scope.row)" v-if="admin && has(p.printPoPart)">打印标签</el-button>
           </div>
         </template>
@@ -301,4 +320,5 @@ onMounted(() => {
   </div>
 
   <PartLabel ref="partLabelRef"></PartLabel>
+  <ErpOrder ref="makeErpOrderRef"  @refresh="search"></ErpOrder>
 </template>
