@@ -1,7 +1,7 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {cancel, exportPo, exportPoDetails, pageQueryPo, pageSumPo} from "@/api/po";
+import {cancel, exportPo, exportPoDetails, getPoDto, pageQueryPo, pageSumPo} from "@/api/po";
 import {useRoute, useRouter} from "vue-router";
 import {listShop} from "@/api/dict";
 import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
@@ -9,6 +9,8 @@ import {useAppStore} from "@/Stores/App";
 import PartLabel from "@/components/Label/PartLabel.vue";
 import {isAdmin} from "@/utils/auth";
 import ErpOrder from "@/views/Po/ErpOrder.vue";
+import PoDelivery from "@/views/Po/PoDelivery.vue";
+import PoDelivery2 from "@/views/Po/PoDelivery2.vue";
 
 
 const router = useRouter()
@@ -44,6 +46,7 @@ const currentStatus = ref("-1")
 
 const admin = ref(false)
 
+const poDelivery2Ref = ref()
 const initData = async () => {
   admin.value = isAdmin()
   shops.value = (await listShop()).data
@@ -221,6 +224,12 @@ const makeErpOrder = (po) => {
   makeErpOrderRef.value.initData({poIdList})
 }
 
+const openDelivery = async (row) => {
+  if (!has(p.poDelivery)) return
+  const poId = row.id
+  poDelivery2Ref.value.initData(poId)
+}
+
 
 onMounted(() => {
   initData()
@@ -264,7 +273,7 @@ onMounted(() => {
         <el-button-group>
           <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
           <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
-          <el-button :type="currentStatus === 5?'primary':''" @click="selectStatus(5)">待制单（{{ pageSum["5"] }}）</el-button>
+          <el-button :type="currentStatus === 5?'primary':''" @click="selectStatus(5)" v-if="false">待制单（{{ pageSum["5"] }}）</el-button>
           <el-button :type="currentStatus === 2?'primary':''" @click="selectStatus(2)">待发货（{{ pageSum["2"] }}）</el-button>
           <el-button :type="currentStatus === 3?'primary':''" @click="selectStatus(3)">发货中（{{ pageSum["3"] }}）</el-button>
           <el-button :type="currentStatus === 4?'primary':''" @click="selectStatus(4)">已完结（{{ pageSum["4"] }}）</el-button>
@@ -304,6 +313,7 @@ onMounted(() => {
           <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
             <el-button style="margin: 2px" size="small" @click="makeErpOrder(scope.row)" v-if="scope.row.status === 5 && has(p.poAudit)">制单</el-button>
             <el-button style="margin: 2px" size="small" @click="detailPo(scope.row)" v-if="has(p.getPoDto)">详情</el-button>
+            <el-button style="margin: 2px" size="small" @click="openDelivery(scope.row)" v-if="(scope.row.status === 2 || scope.row.status === 3) && has(p.poDelivery)">发货</el-button>
             <el-button style="margin: 2px" size="small" @click="cancelPo(scope.row)" v-show="scope.row.status === 1 || scope.row.status === 2 || scope.row.status === 5" v-if="has(p.poCancel)">取消</el-button>
             <el-button style="margin: 2px" size="small" @click="printPartLabel(scope.row)" v-if="admin && has(p.printPoPart)">打印标签</el-button>
           </div>
@@ -321,4 +331,5 @@ onMounted(() => {
 
   <PartLabel ref="partLabelRef"></PartLabel>
   <ErpOrder ref="makeErpOrderRef"  @refresh="search"></ErpOrder>
+  <PoDelivery2 ref="poDelivery2Ref" @refresh="search"></PoDelivery2>
 </template>
