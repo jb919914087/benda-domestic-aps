@@ -249,3 +249,15 @@ export const exportExcel = (res,fileName) => {
     //removeChild() 方法指定元素的某个指定的子节点。以 Node 对象返回被删除的节点，如果节点不存在则返回 null。
     document.body.removeChild(link)
 }
+
+
+/**
+ * 模拟点击下拉框 select 自动选择第一条，回车时可以 自动选中第一条数据，然后在触发 change事件
+ * @param e
+ */
+export const selectHandleInput = (e)=> {
+    setTimeout(() => {
+        const event = new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true });
+        e.target.dispatchEvent(event);
+    }, 0);
+}

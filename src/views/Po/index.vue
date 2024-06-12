@@ -1,15 +1,14 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
-import {onMounted, reactive, ref} from 'vue';
-import {cancel, exportPo, exportPoDetails, getPoDto, pageQueryPo, pageSumPo} from "@/api/po";
+import {onMounted, onUnmounted, reactive, ref} from 'vue';
+import {cancel, exportPo, exportPoDetails, pageQueryPo, pageSumPo} from "@/api/po";
 import {useRoute, useRouter} from "vue-router";
 import {listShop} from "@/api/dict";
-import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
+import {exportExcel, parseTime, postDMSOpenTab, selectHandleInput} from "@/utils";
 import {useAppStore} from "@/Stores/App";
 import PartLabel from "@/components/Label/PartLabel.vue";
 import {isAdmin} from "@/utils/auth";
 import ErpOrder from "@/views/Po/ErpOrder.vue";
-import PoDelivery from "@/views/Po/PoDelivery.vue";
 import PoDelivery2 from "@/views/Po/PoDelivery2.vue";
 
 
@@ -230,9 +229,14 @@ const openDelivery = async (row) => {
   poDelivery2Ref.value.initData(poId)
 }
 
+const selectShop = ref({})
 
 onMounted(() => {
   initData()
+
+})
+onUnmounted(() => {
+
 })
 
 </script>
@@ -243,7 +247,7 @@ onMounted(() => {
         <el-input v-model="searchForm.searchKey" placeholder="采购单号/配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
       <el-form-item label="采购门店" prop="shopId" v-if="admin">
-        <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search">
+        <el-select ref="selectShop" v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search"  @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
@@ -330,6 +334,6 @@ onMounted(() => {
   </div>
 
   <PartLabel ref="partLabelRef"></PartLabel>
-  <ErpOrder ref="makeErpOrderRef"  @refresh="search"></ErpOrder>
+  <ErpOrder ref="makeErpOrderRef" @refresh="search"></ErpOrder>
   <PoDelivery2 ref="poDelivery2Ref" @refresh="search"></PoDelivery2>
 </template>

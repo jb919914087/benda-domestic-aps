@@ -4,7 +4,7 @@ import {onMounted, reactive, ref} from 'vue';
 import {cancel, exportCo, exportCoDetails, pageQueryCo, pageSumCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 import {listSaTypes, listShop} from "@/api/dict";
-import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
+import {exportExcel, parseTime, postDMSOpenTab, selectHandleInput} from "@/utils";
 import {useAppStore} from "@/Stores/App";
 
 
@@ -174,7 +174,7 @@ onMounted(() => {
       </el-form-item>
 
       <el-form-item label="索赔门店" prop="shopId">
-        <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable>
+        <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable  @change="search"  @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>

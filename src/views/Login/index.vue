@@ -184,7 +184,7 @@ import {onMounted} from 'vue'
 import {useAppStore} from "@/Stores/App";
 
 onMounted(() => {
-  document.addEventListener('keydown', handleWatchEnter);
+  //document.addEventListener('keydown', handleWatchEnter);
 })
 
 </script>
