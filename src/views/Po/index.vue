@@ -277,7 +277,7 @@ onUnmounted(() => {
         <el-button-group>
           <el-button :type="currentStatus === -100?'primary':''" @click="selectStatus(-100)">全部（{{ pageSum["-100"] }}）</el-button>
           <el-button :type="currentStatus === 1?'primary':''" @click="selectStatus(1)">待审核（{{ pageSum["1"] }}）</el-button>
-          <el-button :type="currentStatus === 5?'primary':''" @click="selectStatus(5)" v-if="false">待制单（{{ pageSum["5"] }}）</el-button>
+          <el-button :type="currentStatus === 5?'primary':''" @click="selectStatus(5)" v-if="true">待制单（{{ pageSum["5"] }}）</el-button>
           <el-button :type="currentStatus === 2?'primary':''" @click="selectStatus(2)">待发货（{{ pageSum["2"] }}）</el-button>
           <el-button :type="currentStatus === 3?'primary':''" @click="selectStatus(3)">发货中（{{ pageSum["3"] }}）</el-button>
           <el-button :type="currentStatus === 4?'primary':''" @click="selectStatus(4)">已完结（{{ pageSum["4"] }}）</el-button>
