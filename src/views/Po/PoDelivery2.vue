@@ -22,7 +22,7 @@ export default {
     const remarks = ref(null)
 
     const ruleFormRef = ref(null)
-    const ruleForm = ref({autoGenLogisticsNumber: false})
+    const ruleForm = ref({autoGenLogisticsNumber: false,logisticsId:1})
     const rules = reactive({
       logisticsId: [
         {required: true, message: '请选择物流公司', trigger: 'change'}
@@ -130,7 +130,7 @@ export default {
       multipleTableRef.value.clearSelection(); // 清除原有选中状态，避免数据更新后的残留选中问题
       multipleTableRef.value.toggleAllSelection(); // 触发全选
       updateSumShippedQuantityRef()
-      ruleForm.value = {autoGenLogisticsNumber: false}
+      ruleForm.value = {autoGenLogisticsNumber: false,logisticsId:1}
     }
 
     return {
