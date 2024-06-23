@@ -3,6 +3,7 @@ import {reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {delivery, getPoDto, poPrintFaceOrder, updatePoShipment} from "@/api/po";
 import {listLogistics} from "@/api/dict";
+import {getPrintParam} from "@/api/kdn";
 
 export default {
   computed: {
@@ -20,9 +21,10 @@ export default {
     const poIdRef = ref(null)
     const multipleSelection = ref([])
     const remarks = ref(null)
-
+    const printDto = ref({})
+    const printFormRef = ref(null)
     const ruleFormRef = ref(null)
-    const ruleForm = ref({autoGenLogisticsNumber: false,logisticsId:1})
+    const ruleForm = ref({autoGenLogisticsNumber: false, logisticsId: 1})
     const rules = reactive({
       logisticsId: [
         {required: true, message: '请选择物流公司', trigger: 'change'}
@@ -64,18 +66,23 @@ export default {
               poShipment.logisticsNumber = ruleForm.value.logisticsNumber
               const {message} = await updatePoShipment(poShipment)
               if (print) {
-                const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
-                ElMessage.success(message)
+                if (poShipment.logisticsId === 1) {
+                  const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
+                  ElMessage.success(message)
+                } else {
+                  const {data} = await getPrintParam([{OrderCode: poShipment.logisticsNumber, PortName: "Microsoft Print to PDF"}])
+                  printDto.value = data
+                  setTimeout(() => {
+                    printFormRef.value.submit()
+                  }, 1000)
+                }
               } else {
                 ElMessage.success(message)
               }
-              emit("refresh")
-              handleClose()
-              return
             }
           }
-          handleClose()
-          emit('refresh')
+          // handleClose()
+          // emit('refresh')
         }
       })
 
@@ -130,7 +137,7 @@ export default {
       multipleTableRef.value.clearSelection(); // 清除原有选中状态，避免数据更新后的残留选中问题
       multipleTableRef.value.toggleAllSelection(); // 触发全选
       updateSumShippedQuantityRef()
-      ruleForm.value = {autoGenLogisticsNumber: false,logisticsId:1}
+      ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: 1}
     }
 
     return {
@@ -140,6 +147,8 @@ export default {
       tableData,
       multipleSelection,
       remarks,
+      printDto,
+      printFormRef,
       ruleFormRef,
       ruleForm,
       rules,
@@ -224,9 +233,16 @@ export default {
 
     <div class="dialog-footer" style="width: 100%; margin-top: 10px">
       <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef)" v-if="has(p.poDelivery)">发货</el-button>
-      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef,true)" v-if="has(p.poDelivery) && ruleForm.logisticsId === 1 && has(p.poPrintFaceOrder) ">发货并打印面单</el-button>
+      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef,true)" v-if="has(p.poDelivery) && has(p.poPrintFaceOrder) ">发货并打印面单</el-button>
     </div>
 
+    <form ref="printFormRef" action="https://www.kdniao.com/External/PrintOrder.aspx" method="post" target="_blank">
+      RequestData <input type="text" name="RequestData" :value="printDto.RequestData"/><br>
+      EBusinessID <input type="text" name="EBusinessID" :value="printDto.EBusinessID"/><br>
+      DataSign <input type="text" name="DataSign" :value="printDto.DataSign"/><br>
+      IsPreview <input type="text" name="IsPreview" :value="printDto.IsPreview"/><br>
+      <button type="submit">submit</button>
+    </form>
 
   </el-dialog>
 </template>
