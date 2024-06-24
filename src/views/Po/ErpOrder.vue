@@ -104,9 +104,9 @@ const reset = () => {
     <div class="elForm">
       <el-form status-icon class="form" :inline="true">
         <el-form-item label="门店名称：">{{ poRef.storeName }}</el-form-item>
-        <el-form-item label="ERP商户名称："></el-form-item>
+        <el-form-item label="ERP商户名称：">{{ poRef.erpName }}</el-form-item>
         <br>
-        <el-form-item label="收获地址:"></el-form-item>
+        <el-form-item label="收获地址:" v-if="false"></el-form-item>
       </el-form>
     </div>
 
@@ -122,6 +122,12 @@ const reset = () => {
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="单价" prop="unitPrice"></el-table-column>
         <el-table-column label="订购数量" prop="quantity"></el-table-column>
+        <el-table-column label="折扣单价" prop="discountUnitPrice"></el-table-column>
+        <el-table-column label="折扣金额">
+          <template #default="scope">
+            {{ scope.row.discountUnitPrice * scope.row.quantity }}
+          </template>
+        </el-table-column>
         <el-table-column label="订购金额" prop="amount">
           <template #default="scope">
             {{ scope.row.unitPrice * scope.row.quantity - scope.row.discountUnitPrice * scope.row.quantity }}
