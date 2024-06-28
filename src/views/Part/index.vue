@@ -125,18 +125,15 @@ const editPart = (m) => {
   showDialogCreatePart.value = true
 }
 const editPartLabours = async (m) => {
-  const partDto = await getByPartNumber(m.partNumber, "PartLabour")
-  dialogCreatePartLabours.value.initData(JSON.parse(JSON.stringify(partDto)))
+  dialogCreatePartLabours.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePartLabours.value = true
 }
 const editPartParts = async (m) => {
-  const partDto = await getByPartNumber(m.partNumber, "PartPartsDto")
-  dialogCreatePartParts.value.initData(JSON.parse(JSON.stringify(partDto)))
+  dialogCreatePartParts.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePartParts.value = true
 }
 const editPartRelation = async (m) => {
-  const partDto = await getByPartNumber(m.partNumber, "PartRelationDto")
-  dialogCreatePartRelation.value.initData(JSON.parse(JSON.stringify(partDto)))
+  dialogCreatePartRelation.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePartRelation.value = true
 }
 const delPart = async (m) => {
