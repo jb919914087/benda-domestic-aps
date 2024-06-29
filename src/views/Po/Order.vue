@@ -5,7 +5,7 @@ import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
 import {listShop} from "@/api/dict";
 import OrderQueryPart from "./OrderQueryPart.vue"
 import {listAccType, queryAccount} from "@/api/acc";
-import {poCreate} from "@/api/po";
+import {getLogisticsAmount, poCreate} from "@/api/po";
 import {parseThousandthWithAccTypeId} from "@/utils";
 import {isAdmin, isShop, shop} from "@/utils/auth";
 
@@ -47,7 +47,7 @@ const admin = ref(false)
 
 const initData = async () => {
   admin.value = isAdmin()
-  poRef.value = {po: {}, poParts: []}
+  poRef.value = {po: {}, poParts: [], logisticsId: 0}
 
   shops.value = (await listShop()).data
   for (const o of shops.value) {
@@ -76,25 +76,26 @@ const addParts = async (parts) => {
       poRef.value.poParts.push(part)
     }
   }
-  updateAmount()
+  await updateAmount()
 }
-const updateAmount = () => {
-  for (let part of poRef.value.poParts) {
-    updateCurrentAmount(part);
-  }
-}
+const updateAmount = async () => {
 
-function updateCurrentAmount(part) {
-  if (!part.quantity || !part.amount) {
-    part.quantity = 1
-  }
-  part.unitPrice = part.purchasePriceCny
-  part.amount = part.quantity * part.purchasePriceCny
-
-  poRef.value.orderAmount = 0
+  poRef.value.partAmount = 0
   for (let part of poRef.value.poParts) {
-    poRef.value.orderAmount += part.amount
+    if (!part.quantity || !part.amount) {
+      part.quantity = 1
+    }
+    part.unitPrice = part.purchasePriceCny
+    part.unitWeight = part.weight
+    part.amount = part.quantity * part.purchasePriceCny
+    poRef.value.partAmount += part.amount
   }
+
+  const {data} = await getLogisticsAmount(poRef.value);
+  poRef.value.logisticsAmount = data.amount
+  poRef.value.freeShippingLacksAmount = data.freeShippingLacksAmount
+  poRef.value.orderAmount = poRef.value.partAmount + poRef.value.logisticsAmount
+
 }
 
 const deletePart = (part) => {
@@ -225,7 +226,7 @@ onMounted(() => {
             <el-table-column label="单价" prop="purchasePriceCny" width="100px"></el-table-column>
             <el-table-column label="订购数量">
               <template #default="scope">
-                <el-input-number v-model="scope.row.quantity" min="1" max="10000" @change="updateCurrentAmount(scope.row)"></el-input-number>
+                <el-input-number v-model="scope.row.quantity" min="1" max="10000" @change="updateAmount"></el-input-number>
               </template>
             </el-table-column>
             <el-table-column label="订购金额" prop="amount" width="100px"></el-table-column>
@@ -238,7 +239,20 @@ onMounted(() => {
         </div>
 
       </el-form-item>
-      <el-form-item label="订单金额：" prop="orderAmount">{{ parseThousandthWithAccTypeId(poRef.orderAmount, poRef.accTypeId) }}</el-form-item>
+      <el-form-item label="运费方式：" prop="logisticsId">
+        <el-radio-group v-model="poRef.logisticsId">
+          <el-radio :label="0">常规发运（推荐）</el-radio>
+          <el-radio :label="2">顺丰加急（到付，费用高）</el-radio>
+        </el-radio-group>
+      </el-form-item>
+      <div style="display: flex;justify-content: space-between">
+        <el-form-item label="配件金额：" prop="partAmount">{{ parseThousandthWithAccTypeId(poRef.partAmount, poRef.accTypeId) }}</el-form-item>
+        <el-form-item label="运费金额：" prop="logisticsAmount">
+          {{ parseThousandthWithAccTypeId(poRef.logisticsAmount, poRef.accTypeId) }}
+          <span v-if="poRef.logisticsAmount > 0" style="color: red;">&nbsp;&nbsp;&nbsp;&nbsp; 差&nbsp;{{ parseThousandthWithAccTypeId(poRef.freeShippingLacksAmount, poRef.accTypeId) }}&nbsp;免运费</span>
+        </el-form-item>
+        <el-form-item label="订单金额：" prop="orderAmount">{{ parseThousandthWithAccTypeId(poRef.orderAmount, poRef.accTypeId) }}</el-form-item>
+      </div>
       <el-form-item label="扣款账户：" prop="accTypeId">
         <el-radio-group v-model="poRef.accTypeId" style="display: flex;flex-direction: column;">
           <div v-for="acc in accs">

@@ -173,6 +173,7 @@ const reset = () => {
           </template>
         </el-table-column>
         <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
+        <el-table-column label="重量" prop="weight"></el-table-column>
         <el-table-column label="图解序号" prop="diagramNum" v-if="false"></el-table-column>
       </el-table>
     </div>
