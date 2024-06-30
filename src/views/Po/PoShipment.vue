@@ -93,6 +93,7 @@ defineEmits(['refresh'])
           <el-button size="small" icon="Position" @click="openLogistics(scope.row)" v-if="scope.row.logisticsNumber" title="打开物流进度"></el-button>
         </template>
       </el-table-column>
+      <el-table-column label="物流订单编号" prop="logisticsOrderCode"></el-table-column>
       <el-table-column label="发货数量" prop="shippedQuantity"></el-table-column>
       <el-table-column label="发货人" prop="shippedUserName"></el-table-column>
       <el-table-column label="发货时间" prop="shippedTime">

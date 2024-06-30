@@ -53,6 +53,10 @@ export default {
       formEl.validate(async (valid) => {
         if (!valid) return
 
+        //保存打印机名称
+        if (ruleForm.value.printName)
+          localStorage.setItem("PrintName", ruleForm.value.printName);
+
         //新增发货
         const poShipment = (await delivery({poShipment: {remarks: remarks.value}, parts: multipleSelection.value})).data
 
@@ -84,11 +88,11 @@ export default {
 
         // 调用快递鸟打印
         {
-          const {data} = await getPrintParam([{OrderCode: poShipment.logisticsNumber, PortName: ruleForm.value.printName}])
+          const {data} = await getPrintParam([{OrderCode: poShipment.logisticsOrderCode, PortName: ruleForm.value.printName}])
           printDto.value = data
           setTimeout(() => {
             printFormRef.value.submit()
-            handleClose()
+            setTimeout(handleClose, 3000)
           }, 1000)
         }
 
@@ -157,6 +161,11 @@ export default {
 
       ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: 1}
       opeChangelogistics(1)
+
+      let printName = localStorage.getItem("PrintName");
+      if (printName) {
+        ruleForm.value.printName = printName
+      }
 
     }
 
