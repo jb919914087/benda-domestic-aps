@@ -7,6 +7,7 @@ import PoShipmentLogistics from "@/views/Po/PoShipmentLogistics.vue";
 import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 import {copyText, exportExcel} from "@/utils";
 import PoShipmentLogisticsTracking from "./PoShipmentLogisticsTracking.vue";
+import PoDelivery2 from "@/views/Po/PoDelivery2.vue";
 
 const router = useRouter()
 
@@ -15,6 +16,7 @@ const p = PermissionConstants
 const multipleTableRef = ref(null)
 const tableData = ref([])
 const poLogisticsRef = ref()
+const poDelivery2Ref = ref()
 const poShipmentDetailRef = ref()
 const logisticsTrackingRef = ref()
 
@@ -26,7 +28,7 @@ const setTableData = (data) => {
 }
 
 const updatePoShipmentDetails = (poShipment) => {
-  poLogisticsRef.value.initData(JSON.parse(JSON.stringify(poShipment)))
+  poDelivery2Ref.value.initData2(JSON.parse(JSON.stringify(poShipment)))
 }
 
 
@@ -55,7 +57,7 @@ const doExportPoShipmentDetails = async (poShipment) => {
   exportExcel(res, "发货明细")
 }
 
-const opePrintFace =  (poShipment) => {
+const opePrintFace = (poShipment) => {
   const poShipmentId = poShipment.id
   ElMessageBox.confirm(
       '确定要打印吗？',
@@ -89,7 +91,7 @@ defineEmits(['refresh'])
           <el-button size="small" icon="EditPen" @click="updatePoShipmentDetails(scope.row)" v-if="scope.row.logisticsId" v-show="has(p.updatePoShipment)" title="修改"></el-button>
           <el-button size="small" icon="Plus" @click="updatePoShipmentDetails(scope.row)" v-else v-show="has(p.updatePoShipment)" title="填写"></el-button>
           <el-button size="small" icon="CopyDocument" @click="copyLogisticsNumber(scope.row)" v-if="scope.row.logisticsNumber" title="复制"></el-button>
-          <el-button size="small" icon="Link" @click="open100(scope.row)" v-if="false && scope.row.logisticsNumber"  title="快捷打开快递页面"></el-button>
+          <el-button size="small" icon="Link" @click="open100(scope.row)" v-if="false && scope.row.logisticsNumber" title="快捷打开快递页面"></el-button>
           <el-button size="small" icon="Position" @click="openLogistics(scope.row)" v-if="scope.row.logisticsNumber" title="打开物流进度"></el-button>
         </template>
       </el-table-column>
@@ -115,4 +117,5 @@ defineEmits(['refresh'])
   <PoShipmentDetail ref="poShipmentDetailRef"></PoShipmentDetail>
   <PoShipmentLogistics ref="poLogisticsRef" @refresh="$emit('refresh')"></PoShipmentLogistics>
   <PoShipmentLogisticsTracking ref="logisticsTrackingRef"></PoShipmentLogisticsTracking>
+  <PoDelivery2 ref="poDelivery2Ref" @refresh="$emit('refresh')"></PoDelivery2>
 </template>

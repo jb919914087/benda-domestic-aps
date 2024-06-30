@@ -42,9 +42,14 @@ export default {
       for (const o of data) {
         o.lastShippedQuantity = o.shippedQuantity
         o.shippedQuantity = o.quantity - (o.lastShippedQuantity || 0)
-        if (o.shippedQuantity > 0)
+        if (o.shippedQuantity > 0) {
           tableData.value.push(o)
+          multipleSelection.value.push(o)
+        }
       }
+      multipleTableRef.value.clearSelection(); // 清除原有选中状态，避免数据更新后的残留选中问题
+      multipleTableRef.value.toggleAllSelection(); // 触发全选
+
     }
 
     return {

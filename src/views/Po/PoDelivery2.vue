@@ -1,9 +1,10 @@
 <script>
 import {reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {delivery, getPoDto, poPrintFaceOrder, updatePoShipment} from "@/api/po";
+import {delivery, getPoDto, getPoShipmentDetails, poPrintFaceOrder, updatePoShipment} from "@/api/po";
 import {listLogistics} from "@/api/dict";
 import {getPrintParam} from "@/api/kdn";
+import eleme from "@element-plus/icons-vue/dist/es/eleme.mjs";
 
 export default {
   computed: {
@@ -19,10 +20,12 @@ export default {
     const multipleTableRef = ref(null)
     const tableData = ref([])
     const poIdRef = ref(null)
+    const poShipmentRef = ref(null)
     const multipleSelection = ref([])
     const remarks = ref(null)
     const printDto = ref({})
     const printFormRef = ref(null)
+    const editRef = ref(true)
     const ruleFormRef = ref(null)
     const ruleForm = ref({autoGenLogisticsNumber: false, logisticsId: 1})
     const rules = reactive({
@@ -57,13 +60,16 @@ export default {
         if (ruleForm.value.printName)
           localStorage.setItem("PrintName", ruleForm.value.printName);
 
-        //新增发货
-        const poShipment = (await delivery({poShipment: {remarks: remarks.value}, parts: multipleSelection.value})).data
+        let poShipment = poShipmentRef.value
 
-        //无需发货 已经存在 发货单
-        if (poShipment.logisticsNumber) {
-          handleClose()
-          return;
+        //新增发货
+        if (editRef.value) {
+          poShipment = (await delivery({poShipment: {remarks: remarks.value}, parts: multipleSelection.value})).data
+          //无需新增发货 已经存在 发货单
+          if (poShipment.logisticsNumber) {
+            handleClose()
+            return;
+          }
         }
 
         //获取面单号
@@ -128,11 +134,18 @@ export default {
       }
     }
     const updateSumShippedQuantityRef = () => {
-      console.log(multipleSelection.value)
       let sum = 0
-      for (let d of multipleSelection.value) {
-        if (Number.parseInt(d.shippedQuantity)) {
-          sum += Number.parseInt(d.shippedQuantity)
+      if (editRef.value) {
+        for (let d of multipleSelection.value) {
+          if (Number.parseInt(d.shippedQuantity)) {
+            sum += Number.parseInt(d.shippedQuantity)
+          }
+        }
+      } else {
+        for (let d of tableData.value) {
+          if (Number.parseInt(d.shippedQuantity)) {
+            sum += Number.parseInt(d.shippedQuantity)
+          }
         }
       }
       sumShippedQuantityRef.value = sum
@@ -141,17 +154,18 @@ export default {
 
     const initData = async (poId) => {
       showDialog.value = true
+      editRef.value = true
       poIdRef.value = poId
-
       const poDto = (await getPoDto({poId})).data
       poDtoRef.value = poDto
       poRef.value = poDto.po
       for (const o of poDto.poParts) {
         o.lastShippedQuantity = o.shippedQuantity
         o.shippedQuantity = o.quantity - (o.lastShippedQuantity || 0)
-        if (o.shippedQuantity > 0)
+        if (o.shippedQuantity > 0) {
           tableData.value.push(o)
-        multipleSelection.value.push(o)
+          multipleSelection.value.push(o)
+        }
       }
 
       multipleTableRef.value.clearSelection(); // 清除原有选中状态，避免数据更新后的残留选中问题
@@ -161,6 +175,39 @@ export default {
 
       ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: 1}
       opeChangelogistics(1)
+
+      let printName = localStorage.getItem("PrintName");
+      if (printName) {
+        ruleForm.value.printName = printName
+      }
+
+    }
+    const initData2 = async (poShipment) => {
+      showDialog.value = true
+      editRef.value = false
+      poIdRef.value = poShipment.poId
+      poShipmentRef.value = poShipment
+
+      const details = (await getPoShipmentDetails({poShipmentId: poShipment.id})).data
+
+      const poDto = (await getPoDto({poId: poShipment.poId})).data
+      poDtoRef.value = poDto
+      poRef.value = poDto.po
+      for (const o of poDto.poParts) {
+        for (const d of details) {
+          if (o.id === d.poPartId) {
+            o.shippedQuantity = d.shippedQuantity
+            tableData.value.push(o)
+            break;
+          }
+        }
+      }
+
+      updateSumShippedQuantityRef()
+
+      ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: poShipment.logisticsId}
+      opeChangelogistics(1)
+      ruleForm.value.logisticsNumber = poShipment.logisticsNumber
 
       let printName = localStorage.getItem("PrintName");
       if (printName) {
@@ -184,12 +231,14 @@ export default {
       logistics,
       poRef,
       sumShippedQuantityRef,
+      editRef,
       updateSumShippedQuantityRef,
       opeChangelogistics,
       opeAutoGenLogisticsNumber,
       selectionChange,
       confirmAdd,
       initData,
+      initData2,
       handleClose,
     }
   },
@@ -205,27 +254,29 @@ export default {
       <el-form status-icon class="form" inline>
         <el-form-item label="采购单号：">{{ poRef.orderNumber }}</el-form-item>
         <el-form-item label="门店名称：">{{ poRef.storeName }}</el-form-item>
-        <el-form-item label="配件样数：">{{ multipleSelection.length }}</el-form-item>
-        <el-form-item label="发货数量：">{{ multipleSelection.length == 0 ? 0 : sumShippedQuantityRef }}</el-form-item>
+        <el-form-item label="配件样数：">{{ editRef ? multipleSelection.length : tableData.length }}</el-form-item>
+        <el-form-item label="发货数量：">{{ (editRef && multipleSelection.length === 0) ? 0 : sumShippedQuantityRef }}</el-form-item>
       </el-form>
     </div>
 
     <div class="tablebar">
       <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
-        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column type="selection" width="55" align="center" v-if="editRef"/>
 
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="所属车型" prop="motorName"></el-table-column>
-        <el-table-column label="待发数量">
+        <el-table-column label="实际发货" prop="shippedQuantity" v-if="!editRef"></el-table-column>
+
+        <el-table-column label="待发数量" v-if="editRef">
           <template #default="scope">{{ scope.row.quantity - (scope.row.lastShippedQuantity || 0) }}</template>
         </el-table-column>
-        <el-table-column label="实际发货">
+        <el-table-column label="实际发货" v-if="editRef">
           <template #default="scope">
             <el-input v-model="scope.row.shippedQuantity" placeholder="请输入数量" @change="updateSumShippedQuantityRef"/>
           </template>
         </el-table-column>
-        <el-table-column label="剩余">
+        <el-table-column label="剩余" v-if="editRef">
           <template #default="scope">
             {{ (scope.row.quantity - (scope.row.lastShippedQuantity || 0) - (scope.row.shippedQuantity || 0)) || 0 }}
           </template>

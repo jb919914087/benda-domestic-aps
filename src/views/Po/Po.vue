@@ -9,6 +9,7 @@ import {onBeforeRouteLeave, useRoute, useRouter} from "vue-router";
 import PoOperationLog from "@/views/Po/PoOperationLog.vue";
 import {isAdmin} from "@/utils/auth";
 import {listAccType} from "@/api/acc";
+import PoDelivery2 from "@/views/Po/PoDelivery2.vue";
 
 
 const router = useRouter()
@@ -18,7 +19,7 @@ const poDtoRef = ref({})
 const poRef = ref({})
 const poPartRef = ref()
 const poShipmentRef = ref()
-const poDeliveryRef = ref()
+const poDelivery2Ref = ref()
 const poOperationLogRef = ref()
 const accTypes = ref([])
 const accTypeMap = {}
@@ -56,8 +57,7 @@ const initData = async () => {
 const openDelivery = async () => {
   if (!has(p.poDelivery)) return
   const poId = route.query.id
-  const poDto = (await getPoDto({poId})).data
-  poDeliveryRef.value.initData(JSON.parse(JSON.stringify(poDto.poParts)))
+  poDelivery2Ref.value.initData(poId)
 }
 
 const doAudit = (approval) => {
@@ -156,8 +156,8 @@ onMounted(() => {
   <PoOperationLog ref="poOperationLogRef"></PoOperationLog>
 
 
-  <PoDelivery ref="poDeliveryRef" @refresh="initData"></PoDelivery>
-
+  <PoDelivery2 ref="poDelivery2Ref" @refresh="initData"></PoDelivery2>
+  
   <div class="dialog-footer" v-show="poRef.status === 1" v-if="admin && has(p.getPoDto)">
     <el-button icon="Check" @click="doAudit(true)" type="primary" v-if="has(p.poAudit)">通过</el-button>
     <el-button icon="Close" @click="doAudit(false)" type="warning" v-if="has(p.poAudit)">拒绝</el-button>
