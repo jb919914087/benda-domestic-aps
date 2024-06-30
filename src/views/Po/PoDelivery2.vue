@@ -32,6 +32,9 @@ export default {
       logisticsNumber: [
         {required: true, message: '请填写物流单号', trigger: 'change'}
       ],
+      printName: [
+        {required: true, message: '请输入打印机名称', trigger: 'change'}
+      ],
     })
 
     const has = (c) => hasPermission(c)
@@ -46,52 +49,51 @@ export default {
     const poRef = ref({})
     const sumShippedQuantityRef = ref(0)
     const confirmAdd = async (formEl, print) => {
-
       if (!formEl) return
-
       formEl.validate(async (valid) => {
-        if (valid) {
+        if (!valid) return
 
-          const poShipmentDto = {
-            poShipment: {remarks: remarks.value},
-            parts: multipleSelection.value
-          }
-          await delivery(poShipmentDto)
+        //新增发货
+        const poShipment = (await delivery({poShipment: {remarks: remarks.value}, parts: multipleSelection.value})).data
 
-          const poDto = (await getPoDto({poId: poRef.value.id})).data
-
-          for (let poShipment of poDto.poShipments) {
-            if (poShipment.logisticsNumber) {//无需发货 已经存在 发货单
-              continue;
-            }
-
-            poShipment.logisticsId = ruleForm.value.logisticsId
-            poShipment.logisticsNumber = ruleForm.value.logisticsNumber
-            const {message} = await updatePoShipment(poShipment)
-
-            if (!print) {// 无需打印返回
-              ElMessage.success(message)
-              return
-            }
-            if (poShipment.logisticsId === 1) {// 中通直接打印
-              const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
-              ElMessage.success(message)
-              return
-            }
-            {// 调用快递鸟打印
-              const {data} = await getPrintParam([{OrderCode: poShipment.logisticsNumber, PortName: "Microsoft Print to PDF"}])
-              printDto.value = data
-              setTimeout(() => {
-                printFormRef.value.submit()
-              }, 1000)
-            }
-          }
-          // handleClose()
-          // emit('refresh')
+        //无需发货 已经存在 发货单
+        if (poShipment.logisticsNumber) {
+          handleClose()
+          return;
         }
+
+        //获取面单号
+        poShipment.logisticsId = ruleForm.value.logisticsId
+        poShipment.logisticsNumber = ruleForm.value.logisticsNumber
+        const {message} = await updatePoShipment(poShipment)
+
+        // 无需打印返回
+        if (!print) {
+          ElMessage.success(message)
+          handleClose()
+          return
+        }
+
+        // 中通面单云直接打印
+        if (poShipment.logisticsId === 1) {
+          const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
+          ElMessage.success(message)
+          handleClose()
+          return
+        }
+
+        // 调用快递鸟打印
+        {
+          const {data} = await getPrintParam([{OrderCode: poShipment.logisticsNumber, PortName: ruleForm.value.printName}])
+          printDto.value = data
+          setTimeout(() => {
+            printFormRef.value.submit()
+            handleClose()
+          }, 1000)
+        }
+
+
       })
-
-
     }
 
     const selectionChange = (val) => {
@@ -104,6 +106,13 @@ export default {
       showDialog.value = false
       tableData.value = []
       remarks.value = ""
+      emit('refresh')
+    }
+
+    const opeChangelogistics = (id) => {
+      let l = logistics.value.filter(l => l.id === id)[0];
+      ruleForm.value.logisticsPrintFace = l.printFace
+      ruleForm.value.logisticsNumber = null
     }
 
     const opeAutoGenLogisticsNumber = (data) => {
@@ -129,6 +138,7 @@ export default {
     const initData = async (poId) => {
       showDialog.value = true
       poIdRef.value = poId
+
       const poDto = (await getPoDto({poId})).data
       poDtoRef.value = poDto
       poRef.value = poDto.po
@@ -139,10 +149,15 @@ export default {
           tableData.value.push(o)
         multipleSelection.value.push(o)
       }
+
       multipleTableRef.value.clearSelection(); // 清除原有选中状态，避免数据更新后的残留选中问题
       multipleTableRef.value.toggleAllSelection(); // 触发全选
+
       updateSumShippedQuantityRef()
+
       ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: 1}
+      opeChangelogistics(1)
+
     }
 
     return {
@@ -161,6 +176,7 @@ export default {
       poRef,
       sumShippedQuantityRef,
       updateSumShippedQuantityRef,
+      opeChangelogistics,
       opeAutoGenLogisticsNumber,
       selectionChange,
       confirmAdd,
@@ -211,7 +227,7 @@ export default {
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon inline>
         <el-form-item label="物流公司：" prop="logisticsId">
-          <el-select v-model="ruleForm.logisticsId" placeholder="请选择" clearable filterable @change="ruleForm.logisticsNumber = null">
+          <el-select v-model="ruleForm.logisticsId" placeholder="请选择" clearable filterable @change="opeChangelogistics">
             <el-option v-for="item in logistics" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
@@ -219,7 +235,10 @@ export default {
           <el-input v-model="ruleForm.logisticsNumber" placeholder="请输入"/>
         </el-form-item>
         <el-form-item label="" prop="">
-          <el-checkbox v-if="ruleForm.logisticsId === 1" @click="opeAutoGenLogisticsNumber">自动生成</el-checkbox>
+          <el-checkbox v-if="ruleForm.logisticsPrintFace" @click="opeAutoGenLogisticsNumber">自动生成</el-checkbox>
+        </el-form-item>
+        <el-form-item label="打印机名：" prop="printName">
+          <el-input v-model="ruleForm.printName" placeholder="请输入打印机名称"/>
         </el-form-item>
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;备注：" prop="remarks" v-if="false">
           <el-input v-model="ruleForm.remarks" placeholder="请输入"/>
@@ -235,19 +254,19 @@ export default {
       </el-form>
     </div>
 
-
-    <div class="dialog-footer" style="width: 100%; margin-top: 10px">
-      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef)" v-if="has(p.poDelivery)">发货</el-button>
-      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef,true)" v-if="has(p.poDelivery) && has(p.poPrintFaceOrder) ">发货并打印面单</el-button>
-    </div>
-
-    <form ref="printFormRef" action="https://www.kdniao.com/External/PrintOrder.aspx" method="post" target="_blank">
+    <form ref="printFormRef" action="https://www.kdniao.com/External/PrintOrder.aspx" method="post" target="_blank" v-show="false">
       RequestData <input type="text" name="RequestData" :value="printDto.RequestData"/><br>
       EBusinessID <input type="text" name="EBusinessID" :value="printDto.EBusinessID"/><br>
       DataSign <input type="text" name="DataSign" :value="printDto.DataSign"/><br>
       IsPreview <input type="text" name="IsPreview" :value="printDto.IsPreview"/><br>
       <button type="submit">submit</button>
     </form>
+
+    <div class="dialog-footer" style="width: 100%; margin-top: 10px">
+      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef)" v-if="has(p.poDelivery)">发货</el-button>
+      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef,true)" v-if="has(p.poDelivery) && has(p.poPrintFaceOrder) ">发货并打印面单</el-button>
+    </div>
+
 
   </el-dialog>
 </template>
