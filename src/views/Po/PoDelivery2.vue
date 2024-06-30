@@ -61,24 +61,29 @@ export default {
           const poDto = (await getPoDto({poId: poRef.value.id})).data
 
           for (let poShipment of poDto.poShipments) {
-            if (!poShipment.logisticsNumber) {
-              poShipment.logisticsId = ruleForm.value.logisticsId
-              poShipment.logisticsNumber = ruleForm.value.logisticsNumber
-              const {message} = await updatePoShipment(poShipment)
-              if (print) {
-                if (poShipment.logisticsId === 1) {
-                  const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
-                  ElMessage.success(message)
-                } else {
-                  const {data} = await getPrintParam([{OrderCode: poShipment.logisticsNumber, PortName: "Microsoft Print to PDF"}])
-                  printDto.value = data
-                  setTimeout(() => {
-                    printFormRef.value.submit()
-                  }, 1000)
-                }
-              } else {
-                ElMessage.success(message)
-              }
+            if (poShipment.logisticsNumber) {//无需发货 已经存在 发货单
+              continue;
+            }
+
+            poShipment.logisticsId = ruleForm.value.logisticsId
+            poShipment.logisticsNumber = ruleForm.value.logisticsNumber
+            const {message} = await updatePoShipment(poShipment)
+
+            if (!print) {// 无需打印返回
+              ElMessage.success(message)
+              return
+            }
+            if (poShipment.logisticsId === 1) {// 中通直接打印
+              const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
+              ElMessage.success(message)
+              return
+            }
+            {// 调用快递鸟打印
+              const {data} = await getPrintParam([{OrderCode: poShipment.logisticsNumber, PortName: "Microsoft Print to PDF"}])
+              printDto.value = data
+              setTimeout(() => {
+                printFormRef.value.submit()
+              }, 1000)
             }
           }
           // handleClose()
