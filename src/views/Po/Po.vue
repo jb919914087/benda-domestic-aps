@@ -122,7 +122,7 @@ onMounted(() => {
       <el-form-item label="扣款账户："> {{ accTypeMap[poDtoRef.accTypeId ] ? accTypeMap[poDtoRef.accTypeId ].name : "" }}</el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="配件金额：">{{ poRef.partAmount }}</el-form-item>
-      <el-form-item label="运维金额：">{{ poRef.logisticsAmount>0?poRef.logisticsAmount:"" }}{{ poRef.logisticsWay === 1 ? "（包邮）" : poRef.logisticsWay === 2 ? "（到付）" : "（自费）" }}</el-form-item>
+      <el-form-item label="运费金额：">{{ poRef.logisticsAmount>0?poRef.logisticsAmount:"" }}{{ poRef.logisticsWay === 1 ? "（包邮）" : poRef.logisticsWay === 2 ? "（到付）" : "（自费）" }}</el-form-item>
       <el-form-item label="订单金额：">{{ poRef.orderAmount }}</el-form-item>
       <el-form-item label="备注：" class="remarks">{{ poRef.remarks }}</el-form-item>
     </el-form>
