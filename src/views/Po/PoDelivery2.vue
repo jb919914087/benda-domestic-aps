@@ -313,7 +313,8 @@ export default {
       </el-form>
     </div>
 
-    <form ref="printFormRef" action="https://www.kdniao.com/External/PrintOrder.aspx" method="post" target="_blank" v-show="false">
+    <iframe id="hiddenIFrame" name="hiddenIFrame" style="display:none;"></iframe>
+    <form ref="printFormRef" action="https://www.kdniao.com/External/PrintOrder.aspx" method="post" target="hiddenIFrame" v-show="false">
       RequestData <input type="text" name="RequestData" :value="printDto.RequestData"/><br>
       EBusinessID <input type="text" name="EBusinessID" :value="printDto.EBusinessID"/><br>
       DataSign <input type="text" name="DataSign" :value="printDto.DataSign"/><br>
