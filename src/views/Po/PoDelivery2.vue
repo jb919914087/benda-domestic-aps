@@ -126,11 +126,10 @@ export default {
     }
 
     const opeAutoGenLogisticsNumber = (data) => {
-      ruleForm.value.autoGenLogisticsNumber = !ruleForm.value.autoGenLogisticsNumber
       if (ruleForm.value.autoGenLogisticsNumber) {
-        ruleForm.value.logisticsNumber = "********"
-      } else {
         ruleForm.value.logisticsNumber = ""
+      } else {
+        ruleForm.value.logisticsNumber = "********"
       }
     }
     const updateSumShippedQuantityRef = () => {
@@ -295,7 +294,7 @@ export default {
           <el-input v-model="ruleForm.logisticsNumber" placeholder="请输入"/>
         </el-form-item>
         <el-form-item label="" prop="">
-          <el-checkbox v-if="ruleForm.logisticsPrintFace" @click="opeAutoGenLogisticsNumber">自动生成</el-checkbox>
+          <el-checkbox v-if="ruleForm.logisticsPrintFace" :true-label="true" :false-label="false" v-model="ruleForm.autoGenLogisticsNumber" @click="opeAutoGenLogisticsNumber">自动生成</el-checkbox>
         </el-form-item>
         <el-form-item label="打印机名：" prop="printName">
           <el-input v-model="ruleForm.printName" placeholder="请输入打印机名称"/>
