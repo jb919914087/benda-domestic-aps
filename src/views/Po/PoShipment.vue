@@ -8,6 +8,7 @@ import PoShipmentDetail from "@/views/Po/PoShipmentDetail.vue";
 import {copyText, exportExcel} from "@/utils";
 import PoShipmentLogisticsTracking from "./PoShipmentLogisticsTracking.vue";
 import PoDelivery2 from "@/views/Po/PoDelivery2.vue";
+import {getPrintParam} from "@/api/kdn";
 
 const router = useRouter()
 
@@ -19,6 +20,7 @@ const poLogisticsRef = ref()
 const poDelivery2Ref = ref()
 const poShipmentDetailRef = ref()
 const logisticsTrackingRef = ref()
+
 
 const setTableData = (data) => {
   tableData.value = []
@@ -58,7 +60,9 @@ const doExportPoShipmentDetails = async (poShipment) => {
 }
 
 const opePrintFace = (poShipment) => {
-  const poShipmentId = poShipment.id
+  poDelivery2Ref.value.initData2(JSON.parse(JSON.stringify(poShipment)), true)
+  return
+
   ElMessageBox.confirm(
       '确定要打印吗？',
       '提示',
@@ -68,10 +72,17 @@ const opePrintFace = (poShipment) => {
         type: 'warning',
       }
   ).then(async () => {
-    const {message} = await poPrintFaceOrder({poShipmentId, remarks: ""})
-    ElMessage.success(message)
+    // 中通面单云直接打印
+    if (poShipment.logisticsId === 1) {
+      const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
+      ElMessage.success(message)
+      return
+    }
+
+
   }).catch(async () => {
   })
+
 
 }
 
@@ -108,7 +119,10 @@ defineEmits(['refresh'])
         <template #default="scope">
           <el-button size="small" @click="openPoShipmentDetails(scope.row.id)">明细</el-button>
           <el-button size="small" @click="doExportPoShipmentDetails(scope.row)" v-if="has(p.exportPoShipmentDetails)">下载</el-button>
-          <el-button size="small" @click="opePrintFace(scope.row)" type="primary" v-if="scope.row.logisticsId === 1 && has(p.poPrintFaceOrder)">打印</el-button>
+          <el-button size="small" @click="opePrintFace(scope.row)" type="primary"
+                     v-if="(scope.row.logisticsId === 1 || scope.row.logisticsId === 2 || scope.row.logisticsId === 3) && has(p.poPrintFaceOrder)"
+          >打印
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -118,4 +132,6 @@ defineEmits(['refresh'])
   <PoShipmentLogistics ref="poLogisticsRef" @refresh="$emit('refresh')"></PoShipmentLogistics>
   <PoShipmentLogisticsTracking ref="logisticsTrackingRef"></PoShipmentLogisticsTracking>
   <PoDelivery2 ref="poDelivery2Ref" @refresh="$emit('refresh')"></PoDelivery2>
+
+
 </template>

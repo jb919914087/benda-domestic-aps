@@ -4,19 +4,18 @@ import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {delivery, getPoDto, getPoShipmentDetails, poPrintFaceOrder, updatePoShipment} from "@/api/po";
 import {listLogistics} from "@/api/dict";
 import {getPrintParam} from "@/api/kdn";
-import eleme from "@element-plus/icons-vue/dist/es/eleme.mjs";
 
 export default {
   computed: {
-    fa() {
-      return fa
+    test() {
+      return 123
     }
   },
   props: [],
   emits: ['refresh'],
   setup(props, {emit}) {
     const showDialog = ref(false)
-
+    const onlyPrint = ref(false)
     const multipleTableRef = ref(null)
     const tableData = ref([])
     const poIdRef = ref(null)
@@ -84,26 +83,36 @@ export default {
           return
         }
 
-        // 中通面单云直接打印
-        if (poShipment.logisticsId === 1) {
-          const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
-          ElMessage.success(message)
-          handleClose()
-          return
-        }
-
-        // 调用快递鸟打印
-        {
-          const {data} = await getPrintParam([{OrderCode: poShipment.logisticsOrderCode, PortName: ruleForm.value.printName}])
-          printDto.value = data
-          setTimeout(() => {
-            printFormRef.value.submit()
-            setTimeout(handleClose, 3000)
-          }, 1000)
-        }
-
+        await confirmPrint()
 
       })
+    }
+
+    const confirmPrint = async () => {
+      //保存打印机名称
+      if (ruleForm.value.printName)
+        localStorage.setItem("PrintName", ruleForm.value.printName);
+      let poShipment = poShipmentRef.value
+
+      // 中通面单云直接打印
+      if (poShipment.logisticsId === 1) {
+        const {message} = await poPrintFaceOrder({poShipmentId: poShipment.id})
+        ElMessage.success(message)
+        handleClose()
+        return
+      }
+
+      // 调用快递鸟打印
+      {
+        const {data} = await getPrintParam([{OrderCode: poShipment.logisticsOrderCode, PortName: ruleForm.value.printName}])
+        printDto.value = data
+        //printDto.value.IsPreview = 1
+
+        setTimeout(() => {
+          printFormRef.value.submit()
+          setTimeout(handleClose, 3000)
+        }, 1000)
+      }
     }
 
     const selectionChange = (val) => {
@@ -181,8 +190,9 @@ export default {
       }
 
     }
-    const initData2 = async (poShipment) => {
+    const initData2 = async (poShipment, print) => {
       showDialog.value = true
+      onlyPrint.value = print
       editRef.value = false
       poIdRef.value = poShipment.poId
       poShipmentRef.value = poShipment
@@ -218,6 +228,7 @@ export default {
     return {
       has, p,
       showDialog,
+      onlyPrint,
       multipleTableRef,
       tableData,
       multipleSelection,
@@ -236,6 +247,7 @@ export default {
       opeAutoGenLogisticsNumber,
       selectionChange,
       confirmAdd,
+      confirmPrint,
       initData,
       initData2,
       handleClose,
@@ -286,21 +298,21 @@ export default {
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon inline>
         <el-form-item label="物流公司：" prop="logisticsId">
-          <el-select v-model="ruleForm.logisticsId" placeholder="请选择" clearable filterable @change="opeChangelogistics">
+          <el-select v-model="ruleForm.logisticsId" placeholder="请选择" clearable filterable @change="opeChangelogistics" :disabled="onlyPrint">
             <el-option v-for="item in logistics" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="物流单号：" prop="logisticsNumber">
-          <el-input v-model="ruleForm.logisticsNumber" placeholder="请输入"/>
+          <el-input v-model="ruleForm.logisticsNumber" placeholder="请输入" :disabled="onlyPrint"/>
         </el-form-item>
         <el-form-item label="" prop="">
-          <el-checkbox v-if="ruleForm.logisticsPrintFace" :true-label="true" :false-label="false" v-model="ruleForm.autoGenLogisticsNumber" @click="opeAutoGenLogisticsNumber">自动生成</el-checkbox>
+          <el-checkbox v-if="ruleForm.logisticsPrintFace" :true-label="true" :false-label="false" v-model="ruleForm.autoGenLogisticsNumber" @click="opeAutoGenLogisticsNumber" :disabled="onlyPrint">自动生成</el-checkbox>
         </el-form-item>
         <el-form-item label="打印机名：" prop="printName">
           <el-input v-model="ruleForm.printName" placeholder="请输入打印机名称"/>
         </el-form-item>
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;备注：" prop="remarks" v-if="false">
-          <el-input v-model="ruleForm.remarks" placeholder="请输入"/>
+          <el-input v-model="ruleForm.remarks" placeholder="请输入" :disabled="onlyPrint"/>
         </el-form-item>
       </el-form>
     </div>
@@ -323,8 +335,9 @@ export default {
     </form>
 
     <div class="dialog-footer" style="width: 100%; margin-top: 10px">
-      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef)" v-if="has(p.poDelivery)">发货</el-button>
-      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef,true)" v-if="has(p.poDelivery) && has(p.poPrintFaceOrder) ">发货并打印面单</el-button>
+      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef)" v-if="has(p.poDelivery) && !onlyPrint">发货</el-button>
+      <el-button type="primary" icon="Select" @click="confirmAdd(ruleFormRef,true)" v-if="has(p.poDelivery) && has(p.poPrintFaceOrder) && !onlyPrint">发货并打印面单</el-button>
+      <el-button type="primary" icon="Select" @click="confirmPrint(ruleFormRef)" v-if="has(p.poDelivery) && has(p.poPrintFaceOrder) && onlyPrint">打印面单</el-button>
     </div>
 
 

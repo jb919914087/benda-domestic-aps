@@ -103,7 +103,6 @@ const selectStatus = async (status) => {
 const search = async () => {
   paging.curPage = 1
   await getList()
-  searchForm.status = null
   await getSum()
 }
 const reset = () => {
