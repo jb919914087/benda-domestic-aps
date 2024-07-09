@@ -3,6 +3,7 @@ import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {reactive, ref} from 'vue';
 import {useRouter} from "vue-router";
 import {getPoDto, submitErpOrder} from "@/api/po";
+import {listAccType} from "@/api/acc";
 
 const router = useRouter()
 
@@ -23,11 +24,18 @@ let poRef = ref({})
 
 const emits = defineEmits(['refresh']);
 
+const accTypes = ref([])
+const accTypeMap = {}
+
 const initData = async (param) => {
   showDialog.value = true
   info.value = ""
   if (param) {
     poIdList.value = param.poIdList || []
+  }
+  accTypes.value = (await listAccType()).data
+  for (const o of accTypes.value) {
+    accTypeMap[o.id] = o
   }
   reset()
 }
@@ -105,6 +113,8 @@ const reset = () => {
       <el-form status-icon class="form" :inline="true">
         <el-form-item label="门店名称：">{{ poRef.storeName }}</el-form-item>
         <el-form-item label="ERP商户名称：">{{ poRef.erpName }}</el-form-item>
+        <el-form-item label="扣款账户："> {{ accTypeMap[poRef.accTypeId ] ? accTypeMap[poRef.accTypeId ].name : "" }}</el-form-item>
+        <el-form-item label="订单金额：">{{ poRef.orderAmount }}</el-form-item>
         <br>
         <el-form-item label="收获地址:" v-if="false"></el-form-item>
       </el-form>
