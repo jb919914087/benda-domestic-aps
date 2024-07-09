@@ -305,7 +305,7 @@ onUnmounted(() => {
         <template #default="scope">{{ scope.row.storeId }} {{ scope.row.storeName }}</template>
       </el-table-column>
       <el-table-column label="采购金额" prop="orderAmount"></el-table-column>
-      <el-table-column label="发货进度">
+      <el-table-column label="扣款账户">
         <template #default="scope">
           {{ accTypeMap[scope.row.accTypeId ] ? accTypeMap[scope.row.accTypeId ].name : "" }}
         </template>
