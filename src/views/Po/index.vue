@@ -10,6 +10,7 @@ import PartLabel from "@/components/Label/PartLabel.vue";
 import {isAdmin} from "@/utils/auth";
 import ErpOrder from "@/views/Po/ErpOrder.vue";
 import PoDelivery2 from "@/views/Po/PoDelivery2.vue";
+import {listAccType} from "@/api/acc";
 
 
 const router = useRouter()
@@ -46,6 +47,9 @@ const currentStatus = ref("-1")
 const admin = ref(false)
 
 const poDelivery2Ref = ref()
+const accTypes = ref([])
+const accTypeMap = {}
+
 const initData = async () => {
   admin.value = isAdmin()
   shops.value = (await listShop()).data
@@ -53,8 +57,15 @@ const initData = async () => {
     shopMap[o.id] = o
   }
 
+  accTypes.value = (await listAccType()).data
+  for (const o of accTypes.value) {
+    accTypeMap[o.id] = o
+  }
+
   setTimeout(getList, 0)
   setTimeout(getSum, 0)
+
+
 }
 const getParams = (paging) => {
   const params = {...searchForm}
@@ -294,6 +305,11 @@ onUnmounted(() => {
         <template #default="scope">{{ scope.row.storeId }} {{ scope.row.storeName }}</template>
       </el-table-column>
       <el-table-column label="采购金额" prop="orderAmount"></el-table-column>
+      <el-table-column label="发货进度">
+        <template #default="scope">
+          {{ accTypeMap[scope.row.accTypeId ] ? accTypeMap[scope.row.accTypeId ].name : "" }}
+        </template>
+      </el-table-column>
       <el-table-column label="发货进度">
         <template #default="scope">
           数量：{{ scope.row.shippedQuantity }} / {{ scope.row.quantity }}
