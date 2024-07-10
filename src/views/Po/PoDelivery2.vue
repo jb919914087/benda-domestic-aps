@@ -69,6 +69,7 @@ export default {
             handleClose()
             return;
           }
+          poShipmentRef.value = poShipment
         }
 
         //获取面单号
