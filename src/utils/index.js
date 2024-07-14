@@ -241,7 +241,7 @@ export const exportExcel = (res,fileName) => {
     //URL.createObjectURL() 静态方法会创建一个 DOMString，其中包含一个表示参数中给出的对象的URL。这个 URL 的生命周期和创建它的窗口中的 document 绑定。这个新的URL 对象表示指定的 File 对象或 Blob 对象。该URL可用于指定源 object(blob)的内容。
     link.href = URL.createObjectURL(blob)
     //download="filename" 属性规定被下载的超链接目标。filename规定作为文件名来使用的文本。
-    link.download = fileName + ".xlsx" //下载的文件名  后面必须加.xlsx，否则文件导出打开会提示文损坏之类的....
+    link.download = fileName + ".xls" //下载的文件名  后面必须加.xlsx，否则文件导出打开会提示文损坏之类的....
     //link(a)是一个dom元素（一个标签），向body中插入了一个dom(a)元素。
     document.body.appendChild(link)
     //创建一个a链接 使用a.click()模拟点击
