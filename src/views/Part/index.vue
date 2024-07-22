@@ -95,11 +95,16 @@ const getList = async () => {
   paging.total = +data.total || 0
 }
 
-const getByPartId = async (id, type) => {
+const getByPartId = async (id, type, type2, type3) => {
   const params = {
     //...searchForm,
     //order: "created_time desc",
-    excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto"].join(',').replaceAll(type, "ignore")
+    excludeTypes:
+        ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto"]
+            .join(',')
+            .replaceAll(type, "ignore")
+            .replaceAll(type2, "ignore")
+            .replaceAll(type3, "ignore")
   }
   params.includeIds = [id].join(",")
   const {data} = await pageQueryPart({...params, curPage: 1, pageSize: 1})
@@ -125,17 +130,17 @@ const editPart = (m) => {
   showDialogCreatePart.value = true
 }
 const editPartLabours = async (m) => {
-  let part = await getByPartId(m.id,"PartLabour");
+  let part = await getByPartId(m.id, "PartLabour", "PartCategory", "McSeriesModel");
   dialogCreatePartLabours.value.initData(JSON.parse(JSON.stringify(part)))
   showDialogCreatePartLabours.value = true
 }
 const editPartParts = async (m) => {
-  let part = await getByPartId(m.id,"PartPartsDto");
+  let part = await getByPartId(m.id, "PartPartsDto");
   dialogCreatePartParts.value.initData(JSON.parse(JSON.stringify(part)))
   showDialogCreatePartParts.value = true
 }
 const editPartRelation = async (m) => {
-  let part = await getByPartId(m.id,"PartRelationDto");
+  let part = await getByPartId(m.id, "PartRelationDto");
   dialogCreatePartRelation.value.initData(JSON.parse(JSON.stringify(part)))
   showDialogCreatePartRelation.value = true
 }
