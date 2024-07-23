@@ -96,7 +96,15 @@ export default {
         <el-table-column label="工时名称">
           <template #default="scope">
             <div>
-              <span>{{ scope.row.labour.name }}</span>
+              <span>{{ scope.row.labour.name }}   </span>
+            </div>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="配件位置">
+          <template #default="scope">
+            <div>
+              <span> {{ scope.row.labourDetail.position }}</span>
             </div>
           </template>
         </el-table-column>

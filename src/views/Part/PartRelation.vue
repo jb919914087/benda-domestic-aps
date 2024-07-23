@@ -1,8 +1,7 @@
 <script>
 import {nextTick, reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {pageQueryPart, updatePart, updatePartLabours, updateParts, updateRelation} from "@/api/part";
-import {pageQueryLabour} from "@/api/labour";
+import {pageQueryPart, updateRelation} from "@/api/part";
 
 export default {
   props: ['showDialog'],

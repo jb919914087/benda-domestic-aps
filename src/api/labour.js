@@ -7,6 +7,13 @@ export const pageQueryLabour = async (params) => {
 		params,
 	})
 }
+export const pageQueryLabourDetail = async (params) => {
+	return await request({
+		url: "/labour/pageQueryLabourDetail",
+		method: "get",
+		params,
+	})
+}
 export const updateLabour = async (data) => {
 	return await request({
 		url: "/labour/updateLabour",

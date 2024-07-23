@@ -177,6 +177,11 @@ export default {
               }} {{ scope.row.id ? "" : "(新增)" }}</span>
           </template>
         </el-table-column>
+        <el-table-column label="配件位置">
+          <template #default="scope">
+            <el-input v-model="scope.row.position" placeholder="请输入配件位置"/>
+          </template>
+        </el-table-column>
         <el-table-column label="标准工时">
           <template #default="scope">
             <el-input v-model="scope.row.labourHours" placeholder="请输入工时"/>

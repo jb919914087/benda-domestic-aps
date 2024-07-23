@@ -2,7 +2,7 @@
 import {nextTick, reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartLabours} from "@/api/part";
-import {pageQueryLabour} from "@/api/labour";
+import {pageQueryLabourDetail} from "@/api/labour";
 
 export default {
   props: ['showDialog'],
@@ -52,7 +52,7 @@ export default {
       const params = {...searchForm, mcSeriesModelId: part.value.mcSeriesModel.id}
       // 接口请求
       const {curPage, pageSize} = paging
-      const {data} = await pageQueryLabour({
+      const {data} = await pageQueryLabourDetail({
         ...params,
         curPage,
         pageSize
@@ -120,8 +120,10 @@ export default {
           ruleForm.value.list.push({
             partId: part.value.id,
             partName: part.value.partName,
-            labourId: l.id,
-            labourName: l.name,
+            labourId: l.labourId,
+            labourName: l.labourName,
+            labourDetailId: l.id,
+            labourDetailPosition: l.position,
             deleted: false,
           })
         }
@@ -179,7 +181,7 @@ export default {
             <el-table-column label="工时名称">
               <template #default="scope">
                 <div>
-                  <span>{{ scope.row.name }}-{{ scope.row.price }}</span>
+                  <span>{{ scope.row.labourName }}-{{ scope.row.position }} {{ scope.row.price }}</span>
                 </div>
               </template>
             </el-table-column>
@@ -200,7 +202,7 @@ export default {
           <block v-if="!item.deleted">
             <el-form-item label="">
               &nbsp;&nbsp;&nbsp;&nbsp;
-              {{ item.labourName}}
+              {{ item.labourName}} - {{ item.labourDetailPosition}}
               &nbsp;&nbsp;
               <el-button icon="Delete" @click="delDiagram(item)" title="删除" v-if="!item.deleted"></el-button>
             </el-form-item>
