@@ -43,7 +43,7 @@ export default {
         resetForm(ruleFormRef.value)
         part.value = data
         ruleForm.value = {list: data.labourList}
-        searchForm.searchKey = part.value.partName
+        // searchForm.searchKey = part.value.partName
         search()
       })
     }
@@ -101,19 +101,24 @@ export default {
       emit('update:showDialog', false)
     }
 
-    const addDiagram = () => {
-
+    const addLabours = () => {
       for (const l of multipleSelection.value) {
         let old = null
         for (const pl of ruleForm.value.list) {
-          if (pl.labourId === l.id) {
+          if (pl.labourDetailId === l.id) {
             old = pl
             break
           }
         }
+        console.log('old', old, 'l', l)
         if (old) {
+          old.partId = part.value.id
           old.partName = part.value.partName
-          old.labourName = l.name
+          old.labourId = l.labourId
+          old.labourName = l.labourName
+          old.labourDetailId = l.id
+          old.labourDetailPosition = l.position
+          old.labourDetailHours = l.labourHours
           old.deleted = false
         }
         if (!old) {
@@ -124,6 +129,7 @@ export default {
             labourName: l.labourName,
             labourDetailId: l.id,
             labourDetailPosition: l.position,
+            labourDetailHours: l.labourHours,
             deleted: false,
           })
         }
@@ -136,7 +142,7 @@ export default {
 
     return {
       has, p,
-      addDiagram,
+      addLabours,
       delDiagram,
       initData,
       handleClose,
@@ -178,13 +184,9 @@ export default {
         <div class="tablebar" v-if="has(p.pageQueryLabour)">
           <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
             <el-table-column type="selection" width="55" align="center"/>
-            <el-table-column label="工时名称">
-              <template #default="scope">
-                <div>
-                  <span>{{ scope.row.labourName }}-{{ scope.row.position }} {{ scope.row.price }}</span>
-                </div>
-              </template>
-            </el-table-column>
+            <el-table-column label="工时名称" prop="labourName"></el-table-column>
+            <el-table-column label="标准工时" prop="labourHours"></el-table-column>
+            <el-table-column label="工时标记" prop="position"></el-table-column>
           </el-table>
         </div>
         <div class="paging" v-if="has(p.pageQueryLabour)">
@@ -195,15 +197,24 @@ export default {
         </div>
       </div>
       <div>
-        <el-button icon="" @click="addDiagram()" title="" style="margin-left: 10px">添加-&gt;</el-button>
+        <el-button icon="" @click="addLabours()" title="" style="margin-left: 10px">添加-&gt;</el-button>
       </div>
-      <el-form class="el-form2" ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
+      <el-form class="el-form2" ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon inline>
         <div v-for="item in  ruleForm.list">
           <block v-if="!item.deleted">
-            <el-form-item label="">
-              &nbsp;&nbsp;&nbsp;&nbsp;
-              {{ item.labourName}} - {{ item.labourDetailPosition}}
-              &nbsp;&nbsp;
+            <el-form-item label="  ">
+              {{ item.labourName }}
+            </el-form-item>
+
+            <el-form-item label=" ">
+              {{ item.labourDetailPosition }}
+            </el-form-item>
+
+            <el-form-item label=" ">
+              {{ item.labourDetailHours }}
+            </el-form-item>
+
+            <el-form-item label=" ">
               <el-button icon="Delete" @click="delDiagram(item)" title="删除" v-if="!item.deleted"></el-button>
             </el-form-item>
           </block>

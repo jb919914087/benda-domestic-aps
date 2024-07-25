@@ -4,12 +4,11 @@ import {onMounted, reactive, ref} from 'vue';
 import {pageQueryPart, pageQueryPartCategory, updatePart} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels, listPartTypes} from "@/api/dict";
-import Part from "./Part.vue"
-import PartLabours from "./PartLabours.vue"
-import PartParts from "./PartParts.vue"
+import Part from "@/views/part/Part.vue"
+import PartLabours from "@/views/part/PartLabours.vue"
+import PartParts from "@/views/part/PartParts.vue"
 import PartLabel from "@/components/Label/PartLabel.vue";
-import {uploadFile, uploadFile2} from "@/api/file";
-import download from "@element-plus/icons-vue/dist/es/download.mjs";
+import {uploadFile2} from "@/api/file";
 import {uploadPartLabel} from "@/api/label";
 import PartRelation from "@/views/Part/PartRelation.vue";
 
