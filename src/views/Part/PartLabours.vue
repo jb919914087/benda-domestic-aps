@@ -112,24 +112,29 @@ export default {
         }
         console.log('old', old, 'l', l)
         if (old) {
+          old.labourDetail = l
           old.partId = part.value.id
           old.partName = part.value.partName
           old.labourId = l.labourId
           old.labourName = l.labourName
           old.labourDetailId = l.id
           old.labourDetailPosition = l.position
-          old.labourDetailHours = l.labourHours
           old.deleted = false
         }
         if (!old) {
           ruleForm.value.list.push({
+            part: part.value,
+            labour: {
+              id: l.labourId,
+              name: l.labourName,
+            },
+            labourDetail: l,
             partId: part.value.id,
             partName: part.value.partName,
             labourId: l.labourId,
             labourName: l.labourName,
             labourDetailId: l.id,
             labourDetailPosition: l.position,
-            labourDetailHours: l.labourHours,
             deleted: false,
           })
         }
@@ -203,15 +208,15 @@ export default {
         <div v-for="item in  ruleForm.list">
           <block v-if="!item.deleted">
             <el-form-item label="  ">
-              {{ item.labourName }}
+              {{ item.labour.name }}
             </el-form-item>
 
             <el-form-item label=" ">
-              {{ item.labourDetailPosition }}
+              {{ item.labourDetail.position }}
             </el-form-item>
 
             <el-form-item label=" ">
-              {{ item.labourDetailHours }}
+              {{ item.labourDetail.labourHours }}
             </el-form-item>
 
             <el-form-item label=" ">
