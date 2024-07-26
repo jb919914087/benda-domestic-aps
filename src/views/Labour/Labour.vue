@@ -72,6 +72,14 @@ export default {
       }
     }
 
+    const addLabourDetail = async (sample) => {
+      const newRow = {
+        mcSeriesModelId: sample.mcSeriesModelId,
+        labourHours: sample.labourHours
+      }
+      tableData.value.push(newRow)
+    }
+
     const submitForm = async (formEl) => {
 
       if (!formEl) return
@@ -116,6 +124,7 @@ export default {
       ruleForm,
       submitForm,
       resetForm,
+      addLabourDetail,
       rules
     }
   },
@@ -200,6 +209,12 @@ export default {
                 inactive-color="#ff4949"
             >
             </el-switch>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="">
+          <template #default="scope">
+            <el-button @click="addLabourDetail(scope.row)">添加</el-button>
           </template>
         </el-table-column>
 
