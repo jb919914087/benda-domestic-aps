@@ -78,7 +78,10 @@ export default {
       if (!formEl) return
       formEl.validate(async (valid) => {
         if (valid) {
-          console.log(ruleForm.value.list)
+          for (const o of ruleForm.value.list) {
+            o.part = null;
+            o.labour = null;
+          }
           const {message} = await updatePartLabours(JSON.stringify(ruleForm.value.list))
           ElMessage.success(message)
           handleClose()
@@ -212,11 +215,11 @@ export default {
             </el-form-item>
 
             <el-form-item label=" ">
-              {{ item.labourDetail?item.labourDetail.position:"" }}
+              {{ item.labourDetail ? item.labourDetail.position : "" }}
             </el-form-item>
 
             <el-form-item label=" ">
-              {{ item.labourDetail?item.labourDetail.labourHours:"" }}
+              {{ item.labourDetail ? item.labourDetail.labourHours : "" }}
             </el-form-item>
 
             <el-form-item label=" ">
