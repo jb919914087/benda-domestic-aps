@@ -212,11 +212,11 @@ export default {
             </el-form-item>
 
             <el-form-item label=" ">
-              {{ item.labourDetail.position }}
+              {{ item.labourDetail?item.labourDetail.position:"" }}
             </el-form-item>
 
             <el-form-item label=" ">
-              {{ item.labourDetail.labourHours }}
+              {{ item.labourDetail?item.labourDetail.labourHours:"" }}
             </el-form-item>
 
             <el-form-item label=" ">
