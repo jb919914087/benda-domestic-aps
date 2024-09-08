@@ -41,6 +41,7 @@ defineExpose({
           <span style="" v-else>{{ scope.row.shippedQuantity || 0 }}/{{ scope.row.quantity }}</span>
         </template>
       </el-table-column>
+      <el-table-column label="备注" prop="remarks"></el-table-column>
     </el-table>
   </div>
 

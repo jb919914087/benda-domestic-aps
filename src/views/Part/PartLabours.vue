@@ -185,11 +185,11 @@ export default {
               <el-input v-model="searchForm.searchKey" placeholder="工时名称" style="width: 200px;"/>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryLabour)">筛选</el-button>
+              <el-button type="primary" icon="search" @click="search">筛选</el-button>
             </el-form-item>
           </el-form>
         </div>
-        <div class="tablebar" v-if="has(p.pageQueryLabour)">
+        <div class="tablebar">
           <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
             <el-table-column type="selection" width="55" align="center"/>
             <el-table-column label="工时名称" prop="labourName"></el-table-column>
@@ -197,7 +197,7 @@ export default {
             <el-table-column label="工时标记" prop="position"></el-table-column>
           </el-table>
         </div>
-        <div class="paging" v-if="has(p.pageQueryLabour)">
+        <div class="paging">
           <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                          :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                          :total="paging.total"

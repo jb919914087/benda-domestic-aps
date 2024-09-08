@@ -198,6 +198,9 @@ onMounted(() => {
             end-placeholder="结束时间"
         />
       </el-form-item>
+      <el-form-item label="配件" prop="vin">
+        <el-input v-model="searchForm.partSearchKey" placeholder="编号，名称" style="width: 270px;"/>
+      </el-form-item>
       <br>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryCo)">筛选</el-button>
