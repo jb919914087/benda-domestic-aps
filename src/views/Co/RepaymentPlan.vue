@@ -52,9 +52,9 @@ export default {
         // {id: 3, name: "平台承担工时费"},
       ]
 
-      if (ruleForm.value.vin.sellingStoreId) {
+      if (ruleForm.value.vin && ruleForm.value.vin.sellingStoreId) {
         repaymentPlans.value.push({id: 1, name: "门店承担工时费"})
-      } else if (ruleForm.value.vin.sellingDistributorId) {
+      } else if (ruleForm.value.vin && ruleForm.value.vin.sellingDistributorId) {
         repaymentPlans.value.push({id: 0, name: "继续联系门店交付车辆"},)
         repaymentPlans.value.push({id: 2, name: "经销商承担工时费"})
         repaymentPlans.value.push({id: 3, name: "平台承担工时费"})
