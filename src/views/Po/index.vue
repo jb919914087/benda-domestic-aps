@@ -50,6 +50,10 @@ const admin = ref(false)
 const poDelivery2Ref = ref()
 const accTypes = ref([])
 const accTypeMap = {}
+// 运费方式
+const logisticsWayMap = ref({
+  0: "普通到付", 1: "包邮", 2: "顺丰加急到付"
+})
 
 const initData = async () => {
   admin.value = isAdmin()
@@ -258,8 +262,15 @@ onUnmounted(() => {
         <el-input v-model="searchForm.searchKey" placeholder="采购单号/配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
       <el-form-item label="采购门店" prop="shopId" v-if="admin">
-        <el-select ref="selectShop" v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search"  @input="selectHandleInput">
+        <el-select ref="selectShop" v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search" @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="物流方式" prop="logisticsWay" v-if="admin">
+        <el-select v-model="searchForm.logisticsWay" placeholder="选择" clearable filterable @change="search" @input="selectHandleInput">
+          <el-option label="普通到付" value="0"/>
+          <el-option label="包邮" value="1"/>
+          <el-option label="顺丰加急到付" value="2"/>
         </el-select>
       </el-form-item>
       <el-form-item label="提交时间" prop="orderTime">
@@ -308,7 +319,7 @@ onUnmounted(() => {
       <el-table-column label="采购金额" prop="orderAmount"></el-table-column>
       <el-table-column label="扣款账户">
         <template #default="scope">
-          {{ accTypeMap[scope.row.accTypeId ] ? accTypeMap[scope.row.accTypeId ].name : "" }}
+          {{ accTypeMap[scope.row.accTypeId] ? accTypeMap[scope.row.accTypeId].name : "" }}
         </template>
       </el-table-column>
       <el-table-column label="发货进度">
@@ -325,6 +336,11 @@ onUnmounted(() => {
         <template #default="scope">
           <span style="color: red" v-if="[2,3].includes(scope.row.status)">{{ statusMap[scope.row.status] }}</span>
           <span style="" v-else>{{ statusMap[scope.row.status] }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="物流方式" prop="status">
+        <template #default="scope">
+          <span>{{ logisticsWayMap[scope.row.logisticsWay] }}</span>
         </template>
       </el-table-column>
       <el-table-column label="备注" prop="remarks" v-if="false"></el-table-column>
