@@ -260,6 +260,16 @@ export default {
           </el-form-item>
           <div class="unit">&nbsp;元</div>
         </div>
+        <div class="line">
+          <el-form-item label="折扣单价:" prop="discountUnitPrice">
+            <el-input v-model="ruleForm.discountUnitPrice" placeholder="请输入"/>
+          </el-form-item>
+          <div class="unit">&nbsp;元&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
+<!--          <el-form-item label="&nbsp;&nbsp;&nbsp;零售价:" prop="retailPriceCny">
+            <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入"/>
+          </el-form-item>
+          <div class="unit">&nbsp;元</div>-->
+        </div>
 
         <div class="line">
           <el-form-item label="最小采购量:" prop="purchasePriceCny">
