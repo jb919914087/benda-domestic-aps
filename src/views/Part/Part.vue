@@ -42,6 +42,10 @@ export default {
         {required: true, message: '请填写采购单价', trigger: 'change'},
         {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
       ],
+      discountUnitPrice: [
+        {required: true, message: '请填写折扣单价', trigger: 'change'},
+        {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
+      ],
       minPurchaseQuantity: [
         {required: true, message: '请填写最小采购量', trigger: 'change'},
         {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
