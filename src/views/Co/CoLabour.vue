@@ -35,6 +35,11 @@ defineExpose({
       <el-table-column label="工时单价" prop="unitPrice"></el-table-column>
       <el-table-column label="标准工时" prop="labourHours"></el-table-column>
       <el-table-column label="工时费" prop="labourCost"></el-table-column>
+      <el-table-column label="类型">
+        <template #default="scope">
+          <span>{{ scope.row.labourType === 1 ? "更换" : (scope.row.labourType === 2 ? "维修" : (scope.row.labourType === 3 ? "其他" : "")) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="工时承担方">
         <template #default="scope">
           {{ scope.row.undertaker === 1 ? "平台" : (scope.row.undertaker === 2 ? "门店" : "")}}

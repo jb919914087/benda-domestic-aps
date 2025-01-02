@@ -74,7 +74,7 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="选择工时" width="600px"
+  <el-dialog v-model="showDialog" title="选择工时" width="800px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
@@ -83,6 +83,13 @@ export default {
       <el-form ref="searchRef" :inline="true" :model="searchForm">
         <el-form-item label="" prop="searchKey">
           <el-input v-model="searchForm.searchKey" placeholder="工时名称"/>
+        </el-form-item>
+        <el-form-item label="类型" prop="type">
+          <el-select v-model="searchForm.type" placeholder="请选择">
+            <el-option label="更换" :value="1"/>
+            <el-option label="维修" :value="2"/>
+            <el-option label="其他" :value="3"/>
+          </el-select>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" icon="search" @click="search">搜索</el-button>
@@ -100,7 +107,11 @@ export default {
             </div>
           </template>
         </el-table-column>
-
+        <el-table-column label="类型">
+          <template #default="scope">
+            <span>{{ scope.row.labour.type === 1 ? "更换" : (scope.row.labour.type === 2 ? "维修" : (scope.row.labour.type === 3 ? "其他" : "")) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="配件位置">
           <template #default="scope">
             <div>

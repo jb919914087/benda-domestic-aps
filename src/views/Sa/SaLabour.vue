@@ -120,7 +120,11 @@ onMounted(() => {
           </div>
         </template>
       </el-table-column>
-
+      <el-table-column label="类型">
+        <template #default="scope">
+          <span>{{ scope.row.labour.type === 1 ? "更换" : (scope.row.labour.type === 2 ? "维修" : (scope.row.labour.type === 3 ? "其他" : "")) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="标准工时">
         <template #default="scope">
           <div>

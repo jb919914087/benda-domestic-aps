@@ -98,6 +98,13 @@ onMounted(() => {
           <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
         </el-select>
       </el-form-item>
+      <el-form-item label="类型" prop="type">
+        <el-select v-model="searchForm.type" placeholder="请选择">
+          <el-option label="更换" :value="1"/>
+          <el-option label="维修" :value="2"/>
+          <el-option label="其他" :value="3"/>
+        </el-select>
+      </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search"  v-if="has(p.pageQueryLabour)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryLabour)">重置</el-button>
@@ -119,6 +126,11 @@ onMounted(() => {
       <el-table-column label="标准工时单价">
         <template #default="scope">
           <span>{{ scope.row.price }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="类型">
+        <template #default="scope">
+          <span>{{ scope.row.type === 1 ? "更换" : (scope.row.type === 2 ? "维修" : (scope.row.type === 3 ? "其他" : "")) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态">

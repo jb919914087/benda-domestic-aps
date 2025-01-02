@@ -28,6 +28,9 @@ export default {
       price: [
         {required: true, message: '请填写配件工时单价', trigger: 'change'},
         {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
+      ],
+      type: [
+        {required: true, message: '请选择类型', trigger: 'change'}
       ]
     })
 
@@ -133,7 +136,7 @@ export default {
 <template>
   <el-dialog v-model="showDialog"
              :title="ruleForm.id ? '编辑工时':'创建工时'"
-             width="900px"
+             width="1200px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
@@ -150,6 +153,13 @@ export default {
             <el-select v-model="ruleForm.defaultUndertaker" placeholder="请选择">
               <el-option label="平台" :value="1"/>
               <el-option label="门店" :value="2"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="类型" prop="type">
+            <el-select v-model="ruleForm.type" placeholder="请选择">
+              <el-option label="更换" :value="1"/>
+              <el-option label="维修" :value="2"/>
+              <el-option label="其他" :value="3"/>
             </el-select>
           </el-form-item>
           <div class="unit">元&nbsp;&nbsp;&nbsp;</div>
