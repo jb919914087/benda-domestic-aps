@@ -62,12 +62,23 @@ export const routes = [
         component: Layout,
         meta: {title: '售后管理', icon: 'Menu'},
         children: [
+
             {
                 path: 'labour',
                 name: 'labour',
                 component: () => import('../views/Labour/index.vue'),
                 meta: {title: '工时配置', icon: 'Help'}
-            }, {
+            },{
+                path: 'carWarn',
+                name: 'carWarn',
+                component: () => import('../views/CarWarn/index.vue'),
+                meta: {title: '车辆提醒查询', icon: 'Help'}
+            },{
+                path: 'carWarnSet',
+                name: 'carWarnSet',
+                component: () => import('../views/CarWarnSet/index.vue'),
+                meta: {title: '车辆提醒设置', icon: 'Help'}
+            },{
                 path: 'sa',
                 name: 'sa',
                 component: () => import('../views/Sa/index.vue'),
