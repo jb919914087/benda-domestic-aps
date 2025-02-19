@@ -79,6 +79,11 @@ export const routes = [
                 component: () => import('../views/CarWarnSet/index.vue'),
                 meta: {title: '车辆提醒设置', icon: 'Help'}
             },{
+                path: 'MaintenanceOrder',
+                name: 'MaintenanceOrder',
+                component: () => import('../views/MaintenanceOrder/index.vue'),
+                meta: {title: '维保订单', icon: 'Help'}
+            },{
                 path: 'sa',
                 name: 'sa',
                 component: () => import('../views/Sa/index.vue'),
