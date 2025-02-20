@@ -79,10 +79,20 @@ export const routes = [
                 component: () => import('../views/CarWarnSet/index.vue'),
                 meta: {title: '车辆提醒设置', icon: 'Help'}
             },{
-                path: 'MaintenanceOrder',
-                name: 'MaintenanceOrder',
+                path: 'maintenanceOrder',
+                name: 'maintenanceOrder',
                 component: () => import('../views/MaintenanceOrder/index.vue'),
                 meta: {title: '维保订单', icon: 'Help'}
+            },{
+                path: 'maintenanceDetailServed',
+                name: 'maintenanceDetailServed',
+                component: () => import('../views/MaintenanceOrder/MaintenanceDetailServed.vue'),
+                meta: {title: '维保详情已服务', icon: 'Help'}
+            },{
+                path: 'maintenanceDetailNoServed',
+                name: 'maintenanceDetailNoServed',
+                component: () => import('../views/MaintenanceOrder/MaintenanceDetailNoServed.vue'),
+                meta: {title: '保详情待服务', icon: 'Help'}
             },{
                 path: 'sa',
                 name: 'sa',
