@@ -14,3 +14,11 @@ export const updateMrConfig = async (data) => {
         data:data,
     })
 }
+
+export const pageQueryMrNotify = async (params) => {
+    return await request({
+        url: "/mr/pageQueryMrNotify",
+        method: "get",
+        params,
+    })
+}

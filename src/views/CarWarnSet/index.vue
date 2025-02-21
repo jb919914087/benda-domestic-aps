@@ -92,7 +92,6 @@ initData();
 //搜索
 const getList = async () => {
   const params = {...searchForm}
-  console.log(params);
   // 接口请求
   const {curPage, pageSize} = paging
   const {data} = await pageQueryMrConfig({
