@@ -1,70 +1,150 @@
 <script setup>
 
 import {reactive, ref} from "vue";
+import {listShop} from "@/api/dict";
+import {parseTime} from "@/utils";
+import {pageQueryMo, pageSumMo} from "@/api/mo";
+
 const searchForm = reactive({})
 const paging = reactive({
   curPage: 1,
   pageSize: 10,
   total: 0
 })
-const pageSum = ref({"-100": 0, "-2": 0, "-1": 0, "1": 0, "2": 0, "3": 0, "4": 0})
-const currentStatus = ref("-100")
+const tableData = ref([])
+const pageSum = ref({"-100": 0, "-1": 0, "0": 0, "1": 0})
+const currentStatus = ref("-1")
+const shops = ref([])
+const initData = async () => {
+  shops.value = (await listShop()).data
+}
+initData();
+
+
+const getParams = (paging) => {
+  const params = {...searchForm}
+  if (params.orderTime && params.orderTime.length > 1) {
+    params.beginReserveTime = parseTime(params.orderTime[0])
+    params.endReserveTime = parseTime(params.orderTime[1])
+    params.orderTime = undefined
+  }
+  if (paging) {
+    params.curPage = paging.curPage
+    params.pageSize = paging.pageSize
+  }
+  return params
+}
+
+const getSum = async () => {
+  const params = getParams()
+  const {data} = await pageSumMo(params)
+  pageSum.value = {"-100": 0, "-1": 0, "0": 0, "1": 0}
+  if (data) {
+    for (const m of data) {
+      if (isNaN(m.sum)) continue
+      pageSum.value[m.status] = m.sum
+      pageSum.value["-100"] += m.sum
+    }
+  }
+}
+
+//状态（-1:已取消,0:待服务,1:已服务）
+
+
+const getList = async () => {
+  const params = getParams(paging)
+  const {data} = await pageQueryMo(params)
+  tableData.value = data.list || []
+  paging.total = +data.total || 0
+
+}
+const search = async () => {
+  paging.curPage = 1
+  await getList()
+  await getSum()
+}
+
+
 const selectStatus = async (status) => {
   currentStatus.value = status
-
+  searchForm.status = null
+  await getSum()
+  paging.curPage = 1
+  if (status === -100) {
+    searchForm.status = null
+  } else {
+    searchForm.status = status
+  }
+  await getList()
 }
 
 </script>
 <template>
-  <div class="searchbar" >
-    <el-form ref="searchRef" :inline="true" :model="searchForm">
+  <div class="searchbar">
+    <el-form :inline="true" :model="searchForm">
       <el-form-item label="" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="服务单号/车架号/用户手机号 " />
+        <el-input v-model="searchForm.searchKey" placeholder="服务单号/车架号/用户手机号 "/>
       </el-form-item>
-      <el-form-item label="项目" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+      <el-form-item label="项目">
+        <el-select v-model="searchForm.orderType" placeholder="" clearable filterable>
+          <el-option label="保养" value="by"/>
+          <el-option label="维修" value="wx"/>
         </el-select>
       </el-form-item>
-        <el-form-item label="服务门店" prop="mcSeriesModelId">
-          <el-select v-model="searchForm.mcSeriesModelId" placeholder="" clearable filterable>
-            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-          </el-select>
-        </el-form-item>
-      <el-form-item label="来源" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+      <el-form-item label="服务门店">
+        <el-select v-model="searchForm.storeId" placeholder="" clearable filterable>
+          <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="评价" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+      <el-form-item label="来源">
+        <el-select v-model="searchForm.orderSource" placeholder="" clearable filterable>
+          <el-option label="APP" value="app"/>
+          <el-option label="线下门店" value="store"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="创建时间" prop="mcSeriesModelId">
+      <el-form-item label="评价">
         <el-select v-model="searchForm.mcSeriesModelId" placeholder="" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="预约时间" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="" clearable filterable>
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+          <el-option label="-1" value="未评论"/>
+          <el-option label="0" value="已评论"/>
         </el-select>
       </el-form-item>
 
+      <el-form-item label="预约时间">
+        <el-date-picker
+            v-model="searchForm.orderTime"
+            type="datetimerange"
+            range-separator="-"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+        />
+      </el-form-item>
+
       <el-form-item>
-        <el-button type="primary" icon="search" >搜索</el-button>
+        <el-button type="primary" icon="search" @click="search">搜索</el-button>
+        <el-button type="primary">导出</el-button>
       </el-form-item>
     </el-form>
   </div>
-  <div class="toolbar" >
+  <div class="toolbar">
     <el-form>
       <el-form-item label="">
         <el-button-group>
-          <el-button :type="currentStatus === '-100'?'primary':''" @click="selectStatus('-100')">全部（{{ pageSum["-100"] }}）</el-button>
-          <el-button :type="currentStatus === '4'?'primary':''" @click="selectStatus('4')">待服务（{{ pageSum["4"] }}）</el-button>
-          <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">已完成（{{ pageSum["1"] }}）</el-button>
-          <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus('0')">已取消（{{ pageSum["0"] }}）</el-button>
+          <el-button :type="currentStatus === '-100'?'primary':''" @click="selectStatus(-100)">全部（{{
+              pageSum["-100"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus(0)">待服务（{{
+              pageSum["0"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus(1)">已完成（{{
+              pageSum["1"]
+            }}）
+          </el-button>
+          <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus(-1)">已取消（{{
+              pageSum["-1"]
+            }}）
+          </el-button>
 
         </el-button-group>
       </el-form-item>
@@ -76,71 +156,70 @@ const selectStatus = async (status) => {
       <el-table-column label="服务单号">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.orderNumber }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="项目">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.orderType == 'by'?"保养":"维修" }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="预约时间">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.reserveTime }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="用户">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.userName }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="车辆">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.vin }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="服务门店">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.storeId +scope.row.storeName}}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="来源">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.orderSource == "app"?"APP":"线下门店" }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="评价">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.orderSource == -1?"未评价":"已评价" }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="状态">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.status == -1?"已取消" : scope.row.status == 0?"待服务": scope.row.status == 1 ? "已完成":"" }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <div>
-            <span>111</span>
-          </div>
+          <el-button style="margin: 2px" size="small" @click="">详情</el-button>
+          <el-button style="margin: 2px" size="small" @click="">取消</el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -153,7 +232,7 @@ const selectStatus = async (status) => {
   </div>
 </template>
 <style lang="less" scoped>
-.footdialog{
+.footdialog {
   display: flex;
   justify-content: center;
 }
