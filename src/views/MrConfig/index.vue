@@ -46,7 +46,7 @@ const rules = reactive({
   ],
 })
 
-const add = async(formEl) => {
+const add = async (formEl) => {
   if (!formEl) return
   formEl.validate(async (valid) => {
     if (valid) {
@@ -61,7 +61,7 @@ const add = async(formEl) => {
 //编辑
 const editConfig = (m) => {
   dialogFormVisible.value = true
-  ruleForm.value=m;
+  ruleForm.value = m;
 }
 
 
@@ -96,7 +96,7 @@ const getList = async () => {
   const {curPage, pageSize} = paging
   const {data} = await pageQueryMrConfig({
     ...params,
-    order:"created_time desc",
+    order: "created_time desc",
     curPage,
     pageSize
   })
@@ -116,7 +116,7 @@ const search = () => {
   paging.curPage = 1
   getList()
 }
-
+search()
 </script>
 <template>
   <el-dialog v-model="dialogFormVisible" title="添加预警" width="500">
@@ -222,8 +222,8 @@ const search = () => {
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-            <el-button size="small" @click="editConfig(scope.row)">编辑</el-button>
-            <el-button size="small" @click="delConfig(scope.row)">删除</el-button>
+          <el-button size="small" @click="editConfig(scope.row)">编辑</el-button>
+          <el-button size="small" @click="delConfig(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>

@@ -57,6 +57,9 @@ const search = () => {
   paging.curPage = 1
   getList()
 }
+
+search()
+
 </script>
 <template>
   <div class="searchbar" >
