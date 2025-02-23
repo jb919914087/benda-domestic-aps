@@ -62,38 +62,34 @@ export const routes = [
         component: Layout,
         meta: {title: '售后管理', icon: 'Menu'},
         children: [
-
+            {
+                path: 'mrNotify',
+                name: 'mrNotify',
+                component: () => import('../views/MrNotify/index.vue'),
+                meta: {title: '维保提醒', icon: 'Help'}
+            }, {
+                path: 'mrConfig',
+                name: 'mrConfig',
+                component: () => import('../views/MrConfig/index.vue'),
+                meta: {title: '维保设置', icon: 'Help'}
+            }, {
+                path: 'mo',
+                name: 'mo',
+                component: () => import('../views/Mo/index.vue'),
+                meta: {title: '维保订单', icon: 'Help'}
+            }, {
+                path: 'detailMo',
+                name: 'detailMo',
+                component: () => import('../views/Mo/Mo.vue'),
+                hidden: true,
+                meta: {title: '维保详情已服务', icon: 'Help'}
+            },
             {
                 path: 'labour',
                 name: 'labour',
                 component: () => import('../views/Labour/index.vue'),
                 meta: {title: '工时配置', icon: 'Help'}
-            },{
-                path: 'carWarn',
-                name: 'carWarn',
-                component: () => import('../views/CarWarn/index.vue'),
-                meta: {title: '车辆提醒查询', icon: 'Help'}
-            },{
-                path: 'carWarnSet',
-                name: 'carWarnSet',
-                component: () => import('../views/CarWarnSet/index.vue'),
-                meta: {title: '车辆提醒设置', icon: 'Help'}
-            },{
-                path: 'maintenanceOrder',
-                name: 'maintenanceOrder',
-                component: () => import('../views/MaintenanceOrder/index.vue'),
-                meta: {title: '维保订单', icon: 'Help'}
-            },{
-                path: 'maintenanceDetailServed',
-                name: 'maintenanceDetailServed',
-                component: () => import('../views/MaintenanceOrder/MaintenanceDetailServed.vue'),
-                meta: {title: '维保详情已服务', icon: 'Help'}
-            },{
-                path: 'maintenanceDetailNoServed',
-                name: 'maintenanceDetailNoServed',
-                component: () => import('../views/MaintenanceOrder/MaintenanceDetailNoServed.vue'),
-                meta: {title: '保详情待服务', icon: 'Help'}
-            },{
+            }, {
                 path: 'sa',
                 name: 'sa',
                 component: () => import('../views/Sa/index.vue'),
