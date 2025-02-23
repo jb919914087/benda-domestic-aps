@@ -13,7 +13,7 @@ const paging = reactive({
 })
 const tableData = ref([])
 const pageSum = ref({"-100": 0, "-1": 0, "0": 0, "1": 0})
-const currentStatus = ref("-1")
+const currentStatus = ref("-100")
 const shops = ref([])
 const initData = async () => {
   shops.value = (await listShop()).data
@@ -37,6 +37,7 @@ const getParams = (paging) => {
 
 const getSum = async () => {
   const params = getParams()
+  params.status = null
   const {data} = await pageSumMo(params)
   pageSum.value = {"-100": 0, "-1": 0, "0": 0, "1": 0}
   if (data) {
@@ -48,9 +49,6 @@ const getSum = async () => {
   }
 }
 
-//状态（-1:已取消,0:待服务,1:已服务）
-
-
 const getList = async () => {
   const params = getParams(paging)
   const {data} = await pageQueryMo(params)
@@ -58,16 +56,9 @@ const getList = async () => {
   paging.total = +data.total || 0
 
 }
-const search = async () => {
-  paging.curPage = 1
-  await getList()
-  await getSum()
-}
-
 
 const selectStatus = async (status) => {
   currentStatus.value = status
-  searchForm.status = null
   await getSum()
   paging.curPage = 1
   if (status === -100) {
@@ -77,6 +68,14 @@ const selectStatus = async (status) => {
   }
   await getList()
 }
+
+const search = async () => {
+  paging.curPage = 1
+  await getList()
+  await getSum()
+}
+search()
+
 
 </script>
 <template>
@@ -103,9 +102,9 @@ const selectStatus = async (status) => {
         </el-select>
       </el-form-item>
       <el-form-item label="评价">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="" clearable filterable>
-          <el-option label="-1" value="未评论"/>
-          <el-option label="0" value="已评论"/>
+        <el-select v-model="searchForm.commentScore" placeholder="" clearable filterable>
+          <el-option label="未评论" value="-1"/>
+          <el-option label="已评论" value="0"/>
         </el-select>
       </el-form-item>
 
@@ -153,7 +152,7 @@ const selectStatus = async (status) => {
   <div class="tablebar">
 
     <el-table ref="multipleTableRef" :data="tableData" border>
-      <el-table-column label="服务单号">
+      <el-table-column label="服务单号" width="200">
         <template #default="scope">
           <div>
             <span>{{ scope.row.orderNumber }}</span>
@@ -163,7 +162,7 @@ const selectStatus = async (status) => {
       <el-table-column label="项目">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.orderType == 'by'?"保养":"维修" }}</span>
+            <span>{{ scope.row.orderType == 'by' ? "保养" : "维修" }}</span>
           </div>
         </template>
       </el-table-column>
@@ -191,28 +190,30 @@ const selectStatus = async (status) => {
       <el-table-column label="服务门店">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.storeId +scope.row.storeName}}</span>
+            <span>{{ scope.row.storeId + scope.row.storeName }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="来源">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.orderSource == "app"?"APP":"线下门店" }}</span>
+            <span>{{ scope.row.orderSource == "app" ? "APP" : "线下门店" }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="评价">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.orderSource == -1?"未评价":"已评价" }}</span>
+            <span>{{ scope.row.commentScore == -1 ? "未评价" : "已评价" }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="状态">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.status == -1?"已取消" : scope.row.status == 0?"待服务": scope.row.status == 1 ? "已完成":"" }}</span>
+            <span>{{
+                scope.row.status == -1 ? "已取消" : scope.row.status == 0 ? "待服务" : scope.row.status == 1 ? "已完成" : ""
+              }}</span>
           </div>
         </template>
       </el-table-column>
