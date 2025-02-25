@@ -20,5 +20,14 @@ export const exportMoDetails = async (params) => {
         url: "/mo/exportMoDetails",
         method: "get",
         params,
+        responseType: 'blob'
+    })
+}
+
+export const getMoById = async (params) => {
+    return await request({
+        url: "/mo/getMoById",
+        method: "get",
+        params,
     })
 }

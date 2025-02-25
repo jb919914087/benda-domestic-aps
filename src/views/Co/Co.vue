@@ -55,7 +55,7 @@ const initData = async () => {
   coShipmentRef.value.setTableData(coDtoRef.value.coShipments)
   hisCosRef.value.setTableData(coDtoRef.value.hisCos)
   coOperationLogRef.value.setTableData(coDtoRef.value.coOperationLogs)
-  coImageRef.value.setTableData(JSON.parse(coDtoRef.value.co.imageData))
+  coImageRef.value.setTableData(JSON.parse(coDtoRef.value.co.imageDtaa))
 }
 
 const openEditAble = ( ) => {

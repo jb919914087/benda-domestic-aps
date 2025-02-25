@@ -1,39 +1,55 @@
+<script setup>
+import { ref } from 'vue'
+import {useRoute, useRouter} from "vue-router";
+import {getMoById} from "@/api/mo";
+const activeName = ref('first')
+const router = useRouter()
+const route = useRoute()
+const moDtoRef = ref({mo: {}})
+
+
+const initData = async () => {
+  const moId = route.query.id
+  const moDto =(await getMoById({moId})).data;
+  moDtoRef.value=moDto;
+}
+initData();
+const handleClick = (tab, event) => {
+  console.log(tab, event)
+}
+</script>
 <template>
 
   <div class="elForm" >
     <el-form status-icon class="form">
-      <el-form-item label="下单人：">111</el-form-item>
-      <el-form-item label="下单时间：">2222</el-form-item>
-      <el-form-item label="扣款账户："> 11111</el-form-item>
+      <el-form-item label="服务单号：">{{moDtoRef.mo.orderNumber}}</el-form-item>
+      <el-form-item label="状态：">{{moDtoRef.mo.status == -1 ? "已取消" : moDtoRef.mo.status== 0 ? "待服务" : moDtoRef.mo.status ? "已完成" : ""}}</el-form-item>
+      <el-form-item label="来源："> {{moDtoRef.mo.orderSource}}</el-form-item>
       <el-form-item label=""></el-form-item>
-      <el-form-item label="配件金额：">111</el-form-item>
+      <el-form-item label="车型：">{{moDtoRef.mo.mcSeriesModelName}}</el-form-item>
       <!-- TODO：在和业务讨论 什么时候 放开-->
-      <el-form-item label="运费金额：">111</el-form-item>
-      <el-form-item label="订单金额：">11111</el-form-item>
-      <el-form-item label="备注：" class="remarks">22222222</el-form-item>
+      <el-form-item label="车辆VIN：">{{moDtoRef.mo.vin}}</el-form-item>
+      <el-form-item label="创建时间：">{{moDtoRef.mo.createdTime}}</el-form-item>
+      <el-form-item label="完结时间：">{{moDtoRef.mo.finishTime}}</el-form-item>
     </el-form>
 
   <div class="line"></div>
     <el-form status-icon class="form">
-      <el-form-item label="下单人：">111</el-form-item>
-      <el-form-item label="下单时间：">2222</el-form-item>
-      <el-form-item label="扣款账户："> 11111</el-form-item>
+      <el-form-item label="服务门店：">{{moDtoRef.mo.storeName}}</el-form-item>
+      <el-form-item label="服务项目：">{{moDtoRef.mo.orderType== 'by' ? "保养" : "维修" }}</el-form-item>
+      <el-form-item label="预约时间："> {{moDtoRef.mo.reserveTime}}</el-form-item>
       <el-form-item label=""></el-form-item>
-      <el-form-item label="配件金额：">111</el-form-item>
+      <el-form-item label="联系人："> {{moDtoRef.mo.userName}}</el-form-item>
       <!-- TODO：在和业务讨论 什么时候 放开-->
-      <el-form-item label="运费金额：">111</el-form-item>
-      <el-form-item label="订单金额：">11111</el-form-item>
-      <el-form-item label="备注：" class="remarks">22222222</el-form-item>
+      <el-form-item label="联系方式："> {{moDtoRef.mo.userPhone}}</el-form-item>
+      <el-form-item label="车辆里程："> {{moDtoRef.mo.mileage}}</el-form-item>
     </el-form>
-      <el-text><el-text class="mx-1" type="danger">用户故障描述：</el-text>发动机异响，需要处理</el-text>
+    <el-text><el-text class="mx-1" type="danger">用户故障描述：</el-text>  {{moDtoRef.mo.storeFaultDesc}}</el-text>
     <br/>
     <br/>
       <el-text><el-text class="mx-1" type="danger">用户故障描图片:</el-text></el-text>
     <div>
-      <el-image class="imageposition" style="width: 100px; height: 100px" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg"  />
-      <el-image class="imageposition" style="width: 100px; height: 100px" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg"  />
-      <el-image class="imageposition" style="width: 100px; height: 100px" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg"  />
-      <el-image class="imageposition" style="width: 100px; height: 100px" src="https://fuss10.elemecdn.com/e/5d/4a731a90594a4af544c0c25941171jpeg.jpeg"  />
+      <el-image class="imageposition" style="width: 100px; height: 100px" :src="moDtoRef.mo.imageData"  />
     </div>
 
     <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
@@ -47,13 +63,7 @@
   </div>
 
 </template>
-<script setup>
-import { ref } from 'vue'
-const activeName = ref('first')
-const handleClick = (tab, event) => {
-  console.log(tab, event)
-}
-</script>
+
 <style lang="less" scoped>
 
 .demo-tabs > .el-tabs__content {

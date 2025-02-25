@@ -2,8 +2,12 @@
 
 import {reactive, ref} from "vue";
 import {listShop} from "@/api/dict";
-import {parseTime} from "@/utils";
-import {pageQueryMo, pageSumMo} from "@/api/mo";
+import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
+import {exportMoDetails, pageQueryMo, pageSumMo} from "@/api/mo";
+import {useRoute, useRouter} from "vue-router";
+import {useAppStore} from "@/Stores/App";
+const router = useRouter()
+const route = useRoute()
 
 const searchForm = reactive({})
 const paging = reactive({
@@ -76,7 +80,30 @@ const search = async () => {
 }
 search()
 
+const exportListExcel = async () => {
+  const params = getParams()
+  const res = await exportMoDetails({...params,})
+  exportExcel(res, "维保数据")
+}
 
+const detailPo = (m) => {
+
+  if (useAppStore().indms) {
+    const dmsUrl = "detailMo?id=" + m.id
+    const iframeUrl = "/detailMo?id=" + m.id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({
+    path: "/detailMo",
+    query: {
+      id: m.id
+    }
+  })
+
+
+}
 </script>
 <template>
   <div class="searchbar">
@@ -120,7 +147,7 @@ search()
 
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">搜索</el-button>
-        <el-button type="primary">导出</el-button>
+        <el-button type="primary"  @click="exportListExcel" >导出</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -219,7 +246,7 @@ search()
       </el-table-column>
       <el-table-column label="操作">
         <template #default="scope">
-          <el-button style="margin: 2px" size="small" @click="">详情</el-button>
+          <el-button style="margin: 2px" size="small"  @click="detailPo(scope.row)">详情</el-button>
           <el-button style="margin: 2px" size="small" @click="">取消</el-button>
         </template>
       </el-table-column>
@@ -229,7 +256,7 @@ search()
     <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                    :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                    :total="paging.total"
-                   @current-change="" @size-change=""/>
+                   @current-change="getList" @size-change="getList"/>
   </div>
 </template>
 <style lang="less" scoped>
