@@ -1,0 +1,27 @@
+<script setup>
+import {ref} from "vue";
+
+const tableData = ref([])
+const setTableData = async (data) => {
+  tableData.value = []
+  for (const d of data) {
+    tableData.value.push(d)
+  }
+}
+defineExpose({
+  setTableData
+});
+</script>
+<template>
+  <div class="tablebar">
+    <el-table ref="multipleTableRef" :data="tableData" key="id" border>
+      <el-table-column label="配件编号" prop="partNumber"></el-table-column>
+      <el-table-column label="配件名称" prop="partName"></el-table-column>
+      <el-table-column label="数量" prop="quantity" width="140px">
+        <template #default="scope">
+          {{ scope.row.quantity }}
+        </template>
+      </el-table-column>
+    </el-table>
+  </div>
+</template>
