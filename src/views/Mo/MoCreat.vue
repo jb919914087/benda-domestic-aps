@@ -4,13 +4,25 @@ import {ref} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import QueryPart from "./QueryPart.vue"
 import {getLogisticsAmount} from "@/api/po";
+import {getImageList, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
 const radio1 = ref('by')
 const moDtoRef = ref({mo: {}, moParts: []})
 const router = useRouter()
 const route = useRoute()
 const queryPartRef=ref()
 const dialogFormVisible = ref(false)
+const dialogFormVisibleTx = ref(false)
 const mile=ref();
+const mainImageList = ref([])
+const mainImageRef = ref({});
+
+
+const mainImageUpload = async (params) => {
+  await uploadFile2(params, "PartCategoryMainImage", mainImageList)
+}
+const mainImageRemove = async (file) => {
+  removeFile2(file, mainImageList)
+}
 const initData = async () => {
   const moId = route.query.id
   const moDto = (await getMoById({moId})).data;
@@ -132,13 +144,30 @@ const updateAmount = async () => {
     <br/>
     <el-text>
       <el-text >图片材料（请上传行驶证、里程表图片）：<br/>
-        <el-image></el-image>
+        <el-form-item label="" prop="diagramImageList">
+        <el-upload
+            class="upload-demo"
+            action="action"
+            :limit="5"
+            :auto-upload="false"
+            list-type="picture"
+
+            ref="mainImageRef"
+            :http-request="mainImageUpload"
+            :on-remove="mainImageRemove"
+            :on-preview="previewFile2"
+            :file-list="mainImageList"
+        >
+          <el-button slot="trigger">选取文件</el-button>
+        </el-upload>
+        <el-button style="margin-left: 10px" @click="mainImageRef.submit()">上传</el-button>
+        </el-form-item>
       </el-text>
     </el-text>
     <br/>
     <br/>
     <div style="text-align: center;">
-    <el-button type="primary"  @click="openQueryPart" style="width:100px;">创建</el-button>
+    <el-button type="primary"  @click="dialogFormVisibleTx = true" style="width:100px;">创建</el-button>
     </div>
   </div>
   <QueryPart ref="queryPartRef" @confirmAdd="addParts"></QueryPart>
@@ -153,6 +182,12 @@ const updateAmount = async () => {
         </el-button>
       </div>
     </el-form>
+  </el-dialog>
+  <el-dialog v-model="dialogFormVisibleTx" title="消除提醒" width="500">
+    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
+      <el-table-column type="selection" width="55" align="center"/>
+      <el-table-column label="提醒项目" prop="partName"></el-table-column>
+    </el-table>
   </el-dialog>
 </template>
 
