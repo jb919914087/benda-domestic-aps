@@ -83,6 +83,12 @@ export const routes = [
                 component: () => import('../views/Mo/Mo.vue'),
                 hidden: true,
                 meta: {title: '维保详情已服务', icon: 'Help'}
+            },{
+                path: 'moCreat',
+                name: 'moCreat',
+                component: () => import('../views/Mo/MoCreat.vue'),
+                hidden: true,
+                meta: {title: '维保创建', icon: 'Help'}
             },
             {
                 path: 'labour',

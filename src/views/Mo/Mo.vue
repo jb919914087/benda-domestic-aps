@@ -5,6 +5,9 @@ import {getMoById} from "@/api/mo";
 import MoPart from "@/views/Mo/MoPart.vue";
 import MoImage from "@/views/Mo/MoImage.vue";
 import MoOperationLog from "@/views/Mo/MoOperationLog.vue";
+import {useAppStore} from "@/Stores/App";
+import {postDMSOpenTab} from "@/utils";
+
 
 const activeName = ref('first')
 const router = useRouter()
@@ -28,7 +31,19 @@ const handleClick = (tab, event) => {
   console.log(tab, event)
 }
 const deal = (id) => {
-  console.log(id)
+  if (useAppStore().indms) {
+    const dmsUrl = "moCreat?id=" + id
+    const iframeUrl = "/moCreat?id=" + id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({
+    path: "/moCreat",
+    query: {
+      id: id
+    }
+  })
 }
 </script>
 <template>
