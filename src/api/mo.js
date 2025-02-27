@@ -38,3 +38,10 @@ export const getLastMileage = async (params) => {
         params,
     })
 }
+export const cancel = async (data) => {
+    return await request({
+        url: "/mo/cancelMos",
+        method: "post",
+        data
+    })
+}

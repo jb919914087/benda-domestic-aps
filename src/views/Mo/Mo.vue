@@ -16,11 +16,10 @@ const moDtoRef = ref({mo: {}})
 const moPartRef = ref()
 const moImageRef = ref()
 const storeMoImageRef = ref()
-const moOperationLogRef=ref()
+const moOperationLogRef = ref()
 const initData = async () => {
   const moId = route.query.id
-  const moDto = (await getMoById({moId})).data;
-  moDtoRef.value = moDto;
+  moDtoRef.value = (await getMoById({moId})).data;
   moPartRef.value.setTableData(moDtoRef.value.moParts)
   moImageRef.value.setTableData(JSON.parse(moDtoRef.value.mo.imageData))
   storeMoImageRef.value.setTableData(JSON.parse(moDtoRef.value.mo.storeImageData))
@@ -52,12 +51,13 @@ const deal = (id) => {
     <el-form status-icon class="form">
       <el-form-item label="服务单号：">{{ moDtoRef.mo.orderNumber }}</el-form-item>
       <el-form-item label="状态：">
-        {{ moDtoRef.mo.status == -1 ? "已取消" : moDtoRef.mo.status == 0 ? "待服务" : moDtoRef.mo.status ? "已完成" : "" }}
+        {{
+          moDtoRef.mo.status == -1 ? "已取消" : moDtoRef.mo.status == 0 ? "待服务" : moDtoRef.mo.status ? "已完成" : ""
+        }}
       </el-form-item>
       <el-form-item label="来源："> {{ moDtoRef.mo.orderSource }}</el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
-      <!-- TODO：在和业务讨论 什么时候 放开-->
       <el-form-item label="车辆VIN：">{{ moDtoRef.mo.vin }}</el-form-item>
       <el-form-item label="创建时间：">{{ moDtoRef.mo.createdTime }}</el-form-item>
       <el-form-item label="完结时间：">{{ moDtoRef.mo.finishTime }}</el-form-item>
@@ -66,30 +66,27 @@ const deal = (id) => {
     <div class="line"></div>
     <el-form status-icon class="form">
       <el-form-item label="服务门店：">{{ moDtoRef.mo.storeName }}</el-form-item>
-      <el-form-item label="服务项目：">{{ moDtoRef.mo.orderType == 'by' ? "保养" : "维修" }}</el-form-item>
+      <el-form-item label="服务项目：">{{ moDtoRef.mo.orderType === 'by' ? "保养" : "维修" }}</el-form-item>
       <el-form-item label="预约时间："> {{ moDtoRef.mo.reserveTime }}</el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="联系人："> {{ moDtoRef.mo.userName }}</el-form-item>
-      <!-- TODO：在和业务讨论 什么时候 放开-->
       <el-form-item label="联系方式："> {{ moDtoRef.mo.userPhone }}</el-form-item>
       <el-form-item label="车辆里程："> {{ moDtoRef.mo.mileage }}</el-form-item>
     </el-form>
-    <el-text>
-      <el-text class="mx-1" type="danger">用户故障描述：</el-text>
-      {{ moDtoRef.mo.storeFaultDesc }}
-    </el-text>
-    <br/>
-    <br/>
-    <el-text>
-      <el-text class="mx-1" type="danger">用户故障描图片:</el-text>
-    </el-text>
-    <div>
-      <MoImage ref="moImageRef"></MoImage>
-    </div>
-    <el-button type="primary" @click="deal(moDtoRef.mo.id); ">
-      立即处理
-    </el-button>
-    <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick">
+
+    <el-form status-icon>
+      <el-form-item label="用户故障描述：">{{ moDtoRef.mo.storeFaultDesc }}</el-form-item>
+      <el-form-item label="用户故障描图片：">
+        <MoImage ref="moImageRef"></MoImage>
+      </el-form-item>
+    </el-form>
+    <el-form status-icon>
+      <el-form-item>
+        <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
+      </el-form-item>
+    </el-form>
+
+    <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick" v-if="moDtoRef.mo.status === 1">
       <el-tab-pane label="维修方案" name="first">
         <el-text>门店故障描述：{{ moDtoRef.mo.storeFaultDesc }}</el-text>
         <br/>

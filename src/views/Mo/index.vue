@@ -6,6 +6,8 @@ import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
 import {exportMoDetails, pageQueryMo, pageSumMo} from "@/api/mo";
 import {useRoute, useRouter} from "vue-router";
 import {useAppStore} from "@/Stores/App";
+import {cancel} from "@/api/mo";
+
 const router = useRouter()
 const route = useRoute()
 
@@ -86,7 +88,7 @@ const exportListExcel = async () => {
   exportExcel(res, "维保数据")
 }
 
-const detailPo = (m) => {
+const detailMo = (m) => {
 
   if (useAppStore().indms) {
     const dmsUrl = "detailMo?id=" + m.id
@@ -102,8 +104,43 @@ const detailPo = (m) => {
     }
   })
 
+}
+const createMo = (m) => {
+
+  if (useAppStore().indms) {
+    const dmsUrl = "moCreat?id=" + id
+    const iframeUrl = "/moCreat?id=" + id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({
+    path: "/moCreat",
+    query: {
+      id: id
+    }
+  })
 
 }
+
+const cancelMo = (m, fource) => {
+  ElMessageBox.prompt(
+      '输入取消原因',
+      '确定要取消吗？',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async (res) => {
+    await cancel({moId: m.id, remarks: res.value, fource})
+    await getList()
+    await getSum()
+  }).catch(async () => {
+  })
+}
+
+
 </script>
 <template>
   <div class="searchbar">
@@ -147,7 +184,8 @@ const detailPo = (m) => {
 
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">搜索</el-button>
-        <el-button type="primary"  @click="exportListExcel" >导出</el-button>
+        <el-button type="primary" @click="exportListExcel">导出</el-button>
+        <el-button type="primary" @click="createMo">创建</el-button>
       </el-form-item>
     </el-form>
   </div>
@@ -155,23 +193,18 @@ const detailPo = (m) => {
     <el-form>
       <el-form-item label="">
         <el-button-group>
-          <el-button :type="currentStatus === '-100'?'primary':''" @click="selectStatus(-100)">全部（{{
-              pageSum["-100"]
-            }}）
+          <el-button :type="currentStatus === '-100'?'primary':''" @click="selectStatus(-100)">
+            全部（{{ pageSum["-100"] }}）
           </el-button>
-          <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus(0)">待服务（{{
-              pageSum["0"]
-            }}）
+          <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus(0)">
+            待服务（{{ pageSum["0"] }}）
           </el-button>
-          <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus(1)">已完成（{{
-              pageSum["1"]
-            }}）
+          <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus(1)">
+            已完成（{{ pageSum["1"] }}）
           </el-button>
-          <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus(-1)">已取消（{{
-              pageSum["-1"]
-            }}）
+          <el-button :type="currentStatus === '-1'?'primary':''" @click="selectStatus(-1)">
+            已取消（{{ pageSum["-1"] }}）
           </el-button>
-
         </el-button-group>
       </el-form-item>
     </el-form>
@@ -244,10 +277,13 @@ const detailPo = (m) => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="操作">
+      <el-table-column label="操作" width="250px">
         <template #default="scope">
-          <el-button style="margin: 2px" size="small"  @click="detailPo(scope.row)">详情</el-button>
-          <el-button style="margin: 2px" size="small" @click="">取消</el-button>
+          <el-button style="margin: 2px" size="small" @click="detailMo(scope.row)">详情</el-button>
+          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,false)" v-if="scope.row.status === 0">
+            取消</el-button>
+          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,true)" v-if="scope.row.status === 1">
+            强制取消</el-button>
         </template>
       </el-table-column>
     </el-table>
