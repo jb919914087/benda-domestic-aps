@@ -1,10 +1,10 @@
 <script setup>
-import {getMoById} from "@/api/mo";
+import {getLastMileage} from "@/api/mo";
 import {ref} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import QueryPart from "./QueryPart.vue"
-import {getLogisticsAmount} from "@/api/po";
-import {getImageList, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
+import {previewFile2, removeFile2, uploadFile2} from "@/api/file";
+import {pageQueryVin} from "@/api/vin";
 const radio1 = ref('by')
 const moDtoRef = ref({mo: {}, moParts: []})
 const router = useRouter()
@@ -15,7 +15,7 @@ const dialogFormVisibleTx = ref(false)
 const mile=ref();
 const mainImageList = ref([])
 const mainImageRef = ref({});
-
+const searchKey=ref('');
 
 const mainImageUpload = async (params) => {
   await uploadFile2(params, "PartCategoryMainImage", mainImageList)
@@ -25,10 +25,23 @@ const mainImageRemove = async (file) => {
 }
 const initData = async () => {
   const moId = route.query.id
-  const moDto = (await getMoById({moId})).data;
-  moDtoRef.value = moDto;
+  //const moDto = (await getMoById({moId})).data;
+  const params = {}
+  params.searchKey=searchKey.value;
+  const {data}=await pageQueryVin(params)
+  const list=data.list || []
+
+  if(list && list.length>0) {
+    const vinDto=list[0];
+    moDtoRef.value.mo.vin=vinDto.vin;
+    moDtoRef.value.mo.mcSeriesModelName= vinDto.motorName;
+    moDtoRef.value.mo.userName=vinDto.ownerName;
+    moDtoRef.value.mo.userPhon=vinDto.ownerPhone;
+    moDtoRef.value.mo.storeName=vinDto.sellingStoreName;
+
+  }
 }
-initData();
+//initData();
 const openQueryPart = async () => {
   queryPartRef.value.initData()
 }
@@ -44,33 +57,24 @@ const addParts = async (parts) => {
       moDtoRef.value.moParts.push(part)
     }
   }
-  await updateAmount()
+
 }
-const updateAmount = async () => {
 
-  moDtoRef.value.partAmount = 0
-  for (let part of moDtoRef.value.moParts) {
-    if (!part.quantity || !part.amount) {
-      part.quantity = 1
+const saveMile=async()=>{
+  const params ={vin:moDtoRef.value.mo.vin};
+  const {data} = await getLastMileage(params)
+    if(mile.value<data){
+      console.log("里程不能未空,不能小于上次里程");
+    }else{
+      moDtoRef.value.mo.mileage=mile.value;
     }
-    // part.unitPrice = part.purchasePriceCny
-    // part.unitWeight = part.weight
-    // part.amount = part.quantity * part.purchasePriceCny
-    moDtoRef.value.moParts += part.amount
-  }
-
-  // const {data} = await getLogisticsAmount(poRef.value);
-  // poRef.value.logisticsAmount = data.amount
-  // poRef.value.freeShippingLacksAmount = data.freeShippingLacksAmount
-  // poRef.value.orderAmount = poRef.value.partAmount + poRef.value.logisticsAmount
-
 }
 </script>
 <template>
   <div class="elForm">
   <el-form status-icon >
     <el-form-item label="" prop="searchKey">
-      <el-input v-model="searchKey" placeholder=" " style="width:400px;"/>&nbsp;&nbsp;&nbsp;&nbsp;<el-button type="primary" icon="search" @click="">搜索</el-button>
+      <el-input v-model="searchKey" placeholder="车架号"  style="width:400px;"/>&nbsp;&nbsp;&nbsp;&nbsp;<el-button type="primary" icon="search" @click="initData">搜索</el-button>
     </el-form-item>
   </el-form>
 
@@ -92,7 +96,7 @@ const updateAmount = async () => {
         <el-radio value="wx" >维修</el-radio>
       </el-radio-group>
     </el-form-item>
-    <el-form-item label="车辆里程："><el-button   @click="dialogFormVisible = true" >添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp; <el-text >0</el-text>km</el-form-item>
+    <el-form-item label="车辆里程："><el-button   @click="dialogFormVisible = true" >添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp; <el-text >{{moDtoRef.mo.mileage}}</el-text>km</el-form-item>
     <el-form-item label=""><el-text class="mx-1" type="danger">注：里程不能未空,不能小于上次里程</el-text></el-form-item>
     <el-form-item label=""></el-form-item>
 
@@ -110,7 +114,7 @@ const updateAmount = async () => {
     <el-form status-icon >
     <el-form-item label="故障描述：">
       <el-input
-          v-model="textarea2"
+          v-model="moDtoRef.mo.storeFaultDesc"
           style="width: 1000px"
           type="textarea"
           placeholder=""
@@ -118,7 +122,7 @@ const updateAmount = async () => {
     </el-form-item>
     <el-form-item label="维修方案：">
       <el-input
-          v-model="textarea2"
+          v-model="moDtoRef.mo.repairPlan"
           style="width: 1000px"
           type="textarea"
           placeholder=""
@@ -135,9 +139,9 @@ const updateAmount = async () => {
     <el-table ref="multipleTableRef" :data="moDtoRef.moParts"   key="id" border>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
-      <el-table-column label="数量" prop="quantity" width="140px">
+      <el-table-column label="数量" prop="quantity" width="160px">
         <template #default="scope">
-          <el-input-number v-model="scope.row.quantity" min="1" max="10000" @change="updateAmount"></el-input-number>
+          <el-input-number v-model="scope.row.quantity" min="1" max="10000" ></el-input-number>
         </template>
       </el-table-column>
     </el-table>
@@ -177,7 +181,7 @@ const updateAmount = async () => {
           <el-input v-model="mile" autocomplete="off" style="width:300px;"/>
         </div>
       <div style="text-align: center;margin-top: 10px;">
-        <el-button type="primary" @click="">
+        <el-button type="primary" @click="saveMile">
           确定
         </el-button>
       </div>

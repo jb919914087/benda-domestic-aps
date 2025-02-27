@@ -31,3 +31,10 @@ export const getMoById = async (params) => {
         params,
     })
 }
+export const getLastMileage = async (params) => {
+    return await request({
+        url: "/mo/getLastMileage",
+        method: "get",
+        params,
+    })
+}
