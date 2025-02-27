@@ -13,9 +13,9 @@ const moDtoRef = ref({mo: {}, moParts: []})
 const router = useRouter()
 const route = useRoute()
 const queryPartRef = ref()
-const dialogFormVisible = ref(false)
+const mileageDialogRef = ref(false)
 const dialogFormVisibleTx = ref(false)
-const mile = ref();
+const mileageRef = ref();
 const mainImageList = ref([])
 const mainImageRef = ref({});
 const searchKey = ref('');
@@ -81,7 +81,7 @@ const openQueryPart = async () => {
   queryPartRef.value.initData()
 }
 const addMile = () => {
-  dialogFormVisible.value = true
+  mileageDialogRef.value = true
 }
 const addParts = async (parts) => {
   if (!parts || parts.length === 0) return
@@ -94,14 +94,29 @@ const addParts = async (parts) => {
   }
 }
 
-const saveMile = async () => {
-  const params = {vin: moDtoRef.value.mo.vin};
-  const {data} = await getLastMileage(params)
-  if (mile.value < data) {
-    console.log("里程不能未空,不能小于上次里程");
-  } else {
-    moDtoRef.value.mo.mileage = mile.value;
+const setMmileage = async () => {
+
+  if (!mileageRef.value) {
+    ElMessageBox.alert('车辆里程不能为空', '提示', {
+      confirmButtonText: '确定',
+      callback: action => {
+      }
+    })
+    return
   }
+
+  const {data} = await getLastMileage({vin: moDtoRef.value.mo.vin})
+  if (mileageRef.value < data) {
+    ElMessageBox.alert('车辆里程不能小于上次里程', '提示', {
+      confirmButtonText: '确定',
+      callback: action => {
+      }
+    })
+    return
+  }
+
+  moDtoRef.value.mo.mileage = mileageRef.value;
+  mileageDialogRef.value = false
 }
 
 
@@ -132,7 +147,7 @@ const saveMile = async () => {
         <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"/>
       </el-form-item>
       <el-form-item label="服务门店：">
-        <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable>
+        <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable :disabled="!admin">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
@@ -144,7 +159,7 @@ const saveMile = async () => {
         </el-radio-group>
       </el-form-item>
       <el-form-item label="车辆里程：">
-        <el-button @click="dialogFormVisible = true">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
+        <el-button @click="mileageDialogRef = true">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
         <el-text>{{ moDtoRef.mo.mileage }}km</el-text>
       </el-form-item>
       <el-form-item label="">
@@ -226,15 +241,13 @@ const saveMile = async () => {
     </div>
   </div>
   <QueryPart ref="queryPartRef" @confirmAdd="addParts"></QueryPart>
-  <el-dialog v-model="dialogFormVisible" title="添加里程" width="500">
+  <el-dialog v-model="mileageDialogRef" title="添加里程" width="500">
     <el-form label-width="auto" ref="ruleFormRef" status-icon>
       <div style="text-align: center;">
-        <el-input v-model="mile" autocomplete="off" style="width:300px;"/>
+        <el-input v-model="mileageRef" type="number" autocomplete="off" style="width:300px;"/>
       </div>
       <div style="text-align: center;margin-top: 10px;">
-        <el-button type="primary" @click="saveMile">
-          确定
-        </el-button>
+        <el-button type="primary" @click="setMmileage">确定</el-button>
       </div>
     </el-form>
   </el-dialog>
