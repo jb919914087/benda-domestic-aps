@@ -45,3 +45,17 @@ export const cancel = async (data) => {
         data
     })
 }
+export const updateMo = async (data) => {
+    return await request({
+        url: "/mo/updateMo",
+        method: "post",
+        data
+    })
+}
+export const finishMos = async (data) => {
+    return await request({
+        url: "/mo/finishMos",
+        method: "post",
+        data
+    })
+}

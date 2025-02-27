@@ -1,7 +1,7 @@
 <script setup>
 import {ref} from 'vue'
 import {useRoute, useRouter} from "vue-router";
-import {getMoById} from "@/api/mo";
+import {getMoById, updateMo} from "@/api/mo";
 import MoPart from "@/views/Mo/MoPart.vue";
 import MoImage from "@/views/Mo/MoImage.vue";
 import MoOperationLog from "@/views/Mo/MoOperationLog.vue";
@@ -44,6 +44,18 @@ const deal = (id) => {
     }
   })
 }
+
+const returnList = async () => {
+  if (useAppStore().indms) {
+    const dmsUrl = "mo"
+    const iframeUrl = "/mo"
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+  router.push({path: "/mo", query: {}})
+}
+
+
 </script>
 <template>
 
@@ -109,6 +121,9 @@ const deal = (id) => {
       </el-tab-pane>
     </el-tabs>
 
+    <div style="text-align: center;">
+      <el-button type="primary" @click="returnList" style="width:100px;">返回列表</el-button>
+    </div>
   </div>
 
 </template>

@@ -105,22 +105,14 @@ const detailMo = (m) => {
   })
 
 }
-const createMo = (m) => {
-
+const createMo = () => {
   if (useAppStore().indms) {
-    const dmsUrl = "moCreat?id=" + id
-    const iframeUrl = "/moCreat?id=" + id
+    const dmsUrl = "moCreat"
+    const iframeUrl = "/moCreat"
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
-
-  router.push({
-    path: "/moCreat",
-    query: {
-      id: id
-    }
-  })
-
+  router.push({path: "/moCreat", query: {}})
 }
 
 const cancelMo = (m, fource) => {

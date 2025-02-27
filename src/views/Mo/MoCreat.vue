@@ -1,20 +1,22 @@
 <script setup>
-import {getLastMileage, getMoById} from "@/api/mo";
+import {finishMos, getLastMileage, getMoById, updateMo} from "@/api/mo";
 import {ref} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import QueryPart from "./QueryPart.vue"
 import {previewFile2, removeFile2, uploadFile2} from "@/api/file";
 import {pageQueryVin} from "@/api/vin";
-import {selectHandleInput} from "@/utils";
+import {postDMSOpenTab, selectHandleInput} from "@/utils";
 import {listShop} from "@/api/dict";
 import {isAdmin, isShop, shop} from "@/utils/auth";
+import {pageQueryMrNotify} from "@/api/mr";
+import {useAppStore} from "@/Stores/App";
 
-const moDtoRef = ref({mo: {}, moParts: []})
+const moDtoRef = ref({mo: {orderType:"by"}, moParts: []})
 const router = useRouter()
 const route = useRoute()
 const queryPartRef = ref()
 const mileageDialogRef = ref(false)
-const dialogFormVisibleTx = ref(false)
+const mrNotifyDialogRef = ref(false)
 const mileageRef = ref();
 const mainImageList = ref([])
 const mainImageRef = ref({});
@@ -22,14 +24,17 @@ const searchKey = ref('');
 const shops = ref([])
 const shopMap = {}
 const admin = ref(false)
+const mrNotifysRef = ref([])
 
 const initData = async () => {
   const moId = route.query.id
-  const moDto = (await getMoById({moId})).data;
-  if (moDto) {
-    moDtoRef.value.mo = moDto.mo;
-    moDtoRef.value.moParts = moDto.moParts;
-    moDtoRef.value.moOperationLogs = moDto.moOperationLogs;
+  if (moId) {
+    const moDto = (await getMoById({moId})).data;
+    if (moDto) {
+      moDtoRef.value.mo = moDto.mo;
+      moDtoRef.value.moParts = moDto.moParts;
+      moDtoRef.value.moOperationLogs = moDto.moOperationLogs;
+    }
   }
 
   shops.value = (await listShop()).data
@@ -45,7 +50,10 @@ const initData = async () => {
       moDtoRef.value.mo.storeId = loginShop.id;
     }
   }
-
+  if (moDtoRef.value.mo.vin) {
+    const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin, status: 0})
+    mrNotifysRef.value = data.list
+  }
 }
 initData();
 
@@ -80,9 +88,7 @@ async function searchVin() {
 const openQueryPart = async () => {
   queryPartRef.value.initData()
 }
-const addMile = () => {
-  mileageDialogRef.value = true
-}
+
 const addParts = async (parts) => {
   if (!parts || parts.length === 0) return
   for (const part of parts) {
@@ -119,6 +125,33 @@ const setMmileage = async () => {
   mileageDialogRef.value = false
 }
 
+const createMo = async () => {
+  const {data} = await updateMo(moDtoRef.value)
+  if (data) {
+    if (useAppStore().indms) {
+      const dmsUrl = "mo"
+      const iframeUrl = "/mo"
+      postDMSOpenTab(dmsUrl, iframeUrl);
+      return
+    }
+    router.push({path: "/mo", query: {}})
+  }
+}
+
+const finishMo = async () => {
+  const {data} = await updateMo(moDtoRef.value)
+  if (data) {
+    if ((await finishMos([{id: data.mo.id}])).data) {
+      if (useAppStore().indms) {
+        const dmsUrl = "mo"
+        const iframeUrl = "/mo"
+        postDMSOpenTab(dmsUrl, iframeUrl);
+        return
+      }
+      router.push({path: "/mo", query: {}})
+    }
+  }
+}
 
 </script>
 
@@ -159,7 +192,7 @@ const setMmileage = async () => {
         </el-radio-group>
       </el-form-item>
       <el-form-item label="车辆里程：">
-        <el-button @click="mileageDialogRef = true">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
+        <el-button @click="mileageDialogRef = true" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
         <el-text>{{ moDtoRef.mo.mileage }}km</el-text>
       </el-form-item>
       <el-form-item label="">
@@ -167,13 +200,12 @@ const setMmileage = async () => {
       </el-form-item>
       <el-form-item label=""></el-form-item>
     </el-form>
-    <div class="tx">
-      <el-text>
-        <el-text class="mx-1" type="danger">该车存在一下提醒:<br/>
-          1.更换皮带 （上次:2024-01-12，6000km）
-          2.更换刹车片（上次:2024-01-12，6000km）
-        </el-text>
-      </el-text>
+    <div class="tx" v-show="mrNotifysRef.length > 0">
+      <div class="tx-1" type="danger">该车存在以下提醒:</div>
+      <div v-for="(item, index) in mrNotifysRef" :key="index" class="tx-1">
+        <span>{{ index + 1 }}. {{ item.name }}</span>
+        <span v-if="item.lastTime">（上次{{ item.lastTime }}，{{ item.lastMileage }}km）</span>
+      </div>
     </div>
     <div class="line"></div>
     <br/>
@@ -195,52 +227,54 @@ const setMmileage = async () => {
         />
       </el-form-item>
     </el-form>
-    <el-text>
-      <el-text>配件明细：<br/>
-        <el-button @click="openQueryPart" style="margin-top: 4px;margin-bottom: 4px;">添加</el-button>
-        <br/>
-      </el-text>
-    </el-text>
 
-    <el-table ref="multipleTableRef" :data="moDtoRef.moParts" key="id" border>
-      <el-table-column label="配件编号" prop="partNumber"></el-table-column>
-      <el-table-column label="配件名称" prop="partName"></el-table-column>
-      <el-table-column label="数量" prop="quantity" width="160px">
-        <template #default="scope">
-          <el-input-number v-model="scope.row.quantity" min="1" max="10000"></el-input-number>
-        </template>
-      </el-table-column>
-    </el-table>
-    <br/>
-    <el-text>
-      <el-text>图片材料（请上传行驶证、里程表图片）：<br/>
-        <el-form-item label="" prop="diagramImageList">
-          <el-upload
-              class="upload-demo"
-              action="action"
-              :limit="5"
-              :auto-upload="false"
-              list-type="picture"
+    <el-form>
+      <el-form-item label="配件明细：">
+        <el-button @click="openQueryPart" type="primary">添加</el-button>
+      </el-form-item>
+      <el-form-item label="">
+        <el-table ref="multipleTableRef" :data="moDtoRef.moParts" key="id" border>
+          <el-table-column label="配件编号" prop="partNumber"></el-table-column>
+          <el-table-column label="配件名称" prop="partName"></el-table-column>
+          <el-table-column label="数量" prop="quantity" width="160px">
+            <template #default="scope">
+              <el-input-number v-model="scope.row.quantity" min="1" max="10000"></el-input-number>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-form-item>
 
-              ref="mainImageRef"
-              :http-request="mainImageUpload"
-              :on-remove="mainImageRemove"
-              :on-preview="previewFile2"
-              :file-list="mainImageList"
-          >
-            <el-button slot="trigger">选取文件</el-button>
-          </el-upload>
-          <el-button style="margin-left: 10px" @click="mainImageRef.submit()">上传</el-button>
-        </el-form-item>
-      </el-text>
-    </el-text>
-    <br/>
-    <br/>
+      <el-form-item label="图片材料（请上传行驶证、里程表图片）："></el-form-item>
+      <el-form-item label="" prop="diagramImageList">
+        <el-upload
+            class="upload-demo"
+            action="action"
+            :limit="5"
+            :auto-upload="false"
+            list-type="picture"
+
+            ref="mainImageRef"
+            :http-request="mainImageUpload"
+            :on-remove="mainImageRemove"
+            :on-preview="previewFile2"
+            :file-list="mainImageList"
+        >
+          <el-button slot="trigger">选取文件</el-button>
+        </el-upload>
+        <el-button style="margin-left: 10px" @click="mainImageRef.submit()">上传</el-button>
+      </el-form-item>
+
+    </el-form>
+
     <div style="text-align: center;">
-      <el-button type="primary" @click="dialogFormVisibleTx = true" style="width:100px;">创建</el-button>
+      <el-button type="primary" @click="createMo" style="width:100px;" v-if="!moDtoRef.mo.id">创建维保单</el-button>
+      <el-button type="primary" @click="finishMo" style="width:100px;" v-if="moDtoRef.mo.id">立即处理</el-button>
     </div>
+
   </div>
+
   <QueryPart ref="queryPartRef" @confirmAdd="addParts"></QueryPart>
+
   <el-dialog v-model="mileageDialogRef" title="添加里程" width="500">
     <el-form label-width="auto" ref="ruleFormRef" status-icon>
       <div style="text-align: center;">
@@ -251,13 +285,15 @@ const setMmileage = async () => {
       </div>
     </el-form>
   </el-dialog>
-  <el-dialog v-model="dialogFormVisibleTx" title="消除提醒" width="500">
+
+  <el-dialog v-model="mrNotifyDialogRef" title="消除提醒" width="500">
     <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange"
               @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="提醒项目" prop="partName"></el-table-column>
     </el-table>
   </el-dialog>
+
 </template>
 
 <style lang="less" scoped>
@@ -275,6 +311,11 @@ const setMmileage = async () => {
   background-color: #f2f2f2;
   padding: 10px;
   border-radius: 6px;
+  color: orangered;
+}
+
+.tx-1 {
+  padding: 5px;
 }
 
 .line {
