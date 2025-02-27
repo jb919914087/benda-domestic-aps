@@ -100,9 +100,10 @@ const returnList = async () => {
 
     <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick" v-show="moDtoRef.mo.status === 1">
       <el-tab-pane label="维修方案" name="first">
-        <el-text>门店故障描述：{{ moDtoRef.mo.storeFaultDesc }}</el-text>
-        <br/>
-        <el-text>门店维修方案：{{ moDtoRef.mo.repairPlan }}</el-text>
+        <el-form status-icon>
+          <el-form-item label="门店故障描述：">{{ moDtoRef.mo.storeFaultDesc }}</el-form-item>
+          <el-form-item label="门店维修方案：">{{ moDtoRef.mo.repairPlan }}</el-form-item>
+        </el-form>
       </el-tab-pane>
       <el-tab-pane label="配件明细" name="second">
         <MoPart ref="moPartRef"></MoPart>
@@ -111,10 +112,11 @@ const returnList = async () => {
         <MoImage ref="storeMoImageRef"></MoImage>
       </el-tab-pane>
       <el-tab-pane label="评价" name="fourth">
-        <el-text>评分：{{ moDtoRef.mo.commentScore }}</el-text>&nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;
-        <el-text>评价时间：{{ moDtoRef.mo.commentTime }}</el-text>
-        <br/>
-        <el-text>评价内容：{{ moDtoRef.mo.commentContent }}</el-text>
+        <el-form status-icon>
+          <el-form-item label="评分：">{{ moDtoRef.mo.commentScore }}</el-form-item>
+          <el-form-item label="评价时间：">{{ moDtoRef.mo.commentTime }}</el-form-item>
+          <el-form-item label="评价内容：">{{ moDtoRef.mo.commentContent }}</el-form-item>
+        </el-form>
       </el-tab-pane>
       <el-tab-pane label="操作记录" name="fifth">
         <MoOperationLog ref="moOperationLogRef"></MoOperationLog>
