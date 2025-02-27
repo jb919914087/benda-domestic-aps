@@ -125,7 +125,7 @@ const cancelMo = (m, fource) => {
         type: 'warning',
       }
   ).then(async (res) => {
-    await cancel({moId: m.id, remarks: res.value, fource})
+    await cancel([{id: m.id, remarks: res.value, fource}])
     await getList()
     await getSum()
   }).catch(async () => {
