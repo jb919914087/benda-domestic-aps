@@ -86,7 +86,7 @@ const deal = (id) => {
       </el-form-item>
     </el-form>
 
-    <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick" v-if="moDtoRef.mo.status === 1">
+    <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick" v-show="moDtoRef.mo.status === 1">
       <el-tab-pane label="维修方案" name="first">
         <el-text>门店故障描述：{{ moDtoRef.mo.storeFaultDesc }}</el-text>
         <br/>
