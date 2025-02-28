@@ -88,6 +88,7 @@ async function searchVin() {
     const vinDto = list[0];
     moDtoRef.value.mo.vin = vinDto.vin;
     moDtoRef.value.mo.engineNo = vinDto.engineNo;
+    moDtoRef.value.mo.mcSeriesModelId = vinDto.motorId;
     moDtoRef.value.mo.mcSeriesModelName = vinDto.motorName;
     moDtoRef.value.mo.userName = vinDto.ownerName;
     moDtoRef.value.mo.userPhon = vinDto.ownerPhone;
@@ -203,6 +204,21 @@ const returnDetail = async () => {
   })
 
 }
+const returnList = async () => {
+  if (useAppStore().indms) {
+    const dmsUrl = "mo"
+    const iframeUrl = "/mo"
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({
+    path: "/mo",
+    query: {
+    }
+  })
+
+}
 
 </script>
 
@@ -219,9 +235,7 @@ const returnDetail = async () => {
     <div class="line"></div>
     <el-form status-icon class="form">
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
-      <el-form-item label="车型vin：">
-        {{ moDtoRef.mo.vin }}
-      </el-form-item>
+      <el-form-item label="车型vin：">{{ moDtoRef.mo.vin }}</el-form-item>
       <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="联系人：">
@@ -237,7 +251,7 @@ const returnDetail = async () => {
       </el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="服务项目：">
-        <el-radio-group v-model="moDtoRef.mo.orderType">
+        <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id">
           <el-radio label="by">保养</el-radio>
           <el-radio label="wx">维修</el-radio>
         </el-radio-group>
@@ -255,12 +269,12 @@ const returnDetail = async () => {
       <div class="tx-1" type="danger">该车存在以下提醒:</div>
       <div v-for="(item, index) in mrNotifysRef" :key="index" class="tx-1">
         <span>{{ index + 1 }}. {{ item.name }}</span>
-        <span v-if="item.lastTime">（上次{{ item.lastTime }}，{{ item.lastMileage }}km）</span>
+        <span v-show="item.lastTime">（上次{{ item.lastTime }}，{{ item.lastMileage }}km）</span>
       </div>
     </div>
     <div class="line"></div>
     <br/>
-    <el-form status-icon v-if="moDtoRef.mo.orderType === 'wx'">
+    <el-form status-icon v-show="moDtoRef.mo.orderType === 'wx'">
       <el-form-item label="门店故障描述：">
         <el-input
             v-model="moDtoRef.mo.storeFaultDesc"
@@ -317,10 +331,11 @@ const returnDetail = async () => {
     </el-form>
 
     <div>
-      <el-button type="primary" @click="createMo" style="width:100px;" v-if="!moDtoRef.mo.id">创建维保单</el-button>
-      <el-button type="primary" @click="finishMo(true)" style="width:100px;" v-if="moDtoRef.mo.status === 0">立即处理
-      </el-button>
-      <el-button type="primary" @click="returnDetail" style="width:100px;" v-if="moDtoRef.mo.id">返回详情</el-button>
+      <el-button type="primary" @click="createMo" style="width:100px;" v-show="!moDtoRef.mo.id">创建维保单</el-button>
+      <el-button type="primary" @click="finishMo(true)" style="width:100px;"
+                 v-show="moDtoRef.mo.status === 0">立即处理</el-button>
+      <el-button type="primary" @click="returnDetail" style="width:100px;" v-show="moDtoRef.mo.id">返回详情</el-button>
+      <el-button type="primary" @click="returnList" style="width:100px;" v-show="!moDtoRef.mo.id">返回列表</el-button>
     </div>
 
   </div>

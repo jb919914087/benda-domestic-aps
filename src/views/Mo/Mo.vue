@@ -68,10 +68,10 @@ const returnList = async () => {
         }}
       </el-form-item>
       <el-form-item label="来源："> {{ moDtoRef.mo.orderSource == "app" ? "APP" : "线下门店" }}</el-form-item>
-      <el-form-item label=""></el-form-item>
+      <el-form-item label="创建时间：">{{ moDtoRef.mo.createdTime }}</el-form-item>
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
       <el-form-item label="车辆VIN：">{{ moDtoRef.mo.vin }}</el-form-item>
-      <el-form-item label="创建时间：">{{ moDtoRef.mo.createdTime }}</el-form-item>
+      <el-form-item label="发动机号：">{{ moDtoRef.mo.engineNo }}</el-form-item>
       <el-form-item label="完结时间：">{{ moDtoRef.mo.finishTime }}</el-form-item>
     </el-form>
 
@@ -86,7 +86,7 @@ const returnList = async () => {
       <el-form-item label="车辆里程："> {{ moDtoRef.mo.mileage }}</el-form-item>
     </el-form>
 
-    <el-form status-icon  v-if="moDtoRef.mo.orderType === 'wx'">
+    <el-form status-icon  v-show="moDtoRef.mo.orderType === 'wx'">
       <el-form-item label="用户故障描述：">{{ moDtoRef.mo.faultDesc }}</el-form-item>
       <el-form-item label="用户故障描图片：">
         <MoImage ref="moImageRef"></MoImage>
@@ -94,7 +94,7 @@ const returnList = async () => {
     </el-form>
 
     <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick" v-show="moDtoRef.mo.status === 1">
-      <el-tab-pane label="维修方案" name="first"  v-if="moDtoRef.mo.orderType === 'wx'">
+      <el-tab-pane label="维修方案" name="first"  v-show="moDtoRef.mo.orderType === 'wx'">
         <el-form status-icon>
           <el-form-item label="门店故障描述：">{{ moDtoRef.mo.storeFaultDesc }}</el-form-item>
           <el-form-item label="门店维修方案：">{{ moDtoRef.mo.repairPlan }}</el-form-item>
@@ -119,7 +119,7 @@ const returnList = async () => {
     </el-tabs>
 
     <div>
-      <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
+      <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-show="moDtoRef.mo.status === 0">立即处理</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;">返回列表</el-button>
     </div>
   </div>
