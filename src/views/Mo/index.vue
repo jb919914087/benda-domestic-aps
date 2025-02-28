@@ -125,6 +125,10 @@ const cancelMo = (m, fource) => {
         type: 'warning',
       }
   ).then(async (res) => {
+    if (!res.value) {
+      cancelMo(m, fource)
+      return;
+    }
     await cancel([{id: m.id, remarks: res.value, fource}])
     await getList()
     await getSum()
@@ -273,9 +277,11 @@ const cancelMo = (m, fource) => {
         <template #default="scope">
           <el-button style="margin: 2px" size="small" @click="detailMo(scope.row)">详情</el-button>
           <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,false)" v-if="scope.row.status === 0">
-            取消</el-button>
+            取消
+          </el-button>
           <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,true)" v-if="scope.row.status === 1">
-            强制取消</el-button>
+            强制取消
+          </el-button>
         </template>
       </el-table-column>
     </el-table>

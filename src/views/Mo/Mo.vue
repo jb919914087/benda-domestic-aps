@@ -108,7 +108,7 @@ const returnList = async () => {
       </el-tab-pane>
       <el-tab-pane label="评价" name="fourth">
         <el-form status-icon>
-          <el-form-item label="评分：">{{ moDtoRef.mo.commentScore }}</el-form-item>
+          <el-form-item label="评分：">{{ moDtoRef.mo.commentScore > -1 ? moDtoRef.mo.commentScore + "分" : "未评价" }}</el-form-item>
           <el-form-item label="评价时间：">{{ moDtoRef.mo.commentTime }}</el-form-item>
           <el-form-item label="评价内容：">{{ moDtoRef.mo.commentContent }}</el-form-item>
         </el-form>

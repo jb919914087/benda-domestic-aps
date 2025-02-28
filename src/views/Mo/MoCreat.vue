@@ -134,6 +134,20 @@ const setMmileage = async () => {
   mileageDialogRef.value = false
 }
 
+const deletePart = (part) => {
+  ElMessageBox.confirm(
+      '确定删除吗？',
+      '提示',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning',
+      }
+  ).then(async () => {
+    moDtoRef.value.moParts = moDtoRef.value.moParts.filter(item => item.partId !== part.partId);
+  })
+}
+
 const createMo = async () => {
   const ret = await ElMessageBox.confirm('确定要提交吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消'})
   if (ret !== "confirm") return
@@ -299,6 +313,11 @@ const returnList = async () => {
           <el-table-column label="数量" prop="quantity" width="160px">
             <template #default="scope">
               <el-input-number v-model="scope.row.quantity" min="1" max="10000"></el-input-number>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="100px">
+            <template #default="scope">
+              <el-button icon="Close" @click="deletePart(scope.row)" type="primary">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
