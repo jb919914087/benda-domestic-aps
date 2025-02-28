@@ -11,7 +11,7 @@ import {isAdmin, isShop, shop} from "@/utils/auth";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
 
-const moDtoRef = ref({mo: {orderType:"by"}, moParts: []})
+const moDtoRef = ref({mo: {orderType: "by"}, moParts: []})
 const router = useRouter()
 const route = useRoute()
 const queryPartRef = ref()
@@ -25,6 +25,7 @@ const shops = ref([])
 const shopMap = {}
 const admin = ref(false)
 const mrNotifysRef = ref([])
+const selectionMrNotify = ref([])
 
 const initData = async () => {
   const moId = route.query.id
@@ -56,6 +57,10 @@ const initData = async () => {
   }
 }
 initData();
+
+const selectionMrNotifyChange = (val) => {
+  selectionMrNotify.value = val
+}
 
 const mainImageUpload = async (params) => {
   await uploadFile2(params, "PartCategoryMainImage", mainImageList)
@@ -138,7 +143,19 @@ const createMo = async () => {
   }
 }
 
-const finishMo = async () => {
+const finishMo = async (showMrNotifyDialog) => {
+
+  if (showMrNotifyDialog) {
+    if (mrNotifysRef.value.length > 0) {
+      mrNotifyDialogRef.value = true
+    }
+    return
+  }
+  moDtoRef.value.mo.mrNotifyIds = "[]"
+  if (selectionMrNotify.value.length > 0) {
+    moDtoRef.value.mo.mrNotifyIds = Json.stringify(selectionMrNotify.value.map(m => m.id))
+  }
+
   const {data} = await updateMo(moDtoRef.value)
   if (data) {
     if ((await finishMos([{id: data.mo.id}])).data) {
@@ -268,7 +285,7 @@ const finishMo = async () => {
 
     <div style="text-align: center;">
       <el-button type="primary" @click="createMo" style="width:100px;" v-if="!moDtoRef.mo.id">创建维保单</el-button>
-      <el-button type="primary" @click="finishMo" style="width:100px;" v-if="moDtoRef.mo.id">立即处理</el-button>
+      <el-button type="primary" @click="finishMo(true)" style="width:100px;" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
     </div>
 
   </div>
@@ -287,8 +304,7 @@ const finishMo = async () => {
   </el-dialog>
 
   <el-dialog v-model="mrNotifyDialogRef" title="消除提醒" width="500">
-    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange"
-              @row-click="handleRowClick">
+    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionMrNotifyChange">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="提醒项目" prop="partName"></el-table-column>
     </el-table>
