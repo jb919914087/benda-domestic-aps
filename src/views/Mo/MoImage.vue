@@ -17,6 +17,7 @@ const videoPlayer = ref({})
 
 
 const setTableData = (data) => {
+  if(data === undefined || data === null || data.length === 0) return
   tableData.value = []
   for (const d of data) {
     tableData.value.push(d)

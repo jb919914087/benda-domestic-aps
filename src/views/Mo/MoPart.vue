@@ -4,6 +4,7 @@ import {ref} from "vue";
 const tableData = ref([])
 const setTableData = async (data) => {
   tableData.value = []
+  if(data === undefined || data === null || data.length === 0) return
   for (const d of data) {
     tableData.value.push(d)
   }

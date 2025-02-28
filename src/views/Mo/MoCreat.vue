@@ -18,8 +18,8 @@ const queryPartRef = ref()
 const mileageDialogRef = ref(false)
 const mrNotifyDialogRef = ref(false)
 const mileageRef = ref();
-const mainImageList = ref([])
-const mainImageRef = ref({});
+const moImageList = ref([])
+const moImageRef = ref({});
 const searchKey = ref('');
 const shops = ref([])
 const shopMap = {}
@@ -37,6 +37,9 @@ const initData = async () => {
       moDtoRef.value.moOperationLogs = moDto.moOperationLogs;
     }
   }
+
+
+  moImageList.value = moDtoRef.value.mo.storeImageData ? JSON.parse(moDtoRef.value.mo.storeImageData) : []
 
   shops.value = (await listShop()).data
   for (const o of shops.value) {
@@ -62,12 +65,12 @@ const selectionMrNotifyChange = (val) => {
   selectionMrNotify.value = val
 }
 
-const mainImageUpload = async (params) => {
-  await uploadFile2(params, "PartCategoryMainImage", mainImageList)
+const moImageUpload = async (params) => {
+  await uploadFile2(params, "mo", moImageList)
 }
 
-const mainImageRemove = async (file) => {
-  removeFile2(file, mainImageList)
+const moImageRemove = async (file) => {
+  removeFile2(file, moImageList)
 }
 
 async function searchVin() {
@@ -134,6 +137,7 @@ const setMmileage = async () => {
 }
 
 const createMo = async () => {
+  moDtoRef.value.mo.storeImageData = JSON.stringify(moImageList.value)
   const {data} = await updateMo(moDtoRef.value)
   if (data) {
     if ((await finishMos([{id: data.mo.id}])).data) {
@@ -162,6 +166,7 @@ const finishMo = async (showMrNotifyDialog) => {
     moDtoRef.value.mo.mrNotifyIds = Json.stringify(selectionMrNotify.value.map(m => m.id))
   }
 
+  moDtoRef.value.mo.storeImageData = JSON.stringify(moImageList.value)
   const {data} = await updateMo(moDtoRef.value)
   if (data) {
     if ((await finishMos([{id: data.mo.id}])).data) {
@@ -291,16 +296,15 @@ const returnDetail = async () => {
             :limit="5"
             :auto-upload="false"
             list-type="picture"
-
-            ref="mainImageRef"
-            :http-request="mainImageUpload"
-            :on-remove="mainImageRemove"
+            ref="moImageRef"
+            :http-request="moImageUpload"
+            :on-remove="moImageRemove"
             :on-preview="previewFile2"
-            :file-list="mainImageList"
+            :file-list="moImageList"
         >
           <el-button slot="trigger">选取文件</el-button>
         </el-upload>
-        <el-button style="margin-left: 10px" @click="mainImageRef.submit()">上传</el-button>
+        <el-button style="margin-left: 10px" @click="moImageRef.submit()">上传</el-button>
       </el-form-item>
 
     </el-form>
