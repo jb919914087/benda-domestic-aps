@@ -82,13 +82,13 @@ export const routes = [
                 name: 'detailMo',
                 component: () => import('../views/Mo/Mo.vue'),
                 hidden: true,
-                meta: {title: '维保详情已服务', icon: 'Help'}
+                meta: {title: '维保单详情', icon: 'Help'}
             },{
                 path: 'moCreat',
                 name: 'moCreat',
                 component: () => import('../views/Mo/MoCreat.vue'),
                 hidden: true,
-                meta: {title: '维保创建', icon: 'Help'}
+                meta: {title: '维保单', icon: 'Help'}
             },
             {
                 path: 'labour',

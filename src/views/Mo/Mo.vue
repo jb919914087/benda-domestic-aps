@@ -92,11 +92,6 @@ const returnList = async () => {
         <MoImage ref="moImageRef"></MoImage>
       </el-form-item>
     </el-form>
-    <el-form status-icon>
-      <el-form-item>
-        <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
-      </el-form-item>
-    </el-form>
 
     <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick" v-show="moDtoRef.mo.status === 1">
       <el-tab-pane label="维修方案" name="first">
@@ -124,6 +119,7 @@ const returnList = async () => {
     </el-tabs>
 
     <div style="text-align: center;">
+      <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;">返回列表</el-button>
     </div>
   </div>

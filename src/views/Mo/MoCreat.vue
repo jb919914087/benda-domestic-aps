@@ -97,9 +97,12 @@ const openQueryPart = async () => {
 const addParts = async (parts) => {
   if (!parts || parts.length === 0) return
   for (const part of parts) {
-    part.partId = part.id
-    const r = moDtoRef.value.moParts.find(p => p.partId === part.partId)
+    const partId = part.id
+    const r = moDtoRef.value.moParts.find(p => p.partId === partId)
     if (!r) {
+      part.id = null
+      part.partId = partId
+      part.quantity = part.quantity ? part.quantity : 1
       moDtoRef.value.moParts.push(part)
     }
   }
@@ -148,9 +151,10 @@ const finishMo = async (showMrNotifyDialog) => {
   if (showMrNotifyDialog) {
     if (mrNotifysRef.value.length > 0) {
       mrNotifyDialogRef.value = true
+      return
     }
-    return
   }
+
   moDtoRef.value.mo.mrNotifyIds = "[]"
   if (selectionMrNotify.value.length > 0) {
     moDtoRef.value.mo.mrNotifyIds = Json.stringify(selectionMrNotify.value.map(m => m.id))
@@ -227,7 +231,7 @@ const finishMo = async (showMrNotifyDialog) => {
     <div class="line"></div>
     <br/>
     <el-form status-icon>
-      <el-form-item label="故障描述：">
+      <el-form-item label="门店故障描述：">
         <el-input
             v-model="moDtoRef.mo.storeFaultDesc"
             style="width: 1000px"
@@ -235,7 +239,7 @@ const finishMo = async (showMrNotifyDialog) => {
             placeholder=""
         />
       </el-form-item>
-      <el-form-item label="维修方案：">
+      <el-form-item label="门店维修方案：">
         <el-input
             v-model="moDtoRef.mo.repairPlan"
             style="width: 1000px"
@@ -285,7 +289,8 @@ const finishMo = async (showMrNotifyDialog) => {
 
     <div style="text-align: center;">
       <el-button type="primary" @click="createMo" style="width:100px;" v-if="!moDtoRef.mo.id">创建维保单</el-button>
-      <el-button type="primary" @click="finishMo(true)" style="width:100px;" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
+      <el-button type="primary" @click="finishMo(true)" style="width:100px;" v-if="moDtoRef.mo.status === 0">立即处理
+      </el-button>
     </div>
 
   </div>
