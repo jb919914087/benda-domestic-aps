@@ -11,7 +11,7 @@ import {isAdmin, isShop, shop} from "@/utils/auth";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
 
-const moDtoRef = ref({mo: {orderType: "by"}, moParts: []})
+const moDtoRef = ref({mo: {orderType: "by", orderSource: "store"}, moParts: []})
 const router = useRouter()
 const route = useRoute()
 const queryPartRef = ref()
@@ -136,13 +136,15 @@ const setMmileage = async () => {
 const createMo = async () => {
   const {data} = await updateMo(moDtoRef.value)
   if (data) {
-    if (useAppStore().indms) {
-      const dmsUrl = "mo"
-      const iframeUrl = "/mo"
-      postDMSOpenTab(dmsUrl, iframeUrl);
-      return
+    if ((await finishMos([{id: data.mo.id}])).data) {
+      if (useAppStore().indms) {
+        const dmsUrl = "mo"
+        const iframeUrl = "/mo"
+        postDMSOpenTab(dmsUrl, iframeUrl);
+        return
+      }
+      router.push({path: "/mo", query: {}})
     }
-    router.push({path: "/mo", query: {}})
   }
 }
 
@@ -172,6 +174,22 @@ const finishMo = async (showMrNotifyDialog) => {
       router.push({path: "/mo", query: {}})
     }
   }
+}
+const returnDetail = async () => {
+  if (useAppStore().indms) {
+    const dmsUrl = "detailMo?id=" + moDtoRef.value.mo.id
+    const iframeUrl = "/detailMo?id=" + moDtoRef.value.mo.id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({
+    path: "/detailMo",
+    query: {
+      id: moDtoRef.value.mo.id
+    }
+  })
+
 }
 
 </script>
@@ -230,7 +248,7 @@ const finishMo = async (showMrNotifyDialog) => {
     </div>
     <div class="line"></div>
     <br/>
-    <el-form status-icon>
+    <el-form status-icon v-if="moDtoRef.mo.orderType === 'wx'">
       <el-form-item label="门店故障描述：">
         <el-input
             v-model="moDtoRef.mo.storeFaultDesc"
@@ -287,10 +305,11 @@ const finishMo = async (showMrNotifyDialog) => {
 
     </el-form>
 
-    <div style="text-align: center;">
+    <div>
       <el-button type="primary" @click="createMo" style="width:100px;" v-if="!moDtoRef.mo.id">创建维保单</el-button>
       <el-button type="primary" @click="finishMo(true)" style="width:100px;" v-if="moDtoRef.mo.status === 0">立即处理
       </el-button>
+      <el-button type="primary" @click="returnDetail" style="width:100px;" v-if="moDtoRef.mo.id">返回详情</el-button>
     </div>
 
   </div>

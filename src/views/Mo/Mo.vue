@@ -67,7 +67,7 @@ const returnList = async () => {
           moDtoRef.mo.status == -1 ? "已取消" : moDtoRef.mo.status == 0 ? "待服务" : moDtoRef.mo.status ? "已完成" : ""
         }}
       </el-form-item>
-      <el-form-item label="来源："> {{ moDtoRef.mo.orderSource }}</el-form-item>
+      <el-form-item label="来源："> {{  moDtoRef.mo.orderSource == "app" ? "APP" : "线下门店" }}</el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
       <el-form-item label="车辆VIN：">{{ moDtoRef.mo.vin }}</el-form-item>
@@ -87,7 +87,7 @@ const returnList = async () => {
     </el-form>
 
     <el-form status-icon>
-      <el-form-item label="用户故障描述：">{{ moDtoRef.mo.storeFaultDesc }}</el-form-item>
+      <el-form-item label="用户故障描述：">{{ moDtoRef.mo.faultDesc }}</el-form-item>
       <el-form-item label="用户故障描图片：">
         <MoImage ref="moImageRef"></MoImage>
       </el-form-item>
@@ -118,7 +118,7 @@ const returnList = async () => {
       </el-tab-pane>
     </el-tabs>
 
-    <div style="text-align: center;">
+    <div >
       <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;">返回列表</el-button>
     </div>
