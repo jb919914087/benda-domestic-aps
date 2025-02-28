@@ -10,6 +10,7 @@ import {listShop} from "@/api/dict";
 import {isAdmin, isShop, shop} from "@/utils/auth";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
+import {poPrintFaceOrder} from "@/api/po";
 
 const moDtoRef = ref({mo: {orderType: "by", orderSource: "store"}, moParts: []})
 const router = useRouter()
@@ -86,10 +87,10 @@ async function searchVin() {
   if (list && list.length > 0) {
     const vinDto = list[0];
     moDtoRef.value.mo.vin = vinDto.vin;
+    moDtoRef.value.mo.engineNo = vinDto.engineNo;
     moDtoRef.value.mo.mcSeriesModelName = vinDto.motorName;
     moDtoRef.value.mo.userName = vinDto.ownerName;
     moDtoRef.value.mo.userPhon = vinDto.ownerPhone;
-    moDtoRef.value.mo.storeName = vinDto.sellingStoreName;
   }
 }
 
@@ -137,6 +138,9 @@ const setMmileage = async () => {
 }
 
 const createMo = async () => {
+  const ret = await ElMessageBox.confirm('确定要提交吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消'})
+  if (ret !== "confirm") return
+
   moDtoRef.value.mo.storeImageData = JSON.stringify(moImageList.value)
   const {data} = await updateMo(moDtoRef.value)
   if (data) {
@@ -153,6 +157,9 @@ const createMo = async () => {
 }
 
 const finishMo = async (showMrNotifyDialog) => {
+
+  const ret = await ElMessageBox.confirm('确定要提交吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消'})
+  if (ret !== "confirm") return
 
   if (showMrNotifyDialog) {
     if (mrNotifysRef.value.length > 0) {
@@ -215,7 +222,7 @@ const returnDetail = async () => {
       <el-form-item label="车型vin：">
         {{ moDtoRef.mo.vin }}
       </el-form-item>
-      <el-form-item label="发动机号：">111</el-form-item>
+      <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="联系人：">
         <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;"/>

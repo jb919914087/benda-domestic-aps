@@ -86,7 +86,7 @@ const returnList = async () => {
       <el-form-item label="车辆里程："> {{ moDtoRef.mo.mileage }}</el-form-item>
     </el-form>
 
-    <el-form status-icon>
+    <el-form status-icon  v-if="moDtoRef.mo.orderType === 'wx'">
       <el-form-item label="用户故障描述：">{{ moDtoRef.mo.faultDesc }}</el-form-item>
       <el-form-item label="用户故障描图片：">
         <MoImage ref="moImageRef"></MoImage>
@@ -94,7 +94,7 @@ const returnList = async () => {
     </el-form>
 
     <el-tabs v-model="activeName" class="demo-tabs" @tab-click="handleClick" v-show="moDtoRef.mo.status === 1">
-      <el-tab-pane label="维修方案" name="first">
+      <el-tab-pane label="维修方案" name="first"  v-if="moDtoRef.mo.orderType === 'wx'">
         <el-form status-icon>
           <el-form-item label="门店故障描述：">{{ moDtoRef.mo.storeFaultDesc }}</el-form-item>
           <el-form-item label="门店维修方案：">{{ moDtoRef.mo.repairPlan }}</el-form-item>
