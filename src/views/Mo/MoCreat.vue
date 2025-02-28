@@ -96,6 +96,10 @@ async function searchVin() {
 }
 
 const openQueryPart = async () => {
+  if (!moDtoRef.value.mo.vin) {
+    ElMessageBox.alert('请选择车架号')
+    return
+  }
   queryPartRef.value.initData()
 }
 
@@ -116,21 +120,13 @@ const addParts = async (parts) => {
 const setMmileage = async () => {
 
   if (!mileageRef.value) {
-    ElMessageBox.alert('车辆里程不能为空', '提示', {
-      confirmButtonText: '确定',
-      callback: action => {
-      }
-    })
+    ElMessageBox.alert('车辆里程不能为空')
     return
   }
 
   const {data} = await getLastMileage({vin: moDtoRef.value.mo.vin})
   if (mileageRef.value < data) {
-    ElMessageBox.alert('车辆里程不能小于上次里程', '提示', {
-      confirmButtonText: '确定',
-      callback: action => {
-      }
-    })
+    ElMessageBox.alert('车辆里程不能小于上次里程')
     return
   }
 
@@ -214,8 +210,7 @@ const returnList = async () => {
 
   router.push({
     path: "/mo",
-    query: {
-    }
+    query: {}
   })
 
 }
@@ -332,15 +327,18 @@ const returnList = async () => {
 
     <div>
       <el-button type="primary" @click="createMo" style="width:100px;" v-show="!moDtoRef.mo.id">创建维保单</el-button>
-      <el-button type="primary" @click="finishMo(true)" style="width:100px;"
-                 v-show="moDtoRef.mo.status === 0">立即处理</el-button>
+      <el-button type="primary" @click="finishMo(true)"
+                 style="width:100px;" v-show="moDtoRef.mo.status === 0">立即处理</el-button>
       <el-button type="primary" @click="returnDetail" style="width:100px;" v-show="moDtoRef.mo.id">返回详情</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;" v-show="!moDtoRef.mo.id">返回列表</el-button>
     </div>
 
   </div>
 
-  <QueryPart ref="queryPartRef" @confirmAdd="addParts"></QueryPart>
+  <QueryPart ref="queryPartRef"
+             :mcSeriesModelId="moDtoRef.mo.orderType==='wx'?moDtoRef.mo.mcSeriesModelId:null"
+             :categoryId="moDtoRef.mo.orderType==='by'?6:null"
+             @confirmAdd="addParts"></QueryPart>
 
   <el-dialog v-model="mileageDialogRef" title="添加里程" width="500">
     <el-form label-width="auto" ref="ruleFormRef" status-icon>

@@ -211,7 +211,7 @@ const cancelMo = (m, fource) => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="项目">
+      <el-table-column label="项目" width="100px">
         <template #default="scope">
           <div>
             <span>{{ scope.row.orderType == 'by' ? "保养" : "维修" }}</span>
@@ -246,21 +246,21 @@ const cancelMo = (m, fource) => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="来源">
+      <el-table-column label="来源" width="100px">
         <template #default="scope">
           <div>
             <span>{{ scope.row.orderSource == "app" ? "APP" : "线下门店" }}</span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="评价">
+      <el-table-column label="评价" width="100px">
         <template #default="scope">
           <div>
             <span>{{ scope.row.commentScore == -1 ? "未评价" : "已评价" }}</span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="状态">
+      <el-table-column label="状态" width="100px">
         <template #default="scope">
           <div>
             <span>{{

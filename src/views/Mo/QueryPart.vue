@@ -31,6 +31,8 @@ const partCategoryMap = {}
 const partTypes = ref([])
 const partTypeMap = {}
 
+const props = defineProps(['mcSeriesModelId', 'categoryId']);
+const emits = defineEmits(['confirmAdd']);
 
 const initData = async () => {
   showDialog.value = true
@@ -45,14 +47,16 @@ const initData = async () => {
     mcSeriesModelMap[o.id] = o
   }
 
+  searchForm.mcSeriesModelId = props.mcSeriesModelId
+  searchForm.categoryId = props.categoryId
+
+  search()
 }
 
 // 暴露出去
 defineExpose({
   initData
 })
-
-const emits = defineEmits(['confirmAdd']);
 
 const confirm = async () => {
   emits('confirmAdd', JSON.parse(JSON.stringify(multipleSelection.value)));
@@ -89,6 +93,7 @@ async function getPartCategory(mcSeriesModelId) {
 }
 
 const getList = async () => {
+
   const params = {...searchForm, order: "created_time desc"}
   // 接口请求
   const {curPage, pageSize} = paging
@@ -123,17 +128,17 @@ const reset = () => {
         <el-form-item label="配件" prop="searchKey">
           <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
         </el-form-item>
-        <el-form-item label="车型" prop="mcSeriesModelId">
-          <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable @change="getPartCategory(searchForm.mcSeriesModelId)">
+        <el-form-item label="车型" prop="mcSeriesModelId" v-show="false">
+          <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable @change="getPartCategory(searchForm.mcSeriesModelId)" disabled>
             <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="分类" prop="categoryId">
-          <el-select v-model="searchForm.categoryId" placeholder="选择" clearable filterable @change="search">
+        <el-form-item label="分类" prop="categoryId" v-show="false">
+          <el-select v-model="searchForm.categoryId" placeholder="选择" clearable filterable @change="search" disabled>
             <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="状态" prop="status" v-if="false">
+        <el-form-item label="状态" prop="status" v-show="false">
           <el-select v-model="searchForm.status" placeholder="选择" clearable filterable>
             <el-option label="启用" :value="true"/>
             <el-option label="停用" :value="false"/>
@@ -157,12 +162,12 @@ const reset = () => {
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
-        <el-table-column label="分类" v-if="false">
+        <el-table-column label="分类">
           <template #default="scope">
             {{ scope.row.partCategory ? scope.row.partCategory.categoryName : "" }}
           </template>
         </el-table-column>
-        <el-table-column label="类型">
+        <el-table-column label="类型" v-if="false">
           <template #default="scope">
             {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}
           </template>
@@ -172,8 +177,8 @@ const reset = () => {
             {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
           </template>
         </el-table-column>
-        <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
-        <el-table-column label="重量" prop="weight"></el-table-column>
+        <el-table-column label="单价" prop="purchasePriceCny" v-if="false"></el-table-column>
+        <el-table-column label="重量" prop="weight" v-if="false"></el-table-column>
         <el-table-column label="图解序号" prop="diagramNum" v-if="false"></el-table-column>
       </el-table>
     </div>

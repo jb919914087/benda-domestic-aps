@@ -122,7 +122,7 @@ onMounted(() => {
       <el-table-column label="分类名称">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.categoryName }}</span>
+            <span>{{ scope.row.id }} - {{ scope.row.categoryName }}</span>
           </div>
         </template>
       </el-table-column>
