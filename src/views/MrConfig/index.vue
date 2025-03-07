@@ -44,6 +44,18 @@ const rules = reactive({
     {required: true, message: '请填写预计间隔里程', trigger: 'change'},
     {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
   ],
+  day: [
+    {required: true, message: '请填写预计间隔天数', trigger: 'change'},
+    {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
+  ],
+  earlyNotifyMileage: [
+    {required: true, message: '请填写预计间隔里程', trigger: 'change'},
+    {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
+  ],
+  earlyNotifyDay: [
+    {required: true, message: '请填写提前通知天数', trigger: 'change'},
+    {pattern: /^\d+\.?\d*$/, message: '请输入正确数字', trigger: 'blur'}
+  ],
 })
 
 const add = async (formEl) => {
@@ -139,8 +151,16 @@ search()
         <el-input v-model="ruleForm.mileage" autocomplete="off" style="width:320px;"/>
         km
       </el-form-item>
-      <el-form-item label="预计间隔天数">
+      <el-form-item label="预计间隔天数" prop="day">
         <el-input v-model="ruleForm.day" autocomplete="off" style="width:320px;"/>
+        天
+      </el-form-item>
+      <el-form-item label="提前通知里程" prop="earlyNotifyMileage">
+        <el-input v-model="ruleForm.earlyNotifyMileage" autocomplete="off" style="width:320px;"/>
+        km
+      </el-form-item>
+      <el-form-item label="提前通知天数" prop="earlyNotifyDay">
+        <el-input v-model="ruleForm.earlyNotifyDay" autocomplete="off" style="width:320px;"/>
         天
       </el-form-item>
       <el-form-item label="说明">
@@ -210,6 +230,20 @@ search()
         <template #default="scope">
           <div>
             <span>{{ scope.row.day }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="提前通知里程">
+        <template #default="scope">
+          <div>
+            <span>{{ scope.row.earlyNotifyMileage }}</span>
+          </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="提前通知天数">
+        <template #default="scope">
+          <div>
+            <span>{{ scope.row.earlyNotifyDay }}</span>
           </div>
         </template>
       </el-table-column>
