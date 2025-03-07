@@ -140,7 +140,7 @@ search()
         km
       </el-form-item>
       <el-form-item label="预计间隔天数">
-        <el-input v-model="ruleForm.days" autocomplete="off" style="width:320px;"/>
+        <el-input v-model="ruleForm.day" autocomplete="off" style="width:320px;"/>
         天
       </el-form-item>
       <el-form-item label="说明">
@@ -209,7 +209,7 @@ search()
       <el-table-column label="预警间隔天数">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.days }}</span>
+            <span>{{ scope.row.day }}</span>
           </div>
         </template>
       </el-table-column>
