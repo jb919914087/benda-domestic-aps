@@ -82,17 +82,18 @@ search()
   </div>
   <div class="tablebar">
     <el-table ref="multipleTableRef" :data="tableData" border>
+      <el-table-column label="" prop="id" width="100px"/>
       <el-table-column label="车架号">
         <template #default="scope">
           <div>
-            <span>111</span>
+            <span>{{ scope.row.vin }}</span>
           </div>
         </template>
       </el-table-column>
       <el-table-column label="车型">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.vin }}</span>
+            <span>{{ scope.row.mcSeriesModelName }}</span>
           </div>
         </template>
       </el-table-column>
