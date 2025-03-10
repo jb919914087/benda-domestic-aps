@@ -65,7 +65,9 @@ const add = async (formEl) => {
       const ruleFormArry = [ruleForm.value];
       const {message} = await updateMrConfig(ruleFormArry);
       ElMessage.success(message);
+      ruleForm.value = {}
       dialogFormVisible.value = false;
+      search()
     }
   })
 }
@@ -193,10 +195,12 @@ search()
       <el-form-item>
         <el-button type="primary" icon="search" @click="search">搜索</el-button>
       </el-form-item>
+      <el-form-item>
+        <el-button type="primary" style="margin-bottom: 10px" @click="dialogFormVisible = true">添加</el-button>
+      </el-form-item>
     </el-form>
   </div>
   <div class="tablebar">
-    <el-button type="primary" style="margin-bottom: 10px" @click="dialogFormVisible = true">添加</el-button>
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="提醒名称">
         <template #default="scope">

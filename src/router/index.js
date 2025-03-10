@@ -63,34 +63,6 @@ export const routes = [
         meta: {title: '售后管理', icon: 'Menu'},
         children: [
             {
-                path: 'mrNotify',
-                name: 'mrNotify',
-                component: () => import('../views/MrNotify/index.vue'),
-                meta: {title: '维保提醒', icon: 'Help'}
-            }, {
-                path: 'mrConfig',
-                name: 'mrConfig',
-                component: () => import('../views/MrConfig/index.vue'),
-                meta: {title: '维保设置', icon: 'Help'}
-            }, {
-                path: 'mo',
-                name: 'mo',
-                component: () => import('../views/Mo/index.vue'),
-                meta: {title: '维保订单', icon: 'Help'}
-            }, {
-                path: 'detailMo',
-                name: 'detailMo',
-                component: () => import('../views/Mo/Mo.vue'),
-                hidden: true,
-                meta: {title: '维保单详情', icon: 'Help'}
-            },{
-                path: 'moCreat',
-                name: 'moCreat',
-                component: () => import('../views/Mo/MoCreat.vue'),
-                hidden: true,
-                meta: {title: '维保单', icon: 'Help'}
-            },
-            {
                 path: 'labour',
                 name: 'labour',
                 component: () => import('../views/Labour/index.vue'),
@@ -123,6 +95,43 @@ export const routes = [
                 hidden: true,
                 component: () => import('../views/Co/Co.vue'),
                 meta: {title: '订单详情', icon: 'Help'}
+            }
+        ]
+    },
+    {
+        path: '/',
+        name: '',
+        redirect: '/mr',
+        component: Layout,
+        meta: {title: '维保管理', icon: 'Menu'},
+        children: [
+            {
+                path: 'mrNotify',
+                name: 'mrNotify',
+                component: () => import('../views/MrNotify/index.vue'),
+                meta: {title: '维保提醒', icon: 'Help'}
+            }, {
+                path: 'mrConfig',
+                name: 'mrConfig',
+                component: () => import('../views/MrConfig/index.vue'),
+                meta: {title: '维保设置', icon: 'Help'}
+            }, {
+                path: 'mo',
+                name: 'mo',
+                component: () => import('../views/Mo/index.vue'),
+                meta: {title: '维保订单', icon: 'Help'}
+            }, {
+                path: 'detailMo',
+                name: 'detailMo',
+                component: () => import('../views/Mo/Mo.vue'),
+                hidden: true,
+                meta: {title: '维保单详情', icon: 'Help'}
+            },{
+                path: 'moCreat',
+                name: 'moCreat',
+                component: () => import('../views/Mo/MoCreat.vue'),
+                hidden: true,
+                meta: {title: '维保单', icon: 'Help'}
             }
         ]
     }
