@@ -125,21 +125,21 @@ search()
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="上次维保时间">
+      <el-table-column label="当前历程">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.lastTime}}</span>
+            <span>{{ scope.row.presentTime}}</span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="触法值（里程）">
+      <el-table-column label="触发值（里程）">
         <template #default="scope">
           <div>
             <span>{{ scope.row.nextMileage}}</span>
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="触法值（时间）">
+      <el-table-column label="触发值（时间）">
         <template #default="scope">
           <div>
             <span>{{ scope.row.nextTime}}</span>
