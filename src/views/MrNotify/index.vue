@@ -128,7 +128,7 @@ search()
       <el-table-column label="当前历程">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.presentTime}}</span>
+            <span>{{ scope.row.presentMileage}}</span>
           </div>
         </template>
       </el-table-column>
