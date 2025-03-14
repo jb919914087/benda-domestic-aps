@@ -1,16 +1,15 @@
 <script setup>
 import {finishMos, getLastMileage, getMoById, updateMo} from "@/api/mo";
-import {ref} from "vue";
+import {reactive, ref} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import QueryPart from "./QueryPart.vue"
 import {previewFile2, removeFile2, uploadFile2} from "@/api/file";
 import {pageQueryVin} from "@/api/vin";
-import {postDMSOpenTab, selectHandleInput} from "@/utils";
+import {postDMSOpenTab} from "@/utils";
 import {listShop} from "@/api/dict";
 import {isAdmin, isShop, shop} from "@/utils/auth";
-import {pageQueryMrNotify} from "@/api/mr";
+import {pageQueryMrNotify, updateMrConfig} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
-import {poPrintFaceOrder} from "@/api/po";
 
 const moDtoRef = ref({mo: {orderType: "by", orderSource: "store"}, moParts: []})
 const router = useRouter()
@@ -27,6 +26,18 @@ const shopMap = {}
 const admin = ref(false)
 const mrNotifysRef = ref([])
 const selectionMrNotify = ref([])
+const ruleFormRef = ref(null)
+const rules = reactive({
+  storeId: [
+    {required: true, message: '请选择门店', trigger: 'change'}
+  ],
+  vin: [
+    {required: true, message: '请选择车架', trigger: 'change'}
+  ],
+  userPhone: [
+    {required: true, message: '请填写联系方式', trigger: 'change'}
+  ],
+})
 
 const initData = async () => {
   const moId = route.query.id
@@ -92,6 +103,12 @@ async function searchVin() {
     moDtoRef.value.mo.mcSeriesModelName = vinDto.motorName;
     moDtoRef.value.mo.userName = vinDto.ownerName;
     moDtoRef.value.mo.userPhon = vinDto.ownerPhone;
+
+    if (moDtoRef.value.mo.vin) {
+      const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin, status: 0})
+      mrNotifysRef.value = data.list
+    }
+
   }
 }
 
@@ -149,28 +166,15 @@ const deletePart = (part) => {
 }
 
 const createMo = async () => {
-  const ret = await ElMessageBox.confirm('确定要提交吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消'})
-  if (ret !== "confirm") return
-
-  moDtoRef.value.mo.storeImageData = JSON.stringify(moImageList.value)
-  const {data} = await updateMo(moDtoRef.value)
-  if (data) {
-    if ((await finishMos([{id: data.mo.id}])).data) {
-      if (useAppStore().indms) {
-        const dmsUrl = "mo"
-        const iframeUrl = "/mo"
-        postDMSOpenTab(dmsUrl, iframeUrl);
-        return
-      }
-      router.push({path: "/mo", query: {}})
-    }
-  }
+  await ruleFormRef.value.validate();
+  await finishMo(true)
 }
 
 const finishMo = async (showMrNotifyDialog) => {
-
-  const ret = await ElMessageBox.confirm('确定要提交吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消'})
-  if (ret !== "confirm") return
+  if (!moDtoRef.value.mo.mileage) {
+    mileageDialogRef.value = true
+    return
+  }
 
   if (showMrNotifyDialog) {
     if (mrNotifysRef.value.length > 0) {
@@ -179,9 +183,14 @@ const finishMo = async (showMrNotifyDialog) => {
     }
   }
 
+  const ret = await ElMessageBox.confirm('确定要提交吗？', '提示', {confirmButtonText: '确定', cancelButtonText: '取消'})
+  if (ret !== "confirm") return
+
+  moDtoRef.value.mo.storeImageData = JSON.stringify(moImageList.value)
+
   moDtoRef.value.mo.mrNotifyIds = "[]"
   if (selectionMrNotify.value.length > 0) {
-    moDtoRef.value.mo.mrNotifyIds = Json.stringify(selectionMrNotify.value.map(m => m.id))
+    moDtoRef.value.mo.mrNotifyIds = JSON.stringify(selectionMrNotify.value.map(m => m.id))
   }
 
   moDtoRef.value.mo.storeImageData = JSON.stringify(moImageList.value)
@@ -242,18 +251,18 @@ const returnList = async () => {
       </el-form-item>
     </el-form>
     <div class="line"></div>
-    <el-form status-icon class="form">
+    <el-form status-icon class="form" ref="ruleFormRef" :model="moDtoRef.mo" :rules="rules">
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
-      <el-form-item label="车型vin：">{{ moDtoRef.mo.vin }}</el-form-item>
+      <el-form-item label="车型vin：" prop="vin">{{ moDtoRef.mo.vin }}</el-form-item>
       <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="联系人：">
         <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;"/>
       </el-form-item>
-      <el-form-item label="联系方式：">
+      <el-form-item label="联系方式：" prop="userPhone">
         <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"/>
       </el-form-item>
-      <el-form-item label="服务门店：">
+      <el-form-item label="服务门店：" prop="storeId">
         <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable :disabled="!admin">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
@@ -265,7 +274,7 @@ const returnList = async () => {
           <el-radio label="wx">维修</el-radio>
         </el-radio-group>
       </el-form-item>
-      <el-form-item label="车辆里程：">
+      <el-form-item label="车辆里程：" prop="mileage">
         <el-button @click="mileageDialogRef = true" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
         <el-text>{{ moDtoRef.mo.mileage }}km</el-text>
       </el-form-item>
@@ -345,9 +354,11 @@ const returnList = async () => {
     </el-form>
 
     <div>
-      <el-button type="primary" @click="createMo" style="width:100px;" v-show="!moDtoRef.mo.id">创建维保单</el-button>
-      <el-button type="primary" @click="finishMo(true)"
-                 style="width:100px;" v-show="moDtoRef.mo.status === 0">立即处理</el-button>
+      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;" v-show="!moDtoRef.mo.id">
+        创建维保单
+      </el-button>
+      <el-button type="primary" @click="finishMo(true)" style="width:100px;" v-show="moDtoRef.mo.status === 0">立即处理
+      </el-button>
       <el-button type="primary" @click="returnDetail" style="width:100px;" v-show="moDtoRef.mo.id">返回详情</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;" v-show="!moDtoRef.mo.id">返回列表</el-button>
     </div>
@@ -371,10 +382,11 @@ const returnList = async () => {
   </el-dialog>
 
   <el-dialog v-model="mrNotifyDialogRef" title="消除提醒" width="500">
-    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionMrNotifyChange">
+    <el-table ref="multipleTableRef" :data="mrNotifysRef" border @selection-change="selectionMrNotifyChange">
       <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="提醒项目" prop="partName"></el-table-column>
+      <el-table-column label="提醒项目" prop="name"></el-table-column>
     </el-table>
+    <el-button type="primary" @click="finishMo(false)" style="width:100px;">立即提交</el-button>
   </el-dialog>
 
 </template>
