@@ -1,6 +1,6 @@
 <script setup>
 import {finishMos, getLastMileage, getMoById, updateMo} from "@/api/mo";
-import {reactive, ref} from "vue";
+import {computed, reactive, ref} from "vue";
 import {useRoute, useRouter} from "vue-router";
 import QueryPart from "./QueryPart.vue"
 import {previewFile2, removeFile2, uploadFile2} from "@/api/file";
@@ -29,14 +29,32 @@ const selectionMrNotify = ref([])
 const ruleFormRef = ref(null)
 const rules = reactive({
   storeId: [
-    {required: true, message: '请选择门店', trigger: 'change'}
+    {required: true, message: '请选择', trigger: 'change'}
   ],
   vin: [
-    {required: true, message: '请选择车架', trigger: 'change'}
+    {required: true, message: '请选择', trigger: 'change'}
   ],
   userPhone: [
-    {required: true, message: '请填写联系方式', trigger: 'change'}
+    {required: true, message: '请填写', trigger: 'change'}
   ],
+  storeFaultDesc: computed(() => {
+    if (moDtoRef.value.mo.orderType === 'wx') {
+      return [
+        { required: true, message: '请填写', trigger: 'change' }
+      ];
+    } else {
+      return [];
+    }
+  }),
+  repairPlan: computed(() => {
+    if (moDtoRef.value.mo.orderType === 'wx') {
+      return [
+        { required: true, message: '请填写', trigger: 'change' }
+      ];
+    } else {
+      return [];
+    }
+  }),
 })
 
 const initData = async () => {
@@ -251,66 +269,106 @@ const returnList = async () => {
       </el-form-item>
     </el-form>
     <div class="line"></div>
-    <el-form status-icon class="form" ref="ruleFormRef" :model="moDtoRef.mo" :rules="rules">
-      <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
-      <el-form-item label="车型vin：" prop="vin">{{ moDtoRef.mo.vin }}</el-form-item>
-      <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
-      <el-form-item label=""></el-form-item>
-      <el-form-item label="联系人：">
-        <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;"/>
-      </el-form-item>
-      <el-form-item label="联系方式：" prop="userPhone">
-        <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"/>
-      </el-form-item>
-      <el-form-item label="服务门店：" prop="storeId">
-        <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable :disabled="!admin">
-          <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label=""></el-form-item>
-      <el-form-item label="服务项目：">
-        <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id" @change="moDtoRef.moParts = []">
-          <el-radio label="by">保养</el-radio>
-          <el-radio label="wx">维修</el-radio>
-        </el-radio-group>
-      </el-form-item>
-      <el-form-item label="车辆里程：" prop="mileage">
-        <el-button @click="mileageDialogRef = true" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
-        <el-text>{{ moDtoRef.mo.mileage }}km</el-text>
-      </el-form-item>
-      <el-form-item label="">
-        <el-text class="mx-1" type="danger">注：里程不能未空,不能小于上次里程</el-text>
-      </el-form-item>
-      <el-form-item label=""></el-form-item>
-    </el-form>
-    <div class="tx" v-show="mrNotifysRef.length > 0">
-      <div class="tx-1" type="danger">该车存在以下提醒:</div>
-      <div v-for="(item, index) in mrNotifysRef" :key="index" class="tx-1">
-        <span>{{ index + 1 }}. {{ item.name }}</span>
-        <span v-show="item.lastTime">（上次{{ item.lastTime }}，{{ item.lastMileage }}km）</span>
-      </div>
-    </div>
-    <div class="line"></div>
-    <br/>
-    <el-form status-icon v-show="moDtoRef.mo.orderType === 'wx'">
-      <el-form-item label="门店故障描述：">
-        <el-input
-            v-model="moDtoRef.mo.storeFaultDesc"
-            style="width: 1000px"
-            type="textarea"
-            placeholder=""
-        />
-      </el-form-item>
-      <el-form-item label="门店维修方案：">
-        <el-input
-            v-model="moDtoRef.mo.repairPlan"
-            style="width: 1000px"
-            type="textarea"
-            placeholder=""
-        />
-      </el-form-item>
+
+    <el-form  ref="ruleFormRef" :model="moDtoRef.mo" :rules="rules">
+
+      <el-row>
+        <el-col :span="8">
+          <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="车型vin：" prop="vin">{{ moDtoRef.mo.vin }}</el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row>
+        <el-col :span="8">
+          <el-form-item label="联系人：">
+            <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="联系方式：" prop="userPhone">
+            <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="服务门店：" prop="storeId">
+            <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable :disabled="!admin">
+              <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row>
+        <el-col :span="8">
+          <el-form-item label="服务项目：">
+            <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id" @change="moDtoRef.moParts = []">
+              <el-radio label="by">保养</el-radio>
+              <el-radio label="wx">维修</el-radio>
+            </el-radio-group>
+          </el-form-item>
+        </el-col>
+        <el-col :span="16">
+          <el-form-item label="车辆里程：" prop="mileage">
+            <el-button @click="mileageDialogRef = true" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
+            <el-text>{{ moDtoRef.mo.mileage }}km</el-text>
+            <el-text class="mx-1" type="danger">注：里程不能未空,不能小于上次里程</el-text>
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row>
+        <el-col :span="24">
+          <div class="tx" v-show="mrNotifysRef.length > 0">
+            <div class="tx-1" type="danger">该车存在以下提醒:</div>
+            <div v-for="(item, index) in mrNotifysRef" :key="index" class="tx-1">
+              <span>{{ index + 1 }}. {{ item.name }}</span>
+              <span v-show="item.lastTime">（上次{{ item.lastTime }}，{{ item.lastMileage }}km）</span>
+            </div>
+          </div>
+        </el-col>
+      </el-row>
+
+      <el-row  v-show="moDtoRef.mo.orderType === 'wx'">
+        <el-col :span="24">
+          <div class="line"></div>
+        </el-col>
+      </el-row>
+
+      <el-row  v-show="moDtoRef.mo.orderType === 'wx'">
+        <el-col :span="24">
+          <el-form-item label="门店故障描述：" prop="storeFaultDesc">
+            <el-input
+                v-model="moDtoRef.mo.storeFaultDesc"
+                style="width: 1000px"
+                type="textarea"
+                placeholder=""
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
+      <el-row  v-show="moDtoRef.mo.orderType === 'wx'">
+        <el-col :span="24">
+          <el-form-item label="门店维修方案：" prop="repairPlan">
+            <el-input
+                v-model="moDtoRef.mo.repairPlan"
+                style="width: 1000px"
+                type="textarea"
+                placeholder=""
+            />
+          </el-form-item>
+        </el-col>
+      </el-row>
+
     </el-form>
 
+    <div class="line"></div>
     <el-form>
       <el-form-item label="配件明细：">
         <el-button @click="openQueryPart" type="primary">添加</el-button>
