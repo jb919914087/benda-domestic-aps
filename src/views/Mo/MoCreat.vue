@@ -269,7 +269,7 @@ const returnList = async () => {
       </el-form-item>
       <el-form-item label=""></el-form-item>
       <el-form-item label="服务项目：">
-        <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id">
+        <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id" @change="moDtoRef.moParts = []">
           <el-radio label="by">保养</el-radio>
           <el-radio label="wx">维修</el-radio>
         </el-radio-group>
@@ -373,7 +373,7 @@ const returnList = async () => {
   <el-dialog v-model="mileageDialogRef" title="添加里程" width="500">
     <el-form label-width="auto" ref="ruleFormRef" status-icon>
       <div style="text-align: center;">
-        <el-input v-model="mileageRef" type="number" autocomplete="off" style="width:300px;"/>
+        <el-input v-model="mileageRef" type="number" autocomplete="off" style="width:300px;"/>&nbsp;&nbsp;km
       </div>
       <div style="text-align: center;margin-top: 10px;">
         <el-button type="primary" @click="setMmileage">确定</el-button>

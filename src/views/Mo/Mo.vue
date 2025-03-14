@@ -119,7 +119,7 @@ const returnList = async () => {
     </el-tabs>
 
     <div>
-      <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-show="moDtoRef.mo.status === 0">立即处理</el-button>
+      <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;">返回列表</el-button>
     </div>
   </div>
