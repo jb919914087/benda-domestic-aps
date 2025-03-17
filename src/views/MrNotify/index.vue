@@ -121,7 +121,7 @@ search()
       <el-table-column label="上次维保时间">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.lastMileage}}</span>
+            <span>{{ (scope.row.lastTime+"").replaceAll("T"," ")}}</span>
           </div>
         </template>
       </el-table-column>
@@ -142,7 +142,7 @@ search()
       <el-table-column label="触发值（时间）">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.nextTime}}</span>
+            <span>{{ (scope.row.nextTime+"").replaceAll("T"," ")}}</span>
           </div>
         </template>
       </el-table-column>
