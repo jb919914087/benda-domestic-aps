@@ -80,10 +80,10 @@ const returnList = async () => {
       <el-form-item label="服务门店：">{{ moDtoRef.mo.storeName }}</el-form-item>
       <el-form-item label="服务项目：">{{ moDtoRef.mo.orderType === 'by' ? "保养" : "维修" }}</el-form-item>
       <el-form-item label="预约时间："> {{ moDtoRef.mo.reserveTime }}</el-form-item>
-      <el-form-item label=""></el-form-item>
       <el-form-item label="联系人："> {{ moDtoRef.mo.userName }}</el-form-item>
       <el-form-item label="联系方式："> {{ moDtoRef.mo.userPhone }}</el-form-item>
-      <el-form-item label="车辆里程："> {{ moDtoRef.mo.mileage }}</el-form-item>
+      <el-form-item label="车辆里程（用户提供）："> {{ moDtoRef.mo.mileage }}</el-form-item>
+      <el-form-item label="车辆里程（门店提供）："> {{ moDtoRef.mo.storeMileage }}</el-form-item>
     </el-form>
 
     <el-form status-icon  v-show="moDtoRef.mo.orderType === 'wx'">

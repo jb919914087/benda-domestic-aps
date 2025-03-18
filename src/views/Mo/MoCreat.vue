@@ -165,7 +165,7 @@ const setMmileage = async () => {
     return
   }
 
-  moDtoRef.value.mo.mileage = mileageRef.value;
+  moDtoRef.value.mo.storeMileage = mileageRef.value;
   mileageDialogRef.value = false
 }
 
@@ -189,7 +189,7 @@ const createMo = async () => {
 }
 
 const finishMo = async (showMrNotifyDialog) => {
-  if (!moDtoRef.value.mo.mileage) {
+  if (!moDtoRef.value.mo.storeMileage) {
     mileageDialogRef.value = true
     return
   }
@@ -314,9 +314,9 @@ const returnList = async () => {
           </el-form-item>
         </el-col>
         <el-col :span="16">
-          <el-form-item label="车辆里程：" prop="mileage">
+          <el-form-item label="车辆里程：" prop="storeMileage">
             <el-button @click="mileageDialogRef = true" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
-            <el-text>{{ moDtoRef.mo.mileage }}km</el-text>
+            <el-text>{{ moDtoRef.mo.storeMileage }}km</el-text>
             <el-text class="mx-1" type="danger">注：里程不能未空,不能小于上次里程</el-text>
           </el-form-item>
         </el-col>
