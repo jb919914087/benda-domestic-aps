@@ -1,3 +1,4 @@
+cd ..
 
 call npm run build-test
 
