@@ -4,7 +4,7 @@ echo input confirm continue
 set /p cf=
 if "%cf%" neq "confirm"   exit
 
-cd ..
+
 
 call npm run build-online
 
