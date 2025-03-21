@@ -116,8 +116,8 @@ export const routes = [
                 component: () => import('../views/MrConfig/index.vue'),
                 meta: {title: '维保设置', icon: 'Help'}
             }, {
-                path: 'mo',
-                name: 'mo',
+                path: 'mos',
+                name: 'mos',
                 component: () => import('../views/Mo/index.vue'),
                 meta: {title: '维保订单', icon: 'Help'}
             }, {
@@ -127,9 +127,9 @@ export const routes = [
                 hidden: true,
                 meta: {title: '维保单详情', icon: 'Help'}
             },{
-                path: 'moCreat',
-                name: 'moCreat',
-                component: () => import('../views/Mo/MoCreat.vue'),
+                path: 'moCreate',
+                name: 'moCreate',
+                component: () => import('../views/Mo/MoCreate.vue'),
                 hidden: true,
                 meta: {title: '维保单', icon: 'Help'}
             }

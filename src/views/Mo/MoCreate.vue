@@ -40,7 +40,7 @@ const rules = reactive({
   storeFaultDesc: computed(() => {
     if (moDtoRef.value.mo.orderType === 'wx') {
       return [
-        { required: true, message: '请填写', trigger: 'change' }
+        {required: true, message: '请填写', trigger: 'change'}
       ];
     } else {
       return [];
@@ -49,7 +49,7 @@ const rules = reactive({
   repairPlan: computed(() => {
     if (moDtoRef.value.mo.orderType === 'wx') {
       return [
-        { required: true, message: '请填写', trigger: 'change' }
+        {required: true, message: '请填写', trigger: 'change'}
       ];
     } else {
       return [];
@@ -85,7 +85,7 @@ const initData = async () => {
     }
   }
   if (moDtoRef.value.mo.vin) {
-    const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin, status: 0})
+    const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
     mrNotifysRef.value = data.list
   }
 }
@@ -216,12 +216,12 @@ const finishMo = async (showMrNotifyDialog) => {
   if (data) {
     if ((await finishMos([{id: data.mo.id}])).data) {
       if (useAppStore().indms) {
-        const dmsUrl = "mo"
-        const iframeUrl = "/mo"
+        const dmsUrl = "mos"
+        const iframeUrl = "/mos?1=1"
         postDMSOpenTab(dmsUrl, iframeUrl);
         return
       }
-      router.push({path: "/mo", query: {}})
+      router.push({path: "/mos", query: {}})
     }
   }
 }
@@ -243,17 +243,12 @@ const returnDetail = async () => {
 }
 const returnList = async () => {
   if (useAppStore().indms) {
-    const dmsUrl = "mo"
-    const iframeUrl = "/mo"
+    const dmsUrl = "mos"
+    const iframeUrl = "/mos?1=1"
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
-
-  router.push({
-    path: "/mo",
-    query: {}
-  })
-
+  router.push({path: "/mos", query: {}})
 }
 
 </script>
@@ -270,7 +265,7 @@ const returnList = async () => {
     </el-form>
     <div class="line"></div>
 
-    <el-form  ref="ruleFormRef" :model="moDtoRef.mo" :rules="rules">
+    <el-form ref="ruleFormRef" :model="moDtoRef.mo" :rules="rules">
 
       <el-row>
         <el-col :span="8">
@@ -317,7 +312,7 @@ const returnList = async () => {
           <el-form-item label="车辆里程：" prop="storeMileage">
             <el-button @click="mileageDialogRef = true" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
             <el-text>{{ moDtoRef.mo.storeMileage }}km</el-text>
-            <el-text class="mx-1" type="danger">注：里程不能未空,不能小于上次里程</el-text>
+            <el-text class="mx-1" type="danger">注：里程不能为空,不能小于上次里程</el-text>
           </el-form-item>
         </el-col>
       </el-row>
@@ -334,13 +329,13 @@ const returnList = async () => {
         </el-col>
       </el-row>
 
-      <el-row  v-show="moDtoRef.mo.orderType === 'wx'">
+      <el-row v-show="moDtoRef.mo.orderType === 'wx'">
         <el-col :span="24">
           <div class="line"></div>
         </el-col>
       </el-row>
 
-      <el-row  v-show="moDtoRef.mo.orderType === 'wx'">
+      <el-row v-show="moDtoRef.mo.orderType === 'wx'">
         <el-col :span="24">
           <el-form-item label="门店故障描述：" prop="storeFaultDesc">
             <el-input
@@ -353,7 +348,7 @@ const returnList = async () => {
         </el-col>
       </el-row>
 
-      <el-row  v-show="moDtoRef.mo.orderType === 'wx'">
+      <el-row v-show="moDtoRef.mo.orderType === 'wx'">
         <el-col :span="24">
           <el-form-item label="门店维修方案：" prop="repairPlan">
             <el-input
@@ -439,12 +434,15 @@ const returnList = async () => {
     </el-form>
   </el-dialog>
 
-  <el-dialog v-model="mrNotifyDialogRef" title="消除提醒" width="500">
+  <el-dialog v-model="mrNotifyDialogRef" title="更新下次维保时间和里程" width="500">
     <el-table ref="multipleTableRef" :data="mrNotifysRef" border @selection-change="selectionMrNotifyChange">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="提醒项目" prop="name"></el-table-column>
     </el-table>
-    <el-button type="primary" @click="finishMo(false)" style="width:100px;">立即提交</el-button>
+    <div style="text-align: center;margin-top: 10px;">
+      <el-button type="primary" @click="finishMo(false)" style="width:100px;margin-right: 100px;">确定</el-button>
+      <el-button type="primary" @click="mrNotifyDialogRef = false" style="width:100px;">取消</el-button>
+    </div>
   </el-dialog>
 
 </template>

@@ -31,14 +31,14 @@ const handleClick = (tab, event) => {
 }
 const deal = (id) => {
   if (useAppStore().indms) {
-    const dmsUrl = "moCreat?id=" + id
-    const iframeUrl = "/moCreat?id=" + id
+    const dmsUrl = "moCreate?id=" + id
+    const iframeUrl = "/moCreate?id=" + id
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
 
   router.push({
-    path: "/moCreat",
+    path: "/moCreate",
     query: {
       id: id
     }
@@ -47,12 +47,12 @@ const deal = (id) => {
 
 const returnList = async () => {
   if (useAppStore().indms) {
-    const dmsUrl = "mo"
-    const iframeUrl = "/mo"
+    const dmsUrl = "mos"
+    const iframeUrl = "/mos?1=1"
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
-  router.push({path: "/mo", query: {}})
+  router.push({path: "/mos", query: {}})
 }
 
 
