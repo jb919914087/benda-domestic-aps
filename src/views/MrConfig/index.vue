@@ -196,7 +196,7 @@ search()
         <el-button type="primary" icon="search" @click="search">搜索</el-button>
       </el-form-item>
       <el-form-item>
-        <el-button type="primary" style="margin-bottom: 10px" @click="dialogFormVisible = true">添加</el-button>
+        <el-button type="primary" icon="plus" @click="dialogFormVisible = true">添加</el-button>
       </el-form-item>
     </el-form>
   </div>
