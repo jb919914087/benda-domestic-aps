@@ -8,7 +8,7 @@ import {pageQueryVin} from "@/api/vin";
 import {postDMSOpenTab} from "@/utils";
 import {listShop} from "@/api/dict";
 import {isAdmin, isShop, shop} from "@/utils/auth";
-import {pageQueryMrNotify, updateMrConfig} from "@/api/mr";
+import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
 
 const moDtoRef = ref({mo: {orderType: "by", orderSource: "store"}, moParts: []})
@@ -25,6 +25,7 @@ const shops = ref([])
 const shopMap = {}
 const admin = ref(false)
 const mrNotifysRef = ref([])
+const mrNotifysShowRef = ref([])
 const selectionMrNotify = ref([])
 const ruleFormRef = ref(null)
 const rules = reactive({
@@ -87,6 +88,12 @@ const initData = async () => {
   if (moDtoRef.value.mo.vin) {
     const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
     mrNotifysRef.value = data.list
+    mrNotifysShowRef.value = 0
+    for (const item of mrNotifysRef.value) {
+      if (item.status === 0) {
+        mrNotifysShowRef.value.push(item)
+      }
+    }
   }
 }
 initData();
@@ -123,8 +130,14 @@ async function searchVin() {
     moDtoRef.value.mo.userPhon = vinDto.ownerPhone;
 
     if (moDtoRef.value.mo.vin) {
-      const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin, status: 0})
+      const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
       mrNotifysRef.value = data.list
+      mrNotifysShowRef.value = 0
+      for (const item of mrNotifysRef.value) {
+        if (item.status === 0) {
+          mrNotifysShowRef.value.push(item)
+        }
+      }
     }
 
   }
@@ -319,9 +332,9 @@ const returnList = async () => {
 
       <el-row>
         <el-col :span="24">
-          <div class="tx" v-show="mrNotifysRef.length > 0">
+          <div class="tx" v-show="mrNotifysShowRef.length > 0">
             <div class="tx-1" type="danger">该车存在以下提醒:</div>
-            <div v-for="(item, index) in mrNotifysRef" :key="index" class="tx-1">
+            <div v-for="(item, index) in mrNotifysShowRef" :key="index" class="tx-1">
               <span>{{ index + 1 }}. {{ item.name }}</span>
               <span v-show="item.lastTime">（上次{{ item.lastTime }}，{{ item.lastMileage }}km）</span>
             </div>
