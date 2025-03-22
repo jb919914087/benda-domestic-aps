@@ -233,6 +233,13 @@ const cancelMo = (m, fource) => {
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="门店里程">
+        <template #default="scope">
+          <div>
+            <span>{{ scope.row.storeMileage }}</span>
+          </div>
+        </template>
+      </el-table-column>
       <el-table-column label="车辆">
         <template #default="scope">
           <div>
