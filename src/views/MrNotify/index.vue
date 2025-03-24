@@ -121,7 +121,7 @@ search()
       <el-table-column label="上次维保时间">
         <template #default="scope">
           <div>
-            <span>{{ (scope.row.lastTime+"").replaceAll("T"," ")}}</span>
+            <span>{{ ((scope.row.lastTime?scope.row.lastTime:"")+"").replaceAll("T"," ")}}</span>
           </div>
         </template>
       </el-table-column>
