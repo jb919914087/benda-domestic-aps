@@ -127,7 +127,7 @@ async function searchVin() {
     moDtoRef.value.mo.mcSeriesModelId = vinDto.motorId;
     moDtoRef.value.mo.mcSeriesModelName = vinDto.motorName;
     moDtoRef.value.mo.userName = vinDto.ownerName;
-    moDtoRef.value.mo.userPhon = vinDto.ownerPhone;
+    moDtoRef.value.mo.userPhone = vinDto.ownerPhone;
 
     if (moDtoRef.value.mo.vin) {
       const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
