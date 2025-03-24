@@ -11,7 +11,10 @@ import {isAdmin, isShop, shop} from "@/utils/auth";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
 
-const moDtoRef = ref({mo: {orderType: "by", orderSource: "store"}, moParts: []})
+const moDtoRef = ref({
+  mo: {orderType: "by", storeFaultDesc: "保养", repairPlan: "保养", orderSource: "store"},
+  moParts: []
+})
 const router = useRouter()
 const route = useRoute()
 const queryPartRef = ref()
@@ -143,6 +146,15 @@ async function searchVin() {
   }
 }
 
+const changeOrderType = async (type) => {
+  moDtoRef.value.moParts = []
+  moDtoRef.value.mo.storeFaultDesc = null
+  moDtoRef.value.mo.repairPlan = null
+  if (type === "by") {
+    moDtoRef.value.mo.storeFaultDesc = "保养"
+    moDtoRef.value.mo.repairPlan = "保养"
+  }
+}
 const openQueryPart = async () => {
   if (!moDtoRef.value.mo.vin) {
     ElMessageBox.alert('请选择车架号')
@@ -315,7 +327,7 @@ const returnList = async () => {
       <el-row>
         <el-col :span="8">
           <el-form-item label="服务项目：">
-            <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id" @change="moDtoRef.moParts = []">
+            <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id" @change="changeOrderType">
               <el-radio label="by">保养</el-radio>
               <el-radio label="wx">维修</el-radio>
             </el-radio-group>
