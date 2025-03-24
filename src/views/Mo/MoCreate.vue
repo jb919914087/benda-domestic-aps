@@ -412,21 +412,23 @@ const returnList = async () => {
 
       <el-form-item label="图片材料（请上传行驶证、里程表图片）："></el-form-item>
       <el-form-item label="" prop="diagramImageList">
-        <el-upload
-            class="upload-demo"
-            action="action"
-            :limit="5"
-            :auto-upload="false"
-            list-type="picture"
-            ref="moImageRef"
-            :http-request="moImageUpload"
-            :on-remove="moImageRemove"
-            :on-preview="previewFile2"
-            :file-list="moImageList"
-        >
-          <el-button slot="trigger">选取文件</el-button>
-        </el-upload>
-        <el-button style="margin-left: 10px" @click="moImageRef.submit()">上传</el-button>
+        <div style="display: flex;">
+          <el-upload
+              class="upload-demo"
+              action="action"
+              :limit="5"
+              :auto-upload="false"
+              list-type="picture"
+              ref="moImageRef"
+              :http-request="moImageUpload"
+              :on-remove="moImageRemove"
+              :on-preview="previewFile2"
+              :file-list="moImageList"
+          >
+            <el-button slot="trigger">选取文件</el-button>
+          </el-upload>
+          <el-button style="margin-left: 10px" @click="moImageRef.submit()">上传</el-button>
+        </div>
       </el-form-item>
 
     </el-form>
