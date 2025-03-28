@@ -7,7 +7,9 @@ import {exportMoDetails, pageQueryMo, pageSumMo} from "@/api/mo";
 import {useRoute, useRouter} from "vue-router";
 import {useAppStore} from "@/Stores/App";
 import {cancel} from "@/api/mo";
-
+import {hasPermission, PermissionConstants} from "@/api/Constants";
+const has = (c) => hasPermission(c)
+const p = PermissionConstants
 const router = useRouter()
 const route = useRoute()
 
