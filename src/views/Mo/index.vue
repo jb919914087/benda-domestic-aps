@@ -224,7 +224,7 @@ const cancelMo = (m, fource) => {
       <el-table-column label="预约时间">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.reserveTime.replaceAll("T"," ") }}</span>
+            <span>{{ scope.row.reserveTime ? scope.row.reserveTime.replaceAll("T", " ") : "" }}</span>
           </div>
         </template>
       </el-table-column>
