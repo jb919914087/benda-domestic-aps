@@ -161,6 +161,11 @@ export const PermissionConstants = {
      */
     poCreate: "accessory:po:poCreate",
 
+    /**
+     * 维保强制更新
+     */
+     updateFourceMo : "service:mr:updateFourceMo",
+
 }
 export const hasPermission = (p) => {
     const all = permissions()

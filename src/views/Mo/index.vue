@@ -283,7 +283,8 @@ const cancelMo = (m, fource) => {
           <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,false)" v-if="scope.row.status === 0">
             取消
           </el-button>
-          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,true)" v-if="scope.row.status === 1">
+          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,true)" v-if="scope.row.status === 1"
+                     v-show="has(p.updateFourceMo)">
             强制取消
           </el-button>
         </template>
