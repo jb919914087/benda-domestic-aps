@@ -164,13 +164,19 @@ export const PermissionConstants = {
     /**
      * 维保强制更新
      */
-     updateFourceMo : "service:mr:updateFourceMo",
+    updateFourceMo: "service:mr:updateFourceMo",
 
 }
 export const hasPermission = (p) => {
     const all = permissions()
     if (p && all) {
-        return all.includes(p)
+        for (const per of all) {
+            if (per.indexOf(p) > -1) {
+                return true
+            }
+        }
+        return false
+        // return all.includes(p)
     } else {
         return false
     }
