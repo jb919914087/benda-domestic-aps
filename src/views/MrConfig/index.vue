@@ -11,12 +11,12 @@ const paging = reactive({
   pageSize: 10,
   total: 0
 })
-//提醒期数,0：维修-常规，1：保养-首次，2保养-二次，3：保养-常规
 const periodArray = [
   {id: 0, name: '维修-常规'},
   {id: 1, name: '保养-首次'},
   {id: 2, name: '保养-二次'},
-  {id: 3, name: '保养-常规'}
+  {id: 3, name: '保养-三次'},
+  {id: 1000, name: '保养-常规'}
 ]
 const tableData = ref([])
 
