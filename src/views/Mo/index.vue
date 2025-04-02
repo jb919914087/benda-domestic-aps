@@ -252,7 +252,7 @@ const cancelMo = (m, fource) => {
       <el-table-column label="服务门店">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.storeId + scope.row.storeName }}</span>
+            <span>{{ scope.row.storeId  }}{{ scope.row.storeName }}</span>
           </div>
         </template>
       </el-table-column>

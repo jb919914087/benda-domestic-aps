@@ -214,6 +214,12 @@ const createMo = async () => {
 }
 
 const finishMo = async (showMrNotifyDialog) => {
+
+  if (!moDtoRef.value.mo.diagramImageList || moDtoRef.value.mo.diagramImageList.length === 0) {
+    ElMessageBox.alert('请上传维修图片')
+    return
+  }
+
   if (!moDtoRef.value.mo.storeMileage) {
     mileageDialogRef.value = true
     return
@@ -410,7 +416,7 @@ const returnList = async () => {
         </el-table>
       </el-form-item>
 
-      <el-form-item label="图片材料（请上传行驶证、里程表图片）："></el-form-item>
+      <div style="display: flex;align-items:baseline"><span style="color:red;">*&nbsp;&nbsp;</span><el-form-item label="图片材料（请上传行驶证、里程表图片）："></el-form-item></div>
       <el-form-item label="" prop="diagramImageList">
         <div style="display: flex;">
           <el-upload

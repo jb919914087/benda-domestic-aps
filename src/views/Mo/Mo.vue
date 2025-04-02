@@ -68,11 +68,11 @@ const returnList = async () => {
         }}
       </el-form-item>
       <el-form-item label="来源："> {{ moDtoRef.mo.orderSource == "app" ? "APP" : "线下门店" }}</el-form-item>
-      <el-form-item label="创建时间：">{{ moDtoRef.mo.createdTime }}</el-form-item>
+      <el-form-item label="创建时间：">{{ moDtoRef.mo.createdTime.replaceAll("T", " ") }}</el-form-item>
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
       <el-form-item label="车辆VIN：">{{ moDtoRef.mo.vin }}</el-form-item>
       <el-form-item label="发动机号：">{{ moDtoRef.mo.engineNo }}</el-form-item>
-      <el-form-item label="完结时间：">{{ moDtoRef.mo.finishTime }}</el-form-item>
+      <el-form-item label="完结时间：">{{ moDtoRef.mo.finishTime ? moDtoRef.mo.finishTime.replaceAll("T", " "):"" }} </el-form-item>
     </el-form>
 
     <div class="line"></div>
