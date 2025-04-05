@@ -215,10 +215,10 @@ const createMo = async () => {
 
 const finishMo = async (showMrNotifyDialog) => {
 
-  if (!moDtoRef.value.mo.diagramImageList || moDtoRef.value.mo.diagramImageList.length === 0) {
-    ElMessageBox.alert('请上传维修图片')
-    return
-  }
+  // if (!moDtoRef.value.mo.diagramImageList || moDtoRef.value.mo.diagramImageList.length === 0) {
+  //   ElMessageBox.alert('请上传维修图片')
+  //   return
+  // }
 
   if (!moDtoRef.value.mo.storeMileage) {
     mileageDialogRef.value = true
