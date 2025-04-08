@@ -127,13 +127,27 @@ const reset = () => {
 }
 
 const exportListExcel = async () => {
+  const poIdList = []
+  if (multipleSelection.value.length >0) {
+    for (const po of multipleSelection.value) {
+      poIdList.push(po.id)
+    }
+  }
   const params = getParams()
+  params.poIdList = poIdList.join(",")
   const res = await exportPo({...params,})
   exportExcel(res, "采购单数据")
 }
 
 const exportDetailsExcel = async () => {
+  const poIdList = []
+  if (multipleSelection.value.length >0) {
+    for (const po of multipleSelection.value) {
+      poIdList.push(po.id)
+    }
+  }
   const params = getParams()
+  params.poIdList = poIdList.join(",")
   const res = await exportPoDetails({...params,})
   exportExcel(res, "采购单明细数据")
 }
