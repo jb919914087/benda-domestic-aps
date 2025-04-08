@@ -242,6 +242,11 @@ const cancelMo = (m, fource) => {
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="车型">
+        <template #default="scope">
+            {{ scope.row.mcSeriesModelName }}
+        </template>
+      </el-table-column>
       <el-table-column label="里程KM" >
         <template #default="scope">
           <div>
@@ -277,6 +282,11 @@ const cancelMo = (m, fource) => {
                 scope.row.status == -1 ? "已取消" : scope.row.status == 0 ? "待服务" : scope.row.status == 1 ? "已完成" : ""
               }}</span>
           </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="创建时间" width="100px">
+        <template #default="scope">
+          {{ scope.row.createdTime ? scope.row.createdTime.replaceAll("T", " ") : "" }}
         </template>
       </el-table-column>
       <el-table-column label="操作" width="250px">
