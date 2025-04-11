@@ -235,16 +235,16 @@ const cancelMo = (m, fource) => {
           </div>
         </template>
       </el-table-column>
+      <el-table-column label="车型">
+        <template #default="scope">
+          {{ scope.row.mcSeriesModelName }}
+        </template>
+      </el-table-column>
       <el-table-column label="车辆">
         <template #default="scope">
           <div>
             <span>{{ scope.row.vin }}</span>
           </div>
-        </template>
-      </el-table-column>
-      <el-table-column label="车型">
-        <template #default="scope">
-            {{ scope.row.mcSeriesModelName }}
         </template>
       </el-table-column>
       <el-table-column label="里程KM" >
