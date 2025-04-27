@@ -58,7 +58,7 @@ export const routes = [
     {
         path: '/',
         name: '',
-        redirect: '/labour',
+        redirect: '/',
         component: Layout,
         meta: {title: '售后管理', icon: 'Menu'},
         children: [
@@ -101,7 +101,7 @@ export const routes = [
     {
         path: '/',
         name: '',
-        redirect: '/mr',
+        redirect: '/',
         component: Layout,
         meta: {title: '维保管理', icon: 'Menu'},
         children: [
@@ -132,6 +132,21 @@ export const routes = [
                 component: () => import('../views/Mo/MoCreate.vue'),
                 hidden: true,
                 meta: {title: '维保单', icon: 'Help'}
+            }
+        ]
+    } ,
+    {
+        path: '/',
+        name: '',
+        redirect: '/',
+        component: Layout,
+        meta: {title: '系统管理', icon: 'Menu'},
+        children: [
+            {
+                path: 'log',
+                name: 'log',
+                component: () => import('../views/Log/index.vue'),
+                meta: {title: '日志查看', icon: 'Help'}
             }
         ]
     }
