@@ -28,12 +28,11 @@
         </div>
       </el-form-item>
     </el-form>
-    <i-frame v-model:src="url"></i-frame>
+    <div v-html="text"></div>
   </div>
 </template>
 
 <script setup>
-import iFrame from '@/components/iFrame/index.vue'
 import {clearLog, clearLogLevel, getLogCount, setLogLevel} from "@/api/log.js";
 import {nextTick, ref} from "vue";
 //获取当前时间 小时
@@ -41,6 +40,7 @@ const date = new Date()
 const hours = date.getHours() + 1
 const line = ref(500)
 const url = ref()
+const text = ref()
 const className = ref([])
 const logLevel = ref("DEBUG")
 const logInfo = ref()
@@ -48,8 +48,16 @@ const logCount = ref(0)
 
 const changeLine = () => {
   url.value = ""
-  nextTick(() => {
+  nextTick(async () => {
     url.value = import.meta.env.VITE_APP_BASE_API + "/log/" + hours + "/" + line.value
+
+    try {
+      const response = await fetch(url.value)
+      text.value = await response.text()
+    } catch (e) {
+
+      console.error('日志获取失败:', e)
+    }
   })
 }
 const addLine = (count) => {
