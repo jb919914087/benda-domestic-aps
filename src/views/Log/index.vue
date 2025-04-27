@@ -3,7 +3,12 @@
     <el-form>
       <el-form-item label="日志设置：">
         <div style="display: flex;gap:10px;">
-          <el-select v-model:value="className"   clearable filterable multiple style="width: 500px"/>
+          <el-select v-model="className" placeholder="选择" style="width: 300px"
+                     clearable filterable multiple
+                     remote remote-show-suffix @remote-method="getClassNames"
+          >
+            <el-option v-for="item in classNames" :key="item.className" :label="item.className" :value="item.className"/>
+          </el-select>
           <el-select v-model="logLevel" style="width: 100px">
             <el-option label="DEBUG" value="DEBUG"></el-option>
             <el-option label="INFO" value="INFO"></el-option>
@@ -33,8 +38,9 @@
 </template>
 
 <script setup>
-import {clearLog, clearLogLevel, getLogCount, setLogLevel} from "@/api/log.js";
+import {clearLog, clearLogLevel, getLogCount, listClassNames, setLogLevel} from "@/api/log.js";
 import {nextTick, ref} from "vue";
+
 //获取当前时间 小时
 const date = new Date()
 const hours = date.getHours() + 1
@@ -42,9 +48,14 @@ const line = ref(500)
 const url = ref()
 const text = ref()
 const className = ref([])
+const classNames = ref([])
 const logLevel = ref("DEBUG")
 const logInfo = ref()
 const logCount = ref(0)
+
+const getClassNames = async (searchKey) => {
+  classNames.value = (await listClassNames(searchKey || "")).data
+}
 
 const changeLine = () => {
   url.value = ""
@@ -60,6 +71,7 @@ const changeLine = () => {
     }
   })
 }
+
 const addLine = (count) => {
   line.value = Number.parseInt(line.value) + Number.parseInt(count)
   changeLine()
@@ -75,6 +87,7 @@ const clearLogHandler = async () => {
 
 async function getLogCountHandler() {
   let value = (await getLogCount()).data;
+  className.value = value
   logInfo.value = JSON.stringify(value)
   logCount.value = value.length
 }
@@ -93,6 +106,7 @@ changeLine()
 
 setTimeout(async () => {
   await getLogCountHandler();
+  await getClassNames();
 }, 100)
 
 </script>

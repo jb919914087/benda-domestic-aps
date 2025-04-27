@@ -27,3 +27,9 @@ export function clearLog() {
         method: 'get'
     })
 }
+export function listClassNames(searchKey) {
+    return request({
+        url: '/listClassNames/'+searchKey,
+        method: 'get'
+    })
+}
