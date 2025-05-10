@@ -135,9 +135,9 @@ async function searchVin() {
     if (moDtoRef.value.mo.vin) {
       const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
       mrNotifysRef.value = data.list
-      mrNotifysShowRef.value = 0
+      mrNotifysShowRef.value = []
       for (const item of mrNotifysRef.value) {
-        if (item.status === 0) {
+        if (item.status === 0 ) {
           mrNotifysShowRef.value.push(item)
         }
       }
@@ -226,9 +226,14 @@ const finishMo = async (showMrNotifyDialog) => {
   }
 
   if (showMrNotifyDialog) {
-    if (mrNotifysRef.value.length > 0) {
-      mrNotifyDialogRef.value = true
-      return
+    //如果是 保养 ,忽略选择 后台会直接把 id选中
+    if (moDtoRef.value.mo.orderType === "by") {
+
+    } else {
+      if (mrNotifysRef.value.length > 0) {
+        mrNotifyDialogRef.value = true
+        return
+      }
     }
   }
 
@@ -416,7 +421,9 @@ const returnList = async () => {
         </el-table>
       </el-form-item>
 
-      <div style="display: flex;align-items:baseline"><span style="color:red;">*&nbsp;&nbsp;</span><el-form-item label="图片材料（请上传行驶证、里程表图片）："></el-form-item></div>
+      <div style="display: flex;align-items:baseline"><span style="color:red;">*&nbsp;&nbsp;</span>
+        <el-form-item label="图片材料（请上传行驶证、里程表图片）："></el-form-item>
+      </div>
       <el-form-item label="" prop="diagramImageList">
         <div style="display: flex;">
           <el-upload
