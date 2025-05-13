@@ -430,7 +430,7 @@ const returnList = async () => {
               class="upload-demo"
               action="action"
               :limit="5"
-              :auto-upload="false"
+              :auto-upload="true"
               list-type="picture"
               ref="moImageRef"
               :http-request="moImageUpload"
@@ -440,7 +440,7 @@ const returnList = async () => {
           >
             <el-button slot="trigger">选取文件</el-button>
           </el-upload>
-          <el-button style="margin-left: 10px" @click="moImageRef.submit()">上传</el-button>
+          <el-button style="margin-left: 10px" @click="moImageRef.submit()" v-if="false">上传</el-button>
         </div>
       </el-form-item>
 
