@@ -198,7 +198,8 @@ onMounted(() => {
 
   <div class="elForm" v-if="has(p.getCoDto)">
     <el-form status-icon class="form">
-      <el-form-item label="索赔单号：" class="grid3">{{ coDtoRef.co.claimNumber }}（{{ statusMap[coDtoRef.co.status] }}）</el-form-item>
+      <el-form-item label="索赔单号：" class="grid2">{{ coDtoRef.co.claimNumber }}（{{ statusMap[coDtoRef.co.status] }}）</el-form-item>
+      <el-form-item label="维保单号：">{{ coDtoRef.co.moNumber }}</el-form-item>
 
       <el-form-item label="车架号：">{{ coDtoRef.co.vin }}（{{ coDtoRef.co.motorName }}）</el-form-item>
       <el-form-item label="车主姓名：">{{ coDtoRef.co.ownerName }}</el-form-item>
