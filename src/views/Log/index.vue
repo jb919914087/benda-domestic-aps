@@ -26,7 +26,7 @@
             <el-option label="FATAL" value="FATAL"></el-option>
           </el-select>
           <el-button type="primary" @click="setLogLevelHandler">设置</el-button>
-          <el-button type="primary" @click="clearLogLevelHandler">清空设置</el-button>
+          <el-button type="primary" @click="clearLogLevelHandler">清空</el-button>
           <el-tooltip :content="logInfo">
             <span>({{ logCount }})</span>
           </el-tooltip>
@@ -35,11 +35,10 @@
       <el-form-item label="日志读取">
         <div style="display: flex;gap:10px;">
           <el-input type="number" :min="500" :step="500" v-model="line" @change="changeLine"/>
-          <el-button type="primary" @click="addLine(500)">增加500行</el-button>
-          <el-button type="primary" @click="restLine(500)">重置</el-button>
-          <el-button type="primary" @click="changeLine()">刷新</el-button>
+          <el-button type="primary" @click="addLine(500)">增加</el-button>
+          <el-button type="primary" @click="changeLine()">获取</el-button>
           <a :href="url" target="_blank" style="display: block;white-space: nowrap; "> {{ url }}</a>
-          <el-button type="primary" @click="clearLogHandler">清空日志</el-button>
+          <el-button type="primary" @click="clearLogHandler">清空</el-button>
         </div>
       </el-form-item>
     </el-form>
