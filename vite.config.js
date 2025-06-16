@@ -1,12 +1,12 @@
 import {defineConfig, loadEnv} from 'vite'
 import vue from '@vitejs/plugin-vue'
-import {resolve} from "path";
-// element+ 自动导入
 import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import {ElementPlusResolver} from 'unplugin-vue-components/resolvers'
-const Timestamp = new Date().getTime();//随机时间戳
+import { resolve } from 'path'
 import { vitePluginLineCopy } from '@line-copy/vite-plugin';
+
+const Timestamp = new Date().getTime();//随机时间戳
 
 // https://vitejs.dev/config/
 export default defineConfig(({mode}) => {
@@ -25,7 +25,7 @@ export default defineConfig(({mode}) => {
         ],
         resolve: {
             alias: {
-                '@': resolve(__dirname, "src") // @代替src
+                '@': resolve(process.cwd(), 'src')  // ✅ 不用 __dirname
             }
         },
         base: './',
