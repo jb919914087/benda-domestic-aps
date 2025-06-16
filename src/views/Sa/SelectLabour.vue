@@ -74,7 +74,8 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="选择工时" width="800px"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)" title="选择工时" width="800px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">

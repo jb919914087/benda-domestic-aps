@@ -171,7 +171,8 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)"
              title="绑定工时"
              :before-close="handleClose"
              :fullscreen="false"

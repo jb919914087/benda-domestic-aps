@@ -156,7 +156,8 @@ const reset = () => {
 
 </script>
 <template>
-  <el-dialog v-model="showDialog" :title="title+' '+info" width="1000px"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)" :title="title+' '+info" width="1000px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">

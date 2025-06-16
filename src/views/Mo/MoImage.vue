@@ -72,7 +72,8 @@ defineExpose({
   <el-image-viewer v-if="showViewer" @close=" showViewer = false " :url-list="picList"/>
 
 
-  <el-dialog v-model="showDialog" :title="video.name" width="800px"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)" :title="video.name" width="800px"
              :before-close="closeVideo"
              :fullscreen="false"
              :closeOnClickModal="false">

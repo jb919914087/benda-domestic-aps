@@ -65,7 +65,8 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)"
              :title="ruleForm.id ? '编辑配件供应商':'创建配件供应商'"
              width="900px"
              :before-close="handleClose"

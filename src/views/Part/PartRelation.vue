@@ -146,7 +146,8 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)"
              title="关联配件"
              :before-close="handleClose"
              :fullscreen="false"

@@ -41,7 +41,8 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog" title="物流进度" width="900px"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)" title="物流进度" width="900px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">

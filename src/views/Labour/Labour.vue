@@ -134,7 +134,8 @@ export default {
 }
 </script>
 <template>
-  <el-dialog v-model="showDialog"
+  <el-dialog    :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)"
              :title="ruleForm.id ? '编辑工时':'创建工时'"
              width="1200px"
              :before-close="handleClose"
