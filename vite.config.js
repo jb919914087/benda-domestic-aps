@@ -21,7 +21,7 @@ export default defineConfig(({mode}) => {
             Components({
                 resolvers: [ElementPlusResolver()],
             }),
-            vitePluginLineCopy(['el-table','el-form-item','el-button'])
+            vitePluginLineCopy(['el-select','el-button','el-input','el-form-item','el-table','el-radio'])
         ],
         resolve: {
             alias: {
@@ -31,7 +31,7 @@ export default defineConfig(({mode}) => {
         base: './',
         server: {
             host: '0.0.0.0',
-            port: 4000,
+            port: 80,
             proxy: {
                 // 本地开发环境通过代理实现跨域，生产环境使用 nginx 转发
                 "/dev-api": {
