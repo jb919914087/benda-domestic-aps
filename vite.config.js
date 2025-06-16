@@ -6,6 +6,7 @@ import AutoImport from 'unplugin-auto-import/vite'
 import Components from 'unplugin-vue-components/vite'
 import {ElementPlusResolver} from 'unplugin-vue-components/resolvers'
 const Timestamp = new Date().getTime();//随机时间戳
+import { vitePluginLineCopy } from '@line-copy/vite-plugin';
 
 // https://vitejs.dev/config/
 export default defineConfig(({mode}) => {
@@ -19,7 +20,8 @@ export default defineConfig(({mode}) => {
             }),
             Components({
                 resolvers: [ElementPlusResolver()],
-            })
+            }),
+            vitePluginLineCopy(['el-table','el-form-item','el-button'])
         ],
         resolve: {
             alias: {
@@ -34,8 +36,8 @@ export default defineConfig(({mode}) => {
                 // 本地开发环境通过代理实现跨域，生产环境使用 nginx 转发
                 "/dev-api": {
                     // target: 'https://sale.bendamotor.cn/bendaServiceWeb',
-                    // target: 'https://sale.bendamotor.cn/bendaServiceTestWeb',
-                    target: 'http://127.0.0.1:8060',
+                    target: 'https://sale.bendamotor.cn/bendaServiceTestWeb',
+                    // target: 'http://127.0.0.1:8060',
                     changeOrigin: true,
                     // rewrite: (path) => path.replace(/^\/dev-api/, ""),
                     rewrite: path => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '')
