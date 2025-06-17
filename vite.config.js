@@ -21,7 +21,7 @@ export default defineConfig(({mode}) => {
             Components({
                 resolvers: [ElementPlusResolver()],
             }),
-            vitePluginLineCopy(['el-select','el-button','el-input','el-form-item','el-table','el-radio'])
+            vitePluginLineCopy()
         ],
         resolve: {
             alias: {
