@@ -212,7 +212,7 @@ export default {
         <div v-for="item in  ruleForm.list">
           <block v-if="!item.deleted">
             <el-form-item label="  ">
-              {{ item.labour.name }}
+              {{ item.labour ? item.labour.name  :  item.labourName}}
             </el-form-item>
 
             <el-form-item label=" ">
