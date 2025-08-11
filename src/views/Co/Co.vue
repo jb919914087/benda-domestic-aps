@@ -201,7 +201,7 @@ onMounted(() => {
       <el-form-item label="索赔单号：" class="grid2">{{ coDtoRef.co.claimNumber }}（{{ statusMap[coDtoRef.co.status] }}）</el-form-item>
       <el-form-item label="维保单号：">{{ coDtoRef.co.moNumber }}</el-form-item>
 
-      <el-form-item label="车架号：">{{ coDtoRef.co.vin }}（{{ coDtoRef.co.motorName }}）</el-form-item>
+      <el-form-item label="车架号：" class="grid2">{{ coDtoRef.co.vin }}（{{ coDtoRef.co.motorName }}）</el-form-item>
       <el-form-item label="车主姓名：">{{ coDtoRef.co.ownerName }}</el-form-item>
       <el-form-item label="行驶里程：">{{ coDtoRef.co.mileage }}km</el-form-item>
 
@@ -302,8 +302,8 @@ onMounted(() => {
 }
 
 .elForm .form .grid2 {
-  grid-column-start: 2;
-  grid-column-end: 4;
+  grid-column-start: 1;
+  grid-column-end: 2;
 }
 
 .elForm .form .grid3 {
