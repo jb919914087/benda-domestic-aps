@@ -271,7 +271,7 @@ const cancelMo = (m, fource) => {
       <el-table-column label="评价" width="100px">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.commentScore == -1 ? "未评价" : "已评价" }}</span>
+            <span>{{ !scope.row.commentScore || scope.row.commentScore == -1 ? "未评价" : "已评价" }}</span>
           </div>
         </template>
       </el-table-column>
