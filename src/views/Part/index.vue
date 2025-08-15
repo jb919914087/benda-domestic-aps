@@ -11,6 +11,7 @@ import PartLabel from "@/components/Label/PartLabel.vue";
 import {uploadFile2} from "@/api/file";
 import {uploadPartLabel} from "@/api/label";
 import PartRelation from "@/views/Part/PartRelation.vue";
+import PartLog from "@/views/Part/PartLog.vue";
 
 const router = useRouter()
 
@@ -38,6 +39,9 @@ const dialogCreatePartParts = ref({})
 
 const showDialogCreatePartRelation = ref(false)
 const dialogCreatePartRelation = ref({})
+
+const showDialogCreatePartLog = ref(false)
+const dialogCreatePartLog = ref({})
 
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
@@ -81,7 +85,7 @@ const getList = async () => {
   const params = {
     ...searchForm,
     order: "created_time desc",
-    excludeTypes: ["Sa", "PartLabour", "PartPartsDto", "PartRelationDto"].join(',')
+    excludeTypes: ["Sa", "PartLabour", "PartPartsDto", "PartRelationDto", "PartLog"].join(',')
   }
   // 接口请求
   const {curPage, pageSize} = paging
@@ -94,16 +98,17 @@ const getList = async () => {
   paging.total = +data.total || 0
 }
 
-const getByPartId = async (id, type, type2, type3) => {
+const getByPartId = async (id, type, type2, type3, type4) => {
   const params = {
     //...searchForm,
     //order: "created_time desc",
     excludeTypes:
-        ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto"]
+        ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog"]
             .join(',')
             .replaceAll(type, "ignore")
             .replaceAll(type2, "ignore")
             .replaceAll(type3, "ignore")
+            .replaceAll(type4, "ignore")
   }
   params.includeIds = [id].join(",")
   const {data} = await pageQueryPart({...params, curPage: 1, pageSize: 1})
@@ -142,6 +147,11 @@ const editPartRelation = async (m) => {
   let part = await getByPartId(m.id, "PartRelationDto");
   dialogCreatePartRelation.value.initData(JSON.parse(JSON.stringify(part)))
   showDialogCreatePartRelation.value = true
+}
+const openPartLog = async (m) => {
+  let part = await getByPartId(m.id, "PartLog");
+  dialogCreatePartLog.value.initData(JSON.parse(JSON.stringify(part)))
+  showDialogCreatePartLog.value = true
 }
 const delPart = async (m) => {
   ElMessageBox.confirm(
@@ -305,6 +315,7 @@ onMounted(() => {
             <el-button size="small" style="margin: 2px;" @click="editPartRelation(scope.row)">关联配件</el-button>
             <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
             <el-button size="small" style="margin: 2px;" @click="delPart(scope.row)">删除</el-button>
+            <el-button size="small" style="margin: 2px;" @click="openPartLog(scope.row)">日志</el-button>
           </div>
         </template>
       </el-table-column>
@@ -321,5 +332,6 @@ onMounted(() => {
   <PartLabours ref="dialogCreatePartLabours" v-model:showDialog="showDialogCreatePartLabours" @refresh="getList"/>
   <PartParts ref="dialogCreatePartParts" v-model:showDialog="showDialogCreatePartParts" @refresh="getList"/>
   <PartRelation ref="dialogCreatePartRelation" v-model:showDialog="showDialogCreatePartRelation" @refresh="getList"/>
+  <PartLog ref="dialogCreatePartLog" v-model:showDialog="showDialogCreatePartLog"></PartLog>
   <PartLabel ref="partLabelRef"></PartLabel>
 </template>
