@@ -31,8 +31,8 @@ const handleClick = (tab, event) => {
 }
 const deal = (id) => {
   if (useAppStore().indms) {
-    const dmsUrl = "moCreate?id=" + id
-    const iframeUrl = "/moCreate?id=" + id
+    const dmsUrl = "moCreate?action=deal&id=" + id
+    const iframeUrl = "/moCreate?action=deal&id=" + id
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
@@ -40,6 +40,7 @@ const deal = (id) => {
   router.push({
     path: "/moCreate",
     query: {
+      action:"deal",
       id: id
     }
   })

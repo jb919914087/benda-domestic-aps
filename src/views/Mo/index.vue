@@ -8,6 +8,7 @@ import {useRoute, useRouter} from "vue-router";
 import {useAppStore} from "@/Stores/App";
 import {cancel} from "@/api/mo";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
+
 const has = (c) => hasPermission(c)
 const p = PermissionConstants
 const router = useRouter()
@@ -102,16 +103,28 @@ const detailMo = (m) => {
   router.push({path: "/detailMo", query: {id: m.id}})
 }
 
-const createMo = () => {
+const editMo = (m) => {
 
   if (useAppStore().indms) {
-    const dmsUrl = "moCreate"
-    const iframeUrl = "/moCreate?1=1"
+    const dmsUrl = "moCreate?action=edit&id=" + m.id
+    const iframeUrl = "/moCreate?action=edit&id=" + m.id
     postDMSOpenTab(dmsUrl, iframeUrl);
     return
   }
 
-  router.push({path: "/moCreate", query: {}})
+  router.push({path: "/moCreate", query: {action: "edit",id: m.id}})
+}
+
+const createMo = () => {
+
+  if (useAppStore().indms) {
+    const dmsUrl = "moCreate?action=new"
+    const iframeUrl = "/moCreate?action=new"
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({path: "/moCreate", query: {action: "new"}})
 }
 
 const cancelMo = (m, fource) => {
@@ -247,7 +260,7 @@ const cancelMo = (m, fource) => {
           </div>
         </template>
       </el-table-column>
-      <el-table-column label="里程KM" >
+      <el-table-column label="里程KM">
         <template #default="scope">
           <div>
             <span>{{ scope.row.storeMileage }}</span>
@@ -257,7 +270,7 @@ const cancelMo = (m, fource) => {
       <el-table-column label="服务门店">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.storeId  }}{{ scope.row.storeName }}</span>
+            <span>{{ scope.row.storeId }}{{ scope.row.storeName }}</span>
           </div>
         </template>
       </el-table-column>
@@ -292,6 +305,9 @@ const cancelMo = (m, fource) => {
       <el-table-column label="操作" width="250px">
         <template #default="scope">
           <el-button style="margin: 2px" size="small" @click="detailMo(scope.row)">详情</el-button>
+          <el-button style="margin: 2px" size="small" @click="editMo(scope.row)" v-if="scope.row.status === 0">
+            编辑
+          </el-button>
           <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,false)" v-if="scope.row.status === 0">
             取消
           </el-button>

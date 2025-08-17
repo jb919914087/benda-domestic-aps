@@ -4,7 +4,7 @@ import router from './Router'
 import './Styles/common.less'
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
 import { createPinia } from 'pinia'
-import {handleShowDebugInfo} from '@line-copy/common/showDebugInfo';
+import {handleShowDebugInfo} from '@line-copy/common';
 
 const pinia = createPinia()
 // 自动引入所有icon

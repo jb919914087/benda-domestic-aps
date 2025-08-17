@@ -11,6 +11,7 @@ import {isAdmin, isShop, shop} from "@/utils/auth";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
 
+const actionRef = ref("new")
 const moDtoRef = ref({
   mo: {orderType: "by", storeFaultDesc: "保养", repairPlan: "保养", orderSource: "store"},
   moParts: []
@@ -62,6 +63,7 @@ const rules = reactive({
 })
 
 const initData = async () => {
+  actionRef.value = route.query.action || "new"
   const moId = route.query.id
   if (moId) {
     const moDto = (await getMoById({moId})).data;
@@ -291,7 +293,8 @@ const returnList = async () => {
 
 <template>
   <div class="elForm">
-    <el-form status-icon :inline="true">
+    {{actionRef}}
+    <el-form status-icon :inline="true" v-show="actionRef === 'new'">
       <el-form-item label="" prop="searchKey">
         <el-input v-model="searchKey" placeholder="车架号" style="width:400px;"/>
       </el-form-item>
@@ -318,17 +321,17 @@ const returnList = async () => {
       <el-row>
         <el-col :span="8">
           <el-form-item label="联系人：">
-            <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;"/>
+            <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;" :disabled="actionRef === 'edit' "/>
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="联系方式：" prop="userPhone">
-            <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"/>
+            <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"  :disabled="actionRef === 'edit' "/>
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="服务门店：" prop="storeId">
-            <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable :disabled="!admin">
+            <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable   :disabled="!admin || actionRef === 'edit' ">
               <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
             </el-select>
           </el-form-item>
@@ -402,7 +405,7 @@ const returnList = async () => {
     <div class="line"></div>
     <el-form>
       <el-form-item label="配件明细：">
-        <el-button @click="openQueryPart" type="primary">添加</el-button>
+        <el-button @click="openQueryPart" type="primary" v-show="actionRef==='new' || actionRef==='deal' ">添加</el-button>
       </el-form-item>
       <el-form-item label="">
         <el-table ref="multipleTableRef" :data="moDtoRef.moParts" key="id" border>
@@ -447,10 +450,17 @@ const returnList = async () => {
     </el-form>
 
     <div>
-      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;" v-show="!moDtoRef.mo.id">
+      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;" 
+                 v-if="actionRef === 'new' ">
         创建维保单
       </el-button>
-      <el-button type="primary" @click="finishMo(true)" style="width:100px;" v-show="moDtoRef.mo.status === 0">立即处理
+      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;" 
+                 v-if="actionRef === 'edit' ">
+        保存维保单
+      </el-button>
+      <el-button type="primary" @click="finishMo(true)" style="width:100px;"
+                 v-show="moDtoRef.mo.status === 0 && actionRef === 'deal'" >
+        立即处理
       </el-button>
       <el-button type="primary" @click="returnDetail" style="width:100px;" v-show="moDtoRef.mo.id">返回详情</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;" v-show="!moDtoRef.mo.id">返回列表</el-button>
