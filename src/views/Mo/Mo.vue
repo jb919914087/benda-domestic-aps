@@ -86,6 +86,12 @@ const returnList = async () => {
       <el-form-item label="车辆里程（用户提供）："> {{ moDtoRef.mo.mileage }}</el-form-item>
       <el-form-item label="车辆里程（门店提供）："> {{ moDtoRef.mo.storeMileage }}</el-form-item>
     </el-form>
+    
+    <el-form status-icon class="form">
+      <el-form-item label="优惠卷：">{{ moDtoRef.mo.couponName }} {{ moDtoRef.mo.couponCode }}</el-form-item>
+      <el-form-item label="优惠卷金额：">{{ moDtoRef.mo.couponPrice ?"￥":"" }} {{ moDtoRef.mo.couponPrice  }}</el-form-item>
+      <el-form-item label="商户结算：">{{moDtoRef.mo.couponSettlementPrice?"￥":""}}{{ moDtoRef.mo.couponSettlementPrice }}</el-form-item>
+    </el-form>
 
     <el-form status-icon  v-show="moDtoRef.mo.orderType === 'wx'">
       <el-form-item label="用户故障描述：">{{ moDtoRef.mo.faultDesc }}</el-form-item>

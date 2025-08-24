@@ -10,6 +10,7 @@ import {listShop} from "@/api/dict";
 import {isAdmin, isShop, shop} from "@/utils/auth";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
+import {canUseCoupon} from "@/api/coupon.js";
 
 const actionRef = ref("new")
 const moDtoRef = ref({
@@ -19,8 +20,10 @@ const moDtoRef = ref({
 const router = useRouter()
 const route = useRoute()
 const queryPartRef = ref()
+const couponDialogRef = ref(false)
 const mileageDialogRef = ref(false)
 const mrNotifyDialogRef = ref(false)
+const couponRef = ref();
 const mileageRef = ref();
 const moImageList = ref([])
 const moImageRef = ref({});
@@ -152,6 +155,7 @@ const changeOrderType = async (type) => {
   moDtoRef.value.moParts = []
   moDtoRef.value.mo.storeFaultDesc = null
   moDtoRef.value.mo.repairPlan = null
+  moDtoRef.value.mo.couponCode = null
   if (type === "by") {
     moDtoRef.value.mo.storeFaultDesc = "保养"
     moDtoRef.value.mo.repairPlan = "保养"
@@ -194,6 +198,34 @@ const setMmileage = async () => {
 
   moDtoRef.value.mo.storeMileage = mileageRef.value;
   mileageDialogRef.value = false
+}
+
+const setCoupon = async () => {
+
+  if (!couponRef.value) {
+    ElMessageBox.alert('优惠劵不能为空')
+    return
+  }
+  
+  const mo = moDtoRef.value.mo
+  let dto = {
+    couponCode: couponRef.value,
+    couponType: 1,
+    orderNum: mo.orderNumber,
+    userId: mo.userId,
+    storeId: mo.storeId,
+    mcSeriesModelId: mo.mcSeriesModelId,
+    vin: mo.vin,
+  };
+  
+  const {data} = await canUseCoupon(dto)
+  if (!data) {
+    ElMessageBox.alert('优惠券无效')
+    return
+  }
+  
+  moDtoRef.value.mo.couponCode = couponRef.value;  
+  couponDialogRef.value = false
 }
 
 const deletePart = (part) => {
@@ -347,11 +379,17 @@ const returnList = async () => {
             </el-radio-group>
           </el-form-item>
         </el-col>
-        <el-col :span="16">
+        <el-col :span="8">
           <el-form-item label="车辆里程：" prop="storeMileage">
-            <el-button @click="mileageDialogRef = true" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
+            <el-button @click="mileageDialogRef = true;mileageRef=0;" style="color: #4c8fd9">添加</el-button>&nbsp;&nbsp;&nbsp;&nbsp;
             <el-text>{{ moDtoRef.mo.storeMileage }}km</el-text>
             <el-text class="mx-1" type="danger">注：里程不能为空,不能小于上次里程</el-text>
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+          <el-form-item label="优惠劵：" prop="storeMileage"  v-show="moDtoRef.mo.orderType === 'by'">
+            <el-button @click="couponDialogRef = true;couponRef=null;" style="color: #4c8fd9">添加</el-button>          
+            <el-text>{{ moDtoRef.mo.couponCode }}</el-text>
           </el-form-item>
         </el-col>
       </el-row>
@@ -480,6 +518,17 @@ const returnList = async () => {
       </div>
       <div style="text-align: center;margin-top: 10px;">
         <el-button type="primary" @click="setMmileage">确定</el-button>
+      </div>
+    </el-form>
+  </el-dialog>
+  
+  <el-dialog v-model="couponDialogRef" title="添加优惠劵" width="500">
+    <el-form label-width="auto" ref="ruleFormRef" status-icon>
+      <div style="text-align: center;">
+        <el-input v-model="couponRef" type="text" autocomplete="off" style="width:300px;"/>
+      </div>
+      <div style="text-align: center;margin-top: 10px;">
+        <el-button type="primary" @click="setCoupon">确定</el-button>
       </div>
     </el-form>
   </el-dialog>
