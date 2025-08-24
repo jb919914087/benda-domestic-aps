@@ -324,8 +324,7 @@ const returnList = async () => {
 </script>
 
 <template>
-  <div class="elForm">
-    {{actionRef}}
+  <div class="elForm"> 
     <el-form status-icon :inline="true" v-show="actionRef === 'new'">
       <el-form-item label="" prop="searchKey">
         <el-input v-model="searchKey" placeholder="车架号" style="width:400px;"/>
