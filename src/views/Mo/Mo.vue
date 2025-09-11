@@ -88,8 +88,8 @@ const returnList = async () => {
     </el-form>
     
     <el-form status-icon class="form">
-      <el-form-item label="优惠卷：">{{ moDtoRef.mo.couponName }} {{ moDtoRef.mo.couponCode }}</el-form-item>
-      <el-form-item label="优惠卷金额：">{{ moDtoRef.mo.couponPrice ?"￥":"" }} {{ moDtoRef.mo.couponPrice  }}</el-form-item>
+      <el-form-item label="优惠券：">{{ moDtoRef.mo.couponName }} {{ moDtoRef.mo.couponCode }}</el-form-item>
+      <el-form-item label="优惠券金额：">{{ moDtoRef.mo.couponPrice ?"￥":"" }} {{ moDtoRef.mo.couponPrice  }}</el-form-item>
       <el-form-item label="商户结算：">{{moDtoRef.mo.couponSettlementPrice?"￥":""}}{{ moDtoRef.mo.couponSettlementPrice }}</el-form-item>
     </el-form>
 
