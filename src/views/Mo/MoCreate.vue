@@ -213,6 +213,7 @@ const setCoupon = async () => {
     couponType: mo.orderType === "wx"? "1" : "2",
     orderNum: mo.orderNumber,
     userId: mo.userId,
+    userPhone: mo.userPhone,   
     storeId: mo.storeId,
     mcSeriesModelId: mo.mcSeriesModelId,
     vin: mo.vin,
