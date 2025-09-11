@@ -389,6 +389,7 @@ const returnList = async () => {
           <el-form-item label="优惠劵：" prop="storeMileage"  v-show="moDtoRef.mo.orderType === 'by'">
             <el-button @click="couponDialogRef = true;couponRef=null;" style="color: #4c8fd9">添加</el-button>          
             <el-text>{{ moDtoRef.mo.couponCode }}</el-text>
+            <el-button @click="moDtoRef.mo.couponCode = null;" style="color: #4c8fd9" v-if="moDtoRef.mo.couponCode">清空</el-button>          
           </el-form-item>
         </el-col>
       </el-row>
