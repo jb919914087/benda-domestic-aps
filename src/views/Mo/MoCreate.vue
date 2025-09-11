@@ -210,7 +210,7 @@ const setCoupon = async () => {
   const mo = moDtoRef.value.mo
   let dto = {
     couponCode: couponRef.value,
-    couponType: 1,
+    couponType: mo.orderType === "wx"? "1" : "2",
     orderNum: mo.orderNumber,
     userId: mo.userId,
     storeId: mo.storeId,
