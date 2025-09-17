@@ -196,7 +196,8 @@ const setMmileage = async () => {
     return
   }
 
-  moDtoRef.value.mo.storeMileage = mileageRef.value;
+  moDtoRef.value.mo.storeMileage =  Number(mileageRef.value) ;//格式化 数字
+   
   mileageDialogRef.value = false
 }
 
