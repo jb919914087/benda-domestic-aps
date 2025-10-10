@@ -181,7 +181,7 @@ export default {
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;分类:" prop="categoryId">
           <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable :disabled="ruleForm.id>0">
             <el-option v-for="item in partCategorys" :key="item.id" 
-                       :label="item.categoryName+' - ' + ( mcSeriesModelMap[item.mcSeriesModelId]?mcSeriesModelMap[item.mcSeriesModelId].name:'' )" :value="item.id"/>
+                       :label="item.categoryName+' - ' + ( item.mcSeriesModel?item.mcSeriesModel.seriesModel:item.mcSeriesModelId )" :value="item.id"/>
           </el-select>
         </el-form-item>
 
