@@ -39,6 +39,9 @@ const rules = reactive({
   poParts: [
     {required: true, message: '请添加配件', trigger: 'change'}
   ],
+  "po.orderType": [
+    {required: true, message: '请添加类型', trigger: 'change'}
+  ],
   "po.storeId": [
     {required: false, message: '请选择采购门店', trigger: 'change'}
   ],
@@ -209,6 +212,12 @@ onMounted(() => {
       <el-form-item label="采购门店：" prop="po.storeId" v-if="admin">
         <el-select v-model="poRef.po.storeId" placeholder="选择" clearable filterable @change="onSelectShop">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="订单类型：" prop="po.orderType">
+        <el-select v-model="poRef.po.orderType" placeholder="选择">
+          <el-option label="配件订单" :value="0"/>
+          <el-option label="装修订单" :value="1"/>
         </el-select>
       </el-form-item>
       <el-form-item label="配件信息：" prop="poParts">

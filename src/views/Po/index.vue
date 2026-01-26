@@ -275,6 +275,12 @@ onUnmounted(() => {
       <el-form-item label="采购单号" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="采购单号/配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
+      <el-form-item label="订单类型：" prop="orderType">
+        <el-select v-model="searchForm.orderType" placeholder="选择" style="width: 140px;">
+          <el-option label="配件订单" :value="0"/>
+          <el-option label="装修订单" :value="1"/>
+        </el-select>
+      </el-form-item>
       <el-form-item label="采购门店" prop="shopId" v-if="admin">
         <el-select ref="selectShop" v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search" @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
@@ -296,6 +302,7 @@ onUnmounted(() => {
             end-placeholder="结束时间"
         />
       </el-form-item>
+      
       <br>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPo)">筛选</el-button>
@@ -327,6 +334,11 @@ onUnmounted(() => {
     <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="采购单号" prop="orderNumber"></el-table-column>
+      <el-table-column label="订单类型" prop="orderType">
+        <template #default="scope">
+          {{ scope.row.orderType === 0 ? "配件类型" : (scope.row.orderType === 1 ? "装修订单" : "其他") }}
+        </template>
+      </el-table-column>
       <el-table-column label="采购门店">
         <template #default="scope">{{ scope.row.storeId }} {{ scope.row.storeName }}</template>
       </el-table-column>
