@@ -168,6 +168,7 @@ export const PermissionConstants = {
 
 }
 export const hasPermission = (p) => {
+    debugger
     const all = permissions()
     if (p && all) {
         for (const per of all) {

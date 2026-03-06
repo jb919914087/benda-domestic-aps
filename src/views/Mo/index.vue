@@ -303,18 +303,14 @@ const cancelMo = (m, fource) => {
         </template>
       </el-table-column>
       <el-table-column label="操作" width="250px">
-        <template #default="scope">
+        <template #default="scope">         
           <el-button style="margin: 2px" size="small" @click="detailMo(scope.row)">详情</el-button>
-          <el-button style="margin: 2px" size="small" @click="editMo(scope.row)" v-if="scope.row.status === 0">
-            编辑
-          </el-button>
-          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,false)" v-if="scope.row.status === 0">
-            取消
-          </el-button>
-          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,true)" v-if="scope.row.status === 1"
-                     v-show="has(p.updateFourceMo)">
-            强制取消
-          </el-button>
+          <el-button style="margin: 2px" size="small" @click="editMo(scope.row)" 
+                     v-if="scope.row.status === 0">编辑</el-button>
+          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,false)" 
+                     v-if="scope.row.status === 0">取消</el-button>
+          <el-button style="margin: 2px" size="small" @click="cancelMo(scope.row,true)" 
+                     v-if="scope.row.status === 1 && has(p.updateFourceMo)">强制取消</el-button>
         </template>
       </el-table-column>
     </el-table>
