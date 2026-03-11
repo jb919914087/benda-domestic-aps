@@ -164,7 +164,7 @@ export const PermissionConstants = {
     /**
      * 维保强制更新
      */
-    updateFourceMo: "service:mr:updateFourceMo",
+    updateFourceMo: "mr:mos:updateFourceMo",
 
 }
 export const hasPermission = (p) => {
