@@ -315,7 +315,7 @@ onMounted(() => {
             <el-button size="small" style="margin: 2px;" @click="editPartRelation(scope.row)">关联配件</el-button>
             <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
             <el-button size="small" style="margin: 2px;" @click="delPart(scope.row)">删除</el-button>
-            <el-button size="small" style="margin: 2px;" @click="openPartLog(scope.row)">日志</el-button>
+<!--            <el-button size="small" style="margin: 2px;" @click="openPartLog(scope.row)">日志</el-button>-->
           </div>
         </template>
       </el-table-column>
