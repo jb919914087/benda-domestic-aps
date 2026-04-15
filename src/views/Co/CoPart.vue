@@ -39,6 +39,11 @@ defineExpose({
       <el-table-column label="配件Id" prop="partId" width="100px"></el-table-column>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
+      <el-table-column label="维修类型" prop="partName">
+        <template #default="scope">
+          {{ scope.row.workType === 0 ? '维修' : '更换' }}
+        </template>
+      </el-table-column>
       <el-table-column label="单价" prop="unitPrice" width="100px"></el-table-column>
       <el-table-column label="数量" prop="quantity" width="140px">
         <template #default="scope">
@@ -48,7 +53,8 @@ defineExpose({
           </span>
         </template>
       </el-table-column>
-      <el-table-column label="金额" prop="amount" width="100px"></el-table-column>
+      <el-table-column label="配件费" prop="amount" width="100px"></el-table-column>
+      <el-table-column label="工时费" prop="labourAmount" width="100px"></el-table-column>
       <el-table-column label="原配件需返厂" width="120px">
         <template #default="scope" v-if="edit">
           <el-select v-model="scope.row.requiresFactoryReturn " placeholder="选择">

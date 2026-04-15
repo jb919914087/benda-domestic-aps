@@ -313,6 +313,19 @@ export default {
           </el-form-item>
         </div>
 
+        <div class="line">
+        <el-col :span="12">
+          <el-form-item label="更换工时：" prop="replaceLabour">
+            <el-input v-model="ruleForm.replaceLabour" type="number" placeholder="请输入"/>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="维修工时：" prop="repairLabour">
+            <el-input v-model="ruleForm.repairLabour" type="number" placeholder="请输入"/>
+          </el-form-item>
+        </el-col>
+        </div>
+
         <el-form-item label="&nbsp;&nbsp;&nbsp;备注:" prop="remarks">
           <el-input v-model="ruleForm.remarks" placeholder="请输入" style="width: 100%;"/>
         </el-form-item>

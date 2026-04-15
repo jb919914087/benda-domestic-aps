@@ -251,7 +251,7 @@ onMounted(() => {
       </span>
       <br>
       <br>
-      <CoLabour ref="coLabourRef"></CoLabour>
+      <CoLabour ref="coLabourRef" v-show="false"></CoLabour>
     </el-tab-pane>
     <el-tab-pane label="图片材料" name="second">
       <CoImage ref="coImageRef"></CoImage>
