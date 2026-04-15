@@ -54,7 +54,14 @@ defineExpose({
         </template>
       </el-table-column>
       <el-table-column label="配件费" prop="amount" width="100px"></el-table-column>
-      <el-table-column label="工时费" prop="labourAmount" width="100px"></el-table-column>
+      <el-table-column label="工时费" prop="labourAmount" width="150px">
+        <template #default="scope" v-if="edit">
+          <el-input v-model="scope.row.labourAmount" placeholder="" type="number"/>
+        </template>
+        <template #default="scope" v-else>
+          {{ scope.row.labourAmount }}
+        </template>
+      </el-table-column>
       <el-table-column label="原配件需返厂" width="120px">
         <template #default="scope" v-if="edit">
           <el-select v-model="scope.row.requiresFactoryReturn " placeholder="选择">
@@ -65,7 +72,7 @@ defineExpose({
           {{ scope.row.requiresFactoryReturn ? "需要" : "不需要" }}
         </template>
       </el-table-column>
-      <el-table-column label="退回供应商">
+      <el-table-column label="退回供应商" v-if="false">
         <template #default="scope">
           <el-select v-model="scope.row.partSupplierId " placeholder="选择" :disabled="!edit" clearable filterable style="width: 100%">
             <el-option v-for="item in partSuppliers" :key="item.id" :label="item.name" :value="item.id"/>

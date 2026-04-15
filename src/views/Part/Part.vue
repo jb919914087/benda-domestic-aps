@@ -315,12 +315,12 @@ export default {
 
         <div class="line">
         <el-col :span="12">
-          <el-form-item label="更换工时：" prop="replaceLabour">
+          <el-form-item label="更换工时费：" prop="replaceLabour">
             <el-input v-model="ruleForm.replaceLabour" type="number" placeholder="请输入"/>
           </el-form-item>
         </el-col>
         <el-col :span="12">
-          <el-form-item label="维修工时：" prop="repairLabour">
+          <el-form-item label="维修工时费：" prop="repairLabour">
             <el-input v-model="ruleForm.repairLabour" type="number" placeholder="请输入"/>
           </el-form-item>
         </el-col>

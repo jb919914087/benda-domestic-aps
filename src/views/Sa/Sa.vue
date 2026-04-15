@@ -37,7 +37,7 @@ const rules = reactive({
   ],
 })
 
-const select = ref("first")
+const select = ref("third")
 
 const saPartRef = ref()
 const saLabourRef = ref()
@@ -210,12 +210,12 @@ onMounted(() => {
   </div>
 
   <el-tabs type="card" v-model="select" style="width: 700px;" v-if="has(p.updateSa)">
-    <el-tab-pane label="适用配件" name="first">
+    <el-tab-pane label="适用配件" name="first" v-if="false">
       <el-radio v-model="ruleForm.includeAllPart" :label="true">全部配件</el-radio>
       <el-radio v-model="ruleForm.includeAllPart" :label="false">指定配件</el-radio>
       <SaPart ref="saPartRef" v-show="!ruleForm.includeAllPart" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
     </el-tab-pane>
-    <el-tab-pane label="工时标准" name="second">
+    <el-tab-pane label="工时标准" name="second" v-if="false">
       <el-radio v-model="ruleForm.includeAllLabour" :label="true">全部工时</el-radio>
       <el-radio v-model="ruleForm.includeAllLabour" :label="false">指定工时</el-radio>
       <SaLabour ref="saLabourRef" v-show="!ruleForm.includeAllLabour" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaLabour>
