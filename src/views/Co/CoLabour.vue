@@ -17,7 +17,7 @@ const needClaims = ref([
 const setTableData = (data, editAction) => {
   edit.value = editAction
   tableData.value = []
-  for (const d of data) {
+  if(data)  for (const d of data) {
     tableData.value.push(d)
   }
 }
