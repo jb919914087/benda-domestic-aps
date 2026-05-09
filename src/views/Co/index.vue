@@ -173,7 +173,7 @@ onMounted(() => {
         <el-input v-model="searchForm.claimNumber" placeholder="" style="width: 270px;"/>
       </el-form-item>
 
-      <el-form-item label="索赔门店" prop="shopId">
+      <el-form-item label="索赔门店" prop="shopId" v-if="shops.length > 0">
         <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable  @change="search"  @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>

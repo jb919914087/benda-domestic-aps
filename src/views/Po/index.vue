@@ -281,7 +281,7 @@ onUnmounted(() => {
           <el-option label="装修订单" :value="1"/>
         </el-select>
       </el-form-item>
-      <el-form-item label="采购门店" prop="shopId" v-if="admin">
+      <el-form-item label="采购门店" prop="shopId" v-show="shops.length > 0">
         <el-select ref="selectShop" v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search" @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
