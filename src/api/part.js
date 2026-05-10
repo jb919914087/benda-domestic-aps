@@ -24,12 +24,15 @@ export const importPartCategoryTemplate = async (params) => {
         responseType: 'blob'
     })
 }
-
-export function importMcVehicle(params) {
-    return request({
-        url: '/part/mcVehicle/import',
-        method: 'post',
-        params
+ 
+export const importePartCategory = async (data) => {
+    return await request({
+        url: "/part/importePartCategory",
+        method: "post",
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+        data,
     })
 }
 

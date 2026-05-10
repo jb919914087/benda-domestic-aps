@@ -1,12 +1,17 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {exportPartCategory, importPartCategoryTemplate, pageQueryPartCategory, updatePartCategory} from "@/api/part";
+import {
+  exportPartCategory,
+  importePartCategory,
+  importPartCategoryTemplate,
+  pageQueryPartCategory,
+  updatePartCategory
+} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels} from "@/api/dict";
 import Diagram from "./Diagram.vue"
 import PartCategory from "./PartCategory.vue"
-import {exportPoDetails} from "@/api/po.js";
 import {exportExcel} from "@/utils/index.js";
 
 const router = useRouter()
@@ -65,14 +70,12 @@ const createPartCategory = () => {
   dialogCreatePartCategory.value.initData({})
   showDialogCreatePartCategory.value = true
 }
-
  
-function importPartCategoryHandler(file) {
-  importMcVehicle ({urlPath:file}).then(response => {
-    proxy.$modal.msgSuccess("导入成功");
-    open.value = false;
-    getList();
-  });
+async function importPartCategoryHandler(params) {
+  const formData = new FormData();
+  formData.append('file', params.file);
+  const res = await importePartCategory(formData)
+  getList();
 }
 
 const templatePartCategoryHandler = async () => {
@@ -135,23 +138,23 @@ onMounted(() => {
       <el-form-item>
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPartCategory)">筛选</el-button>
         <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPartCategory)">重置</el-button>
-        <el-button type="primary" icon="search" @click="createPartCategory" v-if="has(p.updatePartCategory)">添加分类</el-button>
-        <file-upload :use-oss="false" :is-show-tip="false" :show-list="false" :success-clear="true" buttonName="车辆-导入" @success="handleImport"/>
+        <el-button type="primary" icon="search" @click="createPartCategory" v-if="has(p.updatePartCategory)">添加分类</el-button>      
+        <el-button type="primary" icon="search" @click="templatePartCategoryHandler" v-if="has(p.importPartCategory)">下载模板</el-button>
+        <el-button type="primary" icon="search" @click="exportPartCategoryHandler" v-if="has(p.exportPartCategory)">导出分类</el-button>
         <el-upload
             class="upload-demo"
             action="action"
+            ref="mainImageRef"
+            accept=".xlsx, .xls, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
             :limit="1"
             :auto-upload="true"
-            list-type="excel"
-            ref="mainImageRef"
-            :http-request="mainImageUpload"         
-            v-if="has(p.importPartCategory)"
+            :http-request="importPartCategoryHandler"
+            :show-file-list="false"
         >
-          <el-button slot="trigger">导入分类</el-button>
+          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer"
+                     @click="importPartCategoryHandler" v-if="has(p.importPartCategory)">导入分类
+          </el-button>
         </el-upload>
-        
-        <el-button type="primary" icon="search" @click="templatePartCategoryHandler" v-if="has(p.importPartCategory)">导入模板</el-button>
-        <el-button type="primary" icon="search" @click="exportPartCategoryHandler" v-if="has(p.exportPartCategory)">导出分类</el-button>
       </el-form-item>
     </el-form>
   </div>
