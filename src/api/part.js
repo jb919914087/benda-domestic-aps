@@ -7,6 +7,32 @@ export const pageQueryPartCategory = async (params) => {
         params,
     })
 }
+export const exportPartCategory = async (params) => {
+    return await request({
+        url: "/part/exportPartCategory",
+        method: "get",
+        params,
+        responseType: 'blob'
+    })
+}
+
+export const importPartCategoryTemplate = async (params) => {
+    return await request({
+        url: "/part/importPartCategoryTemplate",
+        method: "get",
+        params,
+        responseType: 'blob'
+    })
+}
+
+export function importMcVehicle(params) {
+    return request({
+        url: '/part/mcVehicle/import',
+        method: 'post',
+        params
+    })
+}
+
 export const updatePartCategory = async (data) => {
     return await request({
         url: "/part/updatePartCategory",

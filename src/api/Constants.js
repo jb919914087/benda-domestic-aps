@@ -80,6 +80,9 @@ export const PermissionConstants = {
 
     /**配件-配件分类：增加、更新、软删除*/
     updatePartCategory: "accessory:part:updatePartCategory",
+    importPartCategory: "accessory:part:importPartCategory",
+    exportPartCategory: "accessory:part:exportPartCategory",
+   
 
     /**配件-配件分类列表查询*/
     pageQueryPartCategory: "accessory:part:pageQueryPartCategory",
