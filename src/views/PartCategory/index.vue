@@ -74,7 +74,7 @@ const createPartCategory = () => {
 async function importPartCategoryHandler(params) {
   const formData = new FormData();
   formData.append('file', params.file);
-  const res = await importePartCategory(formData)
+  await importePartCategory(formData)
   getList();
 }
 
@@ -151,9 +151,7 @@ onMounted(() => {
             :http-request="importPartCategoryHandler"
             :show-file-list="false"
         >
-          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer"
-                     @click="importPartCategoryHandler" v-if="has(p.importPartCategory)">导入分类
-          </el-button>
+          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer" v-if="has(p.importPartCategory)">导入分类</el-button>
         </el-upload>
       </el-form-item>
     </el-form>
