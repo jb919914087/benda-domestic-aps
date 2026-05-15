@@ -21,9 +21,9 @@ export function getLogCount() {
         method: 'get'
     })
 }
-export function clearLog() {
+export function clearLog(did) {
     return request({
-        url: '/log/clear/',
+        url: `/log/clear/${did}`,
         method: 'get'
     })
 }

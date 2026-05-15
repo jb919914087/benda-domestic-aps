@@ -1,8 +1,7 @@
 import axios from "axios";
 // prettier-ignore
-import {getToken} from "@/utils/auth";
-import {getTokenFromUrl, getUrlParam} from "@/utils";
-
+import { getToken } from "@/utils/auth";
+import {getDebugId, getTokenFromUrl, getUrlParam} from "@/utils";
 let loading = null
 
 // prettier-ignore
@@ -11,13 +10,17 @@ axios.defaults.headers["Content-Type"] = "application/json;charset=utf-8";
 // 创建axios实例
 export const service = axios.create({
     baseURL: import.meta.env.VITE_APP_BASE_API,
-    // 超时 5分钟
-    timeout: 1000 * 60 * 5,
+    // 超时 60分钟
+    timeout: 1000 * 60 * 10,
 });
 
 // request拦截器
 service.interceptors.request.use(
     (config) => {
+        //是否需要起用 debugId
+        const debugId = getDebugId(config);
+        if(debugId && debugId > 0) config.headers['DebugId'] = debugId
+
         loading = ElLoading.service({
             lock: true,
             text: 'Loading',
@@ -25,6 +28,7 @@ service.interceptors.request.use(
         })
         if (getToken()) config.headers["token"] = getToken(); // 让每个请求携带自定义token
         if (getTokenFromUrl()) config.headers["token"] = getTokenFromUrl(); // 让每个请求携带自定义token
+
         return config;
     },
     (error) => {
@@ -49,7 +53,7 @@ service.interceptors.response.use((res) => {
         if (code === '401') {
             // ...注销登录并跳转到登录页
             ElMessage.error(msg)
-            if (!getUrlParam("token")) {
+            if(!getUrlParam("token")){
                 location.href = location.origin + location.pathname + '#/login'
             }
             // prettier-ignore
@@ -67,7 +71,7 @@ service.interceptors.response.use((res) => {
     error => {
         console.log("err", error);
         loading.close()
-        let {message} = error;
+        let { message } = error;
         if (message == "Network Error") {
             message = "后端接口连接异常";
         } else if (message.includes("timeout")) {

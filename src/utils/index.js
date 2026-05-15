@@ -261,3 +261,48 @@ export const selectHandleInput = (e)=> {
         e.target.dispatchEvent(event);
     }, 0);
 }
+
+
+const ignoreUrl = [
+    "/log",
+    "/sql",
+    "/class",
+    "/getInfo",
+    "/getRouters",
+    "/system",
+    "/dict",
+]
+import {useRouter} from "vue-router";
+const router = useRouter()
+export const getDebugId = (conf) => {
+
+    for (const url of ignoreUrl) {
+        if (conf.url.indexOf(url) > -1) {
+            return null;
+        }
+    }
+
+    let id = localStorage.getItem("DebugId")
+    if (!id || Number.parseInt(id) <= 0) {
+        return null
+    }
+
+    if (!window.openLog) {
+        window.openLog = (url) => {
+
+            window.open("/#/log?keyword="+encodeURIComponent(url), '_blank')
+
+
+        }
+    }
+
+    ElMessage({
+        message: `<a onclick="openLog('${conf.url}')">${conf.url}</a>`,
+        dangerouslyUseHTMLString: true,
+        type: 'info',
+        duration: 5 * 1000
+    })
+
+    return Number.parseInt(id)
+
+}

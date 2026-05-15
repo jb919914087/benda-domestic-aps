@@ -147,6 +147,16 @@ export const routes = [
                 name: 'log',
                 component: () => import('../views/Log/index.vue'),
                 meta: {title: '日志查看', icon: 'Help'}
+            }, {
+                path: 'sql',
+                name: 'sql',
+                component: () => import('../views/SQL/index.vue'),
+                meta: {title: 'SQL查看', icon: 'Help'}
+            }, {
+                path: 'json',
+                name: 'json',
+                component: () => import('../views/JSON/index.vue'),
+                meta: {title: 'JSON查看', icon: 'Help'}
             }
         ]
     }
