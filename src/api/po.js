@@ -83,6 +83,7 @@ export const delivery = async (data) => {
         data,
     })
 }
+
 export const updatePoShipment = async (data) => {
     return await request({
         url: "/po/updatePoShipment",
@@ -90,6 +91,15 @@ export const updatePoShipment = async (data) => {
         data,
     })
 }
+
+export const updatePoPart = async (data) => {
+    return await request({
+        url: "/po/updatePoPart",
+        method: "post",
+        data,
+    })
+}
+
 export const getLogisticsAmount = async (data) => {
     return await request({
         url: "/po/getLogisticsAmount",
