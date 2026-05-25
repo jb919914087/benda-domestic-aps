@@ -167,7 +167,7 @@ export default {
               <el-input v-model="searchForm.searchKey" placeholder="名称" style="width: 200px;"/>
             </el-form-item>
             <el-form-item>
-              <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryLabour)">筛选</el-button>
+              <el-button type="primary" icon="search" @click="search" >筛选</el-button>
             </el-form-item>
           </el-form>
         </div>
