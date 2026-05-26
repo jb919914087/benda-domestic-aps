@@ -359,7 +359,7 @@ const returnList = async () => {
         </el-col>
         <el-col :span="8">
           <el-form-item label="联系方式：" prop="userPhone">
-            <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"  :disabled="actionRef === 'edit' "/>
+            <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"  :disabled="actionRef === 'edit' " maxlength="11"/>
           </el-form-item>
         </el-col>
         <el-col :span="8">
