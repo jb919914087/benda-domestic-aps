@@ -116,8 +116,8 @@ const submitForm = async (formEl) => {
       data.materialTypeIds = JSON.stringify(data.materialTypeIds)
       const {message} = await updateSa({
         sa: data,
-        saParts: JSON.parse(JSON.stringify(saPartRef.value.tableData)),
-        saLabours: JSON.parse(JSON.stringify(saLabourRef.value.tableData))
+        saParts: saPartRef.value &&  saPartRef.value.tableData ? JSON.parse(JSON.stringify(saPartRef.value.tableData)):null,
+        saLabours: saLabourRef.value && saLabourRef.value.tableData ? JSON.parse(JSON.stringify(saLabourRef.value.tableData)):null
       })
       ElMessage.success(message)
       handleClose()
