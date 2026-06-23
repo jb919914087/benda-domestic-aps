@@ -1,8 +1,8 @@
 
 @echo off
 echo input confirm continue
-set /p cf=
-if "%cf%" neq "confirm"   exit
+REM set /p cf=
+REM if "%cf%" neq "confirm"   exit
 
 
 
