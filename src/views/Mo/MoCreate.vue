@@ -143,6 +143,7 @@ async function searchVin() {
     moDtoRef.value.mo.userPhone = vinDto.ownerPhone;
     moDtoRef.value.mo.warrantyStartDate = vinDto.warrantyStartDate;
     moDtoRef.value.mo.warrantyEndDate = vinDto.warrantyEndDate;
+    moDtoRef.value.mo.vinRemarks = vinDto.remarks;
 
     if (moDtoRef.value.mo.vin) {
       const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
@@ -355,7 +356,7 @@ const viewVin = async () => {
         <el-col :span="8">
           <el-form-item label="车型vin：" prop="vin">
             {{ moDtoRef.mo.vin }}
-            <el-button type="primary" @click="viewVin" style="width:100px;" v-if="vinDtoRef && vinDtoRef.vin"> 查看车辆档案</el-button>
+            <el-button   type="text" size="small"  @click="viewVin" style="width:100px;" v-if="vinDtoRef && vinDtoRef.vin"> 档案</el-button>
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -367,7 +368,8 @@ const viewVin = async () => {
         <el-col :span="8">
           <el-form-item label="三包期限：">
             {{ moDtoRef.mo.warrantyStartDate ? moDtoRef.mo.warrantyStartDate.replaceAll("T", " ") .replaceAll(" 00:00:00", " ") : ""}} -
-            {{ moDtoRef.mo.warrantyEndDate ? moDtoRef.mo.warrantyEndDate.replaceAll("T", " ").replaceAll(" 00:00:00", " ") : ""}}      
+            {{ moDtoRef.mo.warrantyEndDate ? moDtoRef.mo.warrantyEndDate.replaceAll("T", " ").replaceAll(" 00:00:00", " ") : ""}}   
+            {{ moDtoRef.mo.vinRemarks }}
           </el-form-item>
         </el-col>
         <el-col :span="8">
@@ -433,7 +435,43 @@ const viewVin = async () => {
           </div>
         </el-col>
       </el-row>
-
+      
+      <el-row v-show="moDtoRef.mo.orderType === 'by'">
+        <el-col :span="24">
+          <div class="maintenance-notice">
+            <div class="maintenance-notice-title">保养须知</div>
+            <div class="maintenance-notice-item">
+              <span class="maintenance-notice-label">1、常规保养</span>
+              <p>请使用奔达原装机油，清晰上传机油机滤（齿轮油）行车证，仪表公里数照片。</p>
+            </div>
+            <div class="maintenance-notice-item">
+              <span class="maintenance-notice-label">2、卡券保养</span>
+              <p>（按照车辆说明书里程数进行保养，前后不能超过10%），（门店要人工核对行驶证、身份证，确保人车一致）</p>
+              <p>DMS维保单要上传图片：材料（车辆、机油、机滤、空滤（CVT车型同步需要齿轮油），拍一张照片）、行驶证、仪表公里数照片</p>
+            </div>
+          </div>
+        </el-col>
+      </el-row>
+      
+      <el-row v-show="moDtoRef.mo.orderType === 'wx'">
+        <el-col :span="24">
+          <div class="fill-example-card">
+            <div class="fill-example-header">填写须知</div>
+            <div class="fill-example-body">
+              <div class="fill-example-desc">
+                <div class="fill-example-line"><span class="fill-example-key">故障描述：</span>请填写正确的故障描述，维修前车辆的问题状况</div>
+                <div class="fill-example-line"><span class="fill-example-key">维修方案：</span>请填写维修该故障所更换的配件和维修方式</div>
+              </div>
+              <div class="fill-example-divider">示例</div>
+              <div class="fill-example-demo">
+                <div class="fill-example-line"><span class="fill-example-key">故障描述：</span>时速60km急加速时发动机抖动，故障码******</div>
+                <div class="fill-example-line"><span class="fill-example-key">维修方案：</span>更换火花塞4支、点火线圈1个，拆装更换并清除故障码试车</div>
+              </div>
+            </div>
+          </div>
+        </el-col>
+      </el-row>
+      
       <el-row v-show="moDtoRef.mo.orderType === 'wx'">
         <el-col :span="24">
           <div class="line"></div>
@@ -608,6 +646,116 @@ const viewVin = async () => {
   border-bottom: solid 1px #cccccc;
   margin-top: 10px;
   margin-bottom: 20px;
+}
+
+.maintenance-notice {
+  background: linear-gradient(135deg, #fff7e6 0%, #fffbe6 100%);
+  border: 2px solid #ff9800;
+  border-left: 6px solid #ff9800;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.15);
+}
+
+.maintenance-notice-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #e65100;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed #ffcc80;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.maintenance-notice-title::before {
+  content: "⚠";
+  font-size: 18px;
+}
+
+.maintenance-notice-item {
+  margin-bottom: 10px;
+}
+
+.maintenance-notice-item:last-child {
+  margin-bottom: 0;
+}
+
+.maintenance-notice-label {
+  font-weight: bold;
+  color: #e65100;
+  font-size: 14px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.maintenance-notice-item p {
+  margin: 2px 0 2px 12px;
+  font-size: 13px;
+  color: #5d4037;
+  line-height: 1.8;
+}
+
+/* 填写示例卡片 */
+.fill-example-card {
+  background: linear-gradient(135deg, #e3f2fd 0%, #e8f5e9 100%);
+  border: 1px solid #90caf9;
+  border-left: 4px solid #2196f3;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.fill-example-header {
+  background: linear-gradient(90deg, #2196f3, #42a5f5);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fill-example-header::before {
+  content: "💡";
+  font-size: 14px;
+}
+
+.fill-example-body {
+  padding: 12px 16px;
+}
+
+.fill-example-desc {
+  margin-bottom: 10px;
+}
+
+.fill-example-divider {
+  font-size: 13px;
+  font-weight: bold;
+  color: #2196f3;
+  padding: 4px 0;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed #bbdefb;
+}
+
+.fill-example-demo {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  padding: 8px 12px;
+}
+
+.fill-example-line {
+  font-size: 13px;
+  color: #37474f;
+  line-height: 2;
+}
+
+.fill-example-key {
+  font-weight: bold;
+  color: #1565c0;
 }
 
 </style>

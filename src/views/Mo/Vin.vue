@@ -162,16 +162,70 @@ watch(dialogVisible, (val) => {
 <style lang="less" scoped>
 .vin-form {
   padding: 10px 20px;
+
+  :deep(.el-form-item) {
+    margin-bottom: 12px;
+  }
+
+  :deep(.el-form-item__label) {
+    font-weight: 600;
+    color: #303133;
+  }
+
+  :deep(.el-form-item__content) {
+    color: #606266;
+    font-size: 14px;
+  }
 }
 
 .mo-list-section {
-  padding: 0 20px;
+  padding: 0 20px 10px;
+
+  :deep(.el-divider__text) {
+    font-weight: 700;
+    font-size: 15px;
+    color: #409eff;
+    background-color: #ecf5ff;
+    padding: 4px 16px;
+    border-radius: 4px;
+  }
+
+  :deep(.el-divider) {
+    margin: 16px 0;
+  }
+
+  :deep(.el-table) {
+    th {
+      background-color: #f5f7fa;
+      color: #303133;
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    td {
+      font-size: 13px;
+    }
+
+    .el-table__row:hover > td {
+      background-color: #ecf5ff !important;
+    }
+  }
+
+  // 状态标签样式
+  :deep(.el-table__body) {
+    tr {
+      td:first-child {
+        color: #409eff;
+        font-weight: 500;
+      }
+    }
+  }
 }
 
 .mo-paging {
   display: flex;
   justify-content: flex-end;
-  margin-top: 10px;
+  margin-top: 12px;
 }
 
 .dialog-footer {

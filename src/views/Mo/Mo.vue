@@ -32,7 +32,8 @@ async function searchVin(searchKey) {
     const vinDto = list[0];
     vinDtoRef.value = vinDto;
     moDtoRef.value.mo.warrantyStartDate = vinDto.warrantyStartDate;
-    moDtoRef.value.mo.warrantyEndDate = vinDto.warrantyEndDate;  
+    moDtoRef.value.mo.warrantyEndDate = vinDto.warrantyEndDate;
+    moDtoRef.value.mo.vinRemarks = vinDto.remarks;
   }
 }
 
@@ -98,13 +99,15 @@ const viewVin = async () => {
         }}
       </el-form-item>
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
-      <el-form-item label="车辆VIN：">{{ moDtoRef.mo.vin }}
-        <el-button type="primary" @click="viewVin" style="width:100px;">查看车辆档案</el-button>
+      <el-form-item label="车辆VIN：">        
+        {{ moDtoRef.mo.vin }}
+        <el-button type="text" size="small" @click="viewVin">档案</el-button>
       </el-form-item>
       <el-form-item label="发动机号：">{{ moDtoRef.mo.engineNo }}</el-form-item>
       <el-form-item label="三包期限：">
         {{ moDtoRef.mo.warrantyStartDate ? moDtoRef.mo.warrantyStartDate.replaceAll("T", " ") .replaceAll(" 00:00:00", " ") : ""}} - 
         {{ moDtoRef.mo.warrantyEndDate ? moDtoRef.mo.warrantyEndDate.replaceAll("T", " ").replaceAll(" 00:00:00", " ") : ""}}
+        {{ moDtoRef.mo.vinRemarks }}
       </el-form-item>
       <el-form-item label="完结时间：">{{
           moDtoRef.mo.finishTime ? moDtoRef.mo.finishTime.replaceAll("T", " ") : ""
