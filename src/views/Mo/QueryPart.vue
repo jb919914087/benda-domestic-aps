@@ -178,6 +178,17 @@ const reset = () => {
             {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
           </template>
         </el-table-column>
+        <el-table-column label="保修期限">
+          <template #default="scope">
+            {{ scope.row.warrantyDurationMonths ? scope.row.warrantyDurationMonths+"月" : "" }}
+            &nbsp;&nbsp;
+            {{ scope.row.warrantyMileageKm ? scope.row.warrantyMileageKm+"km" : "" }}
+          </template>
+        </el-table-column>
+        
+        <el-table-column label="更换工时" prop="replaceHours">  </el-table-column>
+        <el-table-column label="维修工时" prop="repairLabour">  </el-table-column>
+        
         <el-table-column label="单价" prop="purchasePriceCny" v-if="false"></el-table-column>
         <el-table-column label="重量" prop="weight" v-if="false"></el-table-column>
         <el-table-column label="图解序号" prop="diagramNum" v-if="false"></el-table-column>

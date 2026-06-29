@@ -11,6 +11,7 @@ import {isAdmin, isShop, shop} from "@/utils/auth";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
 import {canUseCoupon} from "@/api/coupon.js";
+import VinDialog from "@/views/Mo/Vin.vue";
 
 const actionRef = ref("new")
 const moDtoRef = ref({
@@ -34,6 +35,8 @@ const admin = ref(false)
 const mrNotifysRef = ref([])
 const mrNotifysShowRef = ref([])
 const selectionMrNotify = ref([])
+const vinDtoRef = ref({})
+const vinDialogVisible = ref(false)
 const ruleFormRef = ref(null)
 const rules = reactive({
   storeId: [
@@ -123,6 +126,7 @@ async function searchVin() {
     console.log("车架号不能为空");
     return;
   }
+  vinDtoRef.value = {}
   const params = {}
   params.searchKey = searchKey.value;
   const {data} = await pageQueryVin(params)
@@ -130,12 +134,15 @@ async function searchVin() {
 
   if (list && list.length > 0) {
     const vinDto = list[0];
+    vinDtoRef.value = vinDto
     moDtoRef.value.mo.vin = vinDto.vin;
     moDtoRef.value.mo.engineNo = vinDto.engineNo;
     moDtoRef.value.mo.mcSeriesModelId = vinDto.motorId;
     moDtoRef.value.mo.mcSeriesModelName = vinDto.motorName;
     moDtoRef.value.mo.userName = vinDto.ownerName;
     moDtoRef.value.mo.userPhone = vinDto.ownerPhone;
+    moDtoRef.value.mo.warrantyStartDate = vinDto.warrantyStartDate;
+    moDtoRef.value.mo.warrantyEndDate = vinDto.warrantyEndDate;
 
     if (moDtoRef.value.mo.vin) {
       const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
@@ -322,7 +329,9 @@ const returnList = async () => {
   }
   router.push({path: "/mos", query: {}})
 }
-
+const viewVin = async () => {
+  vinDialogVisible.value = true
+}
 </script>
 
 <template>
@@ -348,6 +357,19 @@ const returnList = async () => {
         </el-col>
         <el-col :span="8">
           <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
+        </el-col>
+      </el-row>
+      
+      <el-row>
+        <el-col :span="8">
+          <el-form-item label="三包期限：">
+            {{ moDtoRef.mo.warrantyStartDate ? moDtoRef.mo.warrantyStartDate.replaceAll("T", " ") .replaceAll(" 00:00:00", " ") : ""}} -
+            {{ moDtoRef.mo.warrantyEndDate ? moDtoRef.mo.warrantyEndDate.replaceAll("T", " ").replaceAll(" 00:00:00", " ") : ""}}      
+          </el-form-item>
+        </el-col>
+        <el-col :span="8">
+        </el-col>
+        <el-col :span="8">         
         </el-col>
       </el-row>
 
@@ -376,7 +398,8 @@ const returnList = async () => {
           <el-form-item label="服务项目：">
             <el-radio-group v-model="moDtoRef.mo.orderType" :disabled="moDtoRef.mo.id" @change="changeOrderType">
               <el-radio label="by">保养</el-radio>
-              <el-radio label="wx">维修</el-radio>
+              <el-radio label="zf">自费维修</el-radio>
+              <el-radio label="wx">三包维修</el-radio>
             </el-radio-group>
           </el-form-item>
         </el-col>
@@ -504,6 +527,8 @@ const returnList = async () => {
       </el-button>
       <el-button type="primary" @click="returnDetail" style="width:100px;" v-show="moDtoRef.mo.id">返回详情</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;" v-show="!moDtoRef.mo.id">返回列表</el-button>
+      <el-button type="primary" @click="viewVin" style="width:100px;" v-if="vinDtoRef && vinDtoRef.vin"> 查看车辆档案</el-button>
+      
     </div>
 
   </div>
@@ -542,9 +567,11 @@ const returnList = async () => {
     </el-table>
     <div style="text-align: center;margin-top: 10px;">
       <el-button type="primary" @click="finishMo(false)" style="width:100px;margin-right: 100px;">确定</el-button>
-      <el-button type="primary" @click="mrNotifyDialogRef = false" style="width:100px;">取消</el-button>
+      <el-button type="primary" @click="mrNotifyDialogRef = false" style="width:100px;">取消</el-button>      
     </div>
   </el-dialog>
+
+  <VinDialog v-model="vinDialogVisible" :vin-dto="vinDtoRef" />
 
 </template>
 
