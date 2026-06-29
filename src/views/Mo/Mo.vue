@@ -98,7 +98,9 @@ const viewVin = async () => {
         }}
       </el-form-item>
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
-      <el-form-item label="车辆VIN：">{{ moDtoRef.mo.vin }}</el-form-item>
+      <el-form-item label="车辆VIN：">{{ moDtoRef.mo.vin }}
+        <el-button type="primary" @click="viewVin" style="width:100px;">查看车辆档案</el-button>
+      </el-form-item>
       <el-form-item label="发动机号：">{{ moDtoRef.mo.engineNo }}</el-form-item>
       <el-form-item label="三包期限：">
         {{ moDtoRef.mo.warrantyStartDate ? moDtoRef.mo.warrantyStartDate.replaceAll("T", " ") .replaceAll(" 00:00:00", " ") : ""}} - 
@@ -175,7 +177,7 @@ const viewVin = async () => {
     <div>
       <el-button type="primary" @click="deal(moDtoRef.mo.id);" v-if="moDtoRef.mo.status === 0">立即处理</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;">返回列表</el-button>
-      <el-button type="primary" @click="viewVin" style="width:100px;">查看车辆档案</el-button>
+      
     </div>
 
     <VinDialog v-model="vinDialogVisible" :vin-dto="vinDtoRef" />

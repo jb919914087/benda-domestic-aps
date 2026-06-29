@@ -353,7 +353,10 @@ const viewVin = async () => {
           <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
         </el-col>
         <el-col :span="8">
-          <el-form-item label="车型vin：" prop="vin">{{ moDtoRef.mo.vin }}</el-form-item>
+          <el-form-item label="车型vin：" prop="vin">
+            {{ moDtoRef.mo.vin }}
+            <el-button type="primary" @click="viewVin" style="width:100px;" v-if="vinDtoRef && vinDtoRef.vin"> 查看车辆档案</el-button>
+          </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
@@ -527,7 +530,7 @@ const viewVin = async () => {
       </el-button>
       <el-button type="primary" @click="returnDetail" style="width:100px;" v-show="moDtoRef.mo.id">返回详情</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;" v-show="!moDtoRef.mo.id">返回列表</el-button>
-      <el-button type="primary" @click="viewVin" style="width:100px;" v-if="vinDtoRef && vinDtoRef.vin"> 查看车辆档案</el-button>
+    
       
     </div>
 
