@@ -14,3 +14,20 @@ export const updatePartDault = async (data) => {
         data,
     })
 }
+export const importPartDaultTemplate = async () => {
+    return await request({
+        url: "/part-dault/importPartDaultTemplate",
+        method: "get",
+        responseType: 'blob',
+    })
+}
+export const importPartDault = async (data) => {
+    return await request({
+        url: "/part-dault/importPartDault",
+        method: "post",
+        headers: {
+            "Content-Type": "multipart/form-data",
+        },
+        data,
+    })
+}

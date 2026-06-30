@@ -1,7 +1,7 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {pageQueryPartDault, updatePartDault} from "@/api/partDault.js";
+import {pageQueryPartDault, updatePartDault, importPartDaultTemplate, importPartDault} from "@/api/partDault.js";
 import PartDaultDialog from "./PartDaultDialog.vue"
 import {exportExcel} from "@/utils/index.js";
 
@@ -150,12 +150,25 @@ const batchDelete = async () => {
   })
 }
 
+// 下载导入模板
+const downloadTemplate = async () => {
+  const res = await importPartDaultTemplate()
+  const url = window.URL.createObjectURL(new Blob([res]))
+  const link = document.createElement('a')
+  link.href = url
+  link.setAttribute('download', '配件故障导入模板.xlsx')
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  window.URL.revokeObjectURL(url)
+}
+
 // 导入处理
 async function importPartDaultHandler(params) {
   const formData = new FormData();
   formData.append('file', params.file);
-  // TODO: 调用后端导入接口
-  // await importePartDault(formData)
+  await importPartDault(formData)
+  ElMessage.success('导入成功')
   getList();
 }
 
@@ -206,8 +219,7 @@ onMounted(() => {
     >
       <el-button type="primary" icon="Upload">批量导入</el-button>
     </el-upload>
-    <!-- TODO: 下载模板功能需后端提供模板下载接口 -->
-    <el-button type="primary" icon="Download" disabled>下载导入模板</el-button>
+    <el-button type="primary" icon="Download" @click="downloadTemplate">下载导入模板</el-button>
     <el-button type="primary" @click="batchEnable" v-if="has(p.updatePartDault)">批量启用</el-button>
     <el-button type="primary" @click="batchDisable" v-if="has(p.updatePartDault)">批量停用</el-button>
     <el-button type="danger" @click="batchDelete" v-if="has(p.updatePartDault)">批量删除</el-button>
