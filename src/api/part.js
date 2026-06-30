@@ -100,3 +100,17 @@ export const updatePartSupplier = async (data) => {
         data,
     })
 }
+export const pageQueryPartDault = async (params) => {
+    return await request({
+        url: "/part/pageQueryPartDault",
+        method: "get",
+        params,
+    })
+}
+export const updatePartDault = async (data) => {
+    return await request({
+        url: "/part/updatePartDault",
+        method: "post",
+        data,
+    })
+}

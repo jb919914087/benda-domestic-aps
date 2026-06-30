@@ -99,6 +99,9 @@ export const PermissionConstants = {
     /** 配件-配件供应商：增加、更新、软删除 */
     updatePartSupplier: "accessory:partSupplier:updatePartSupplier",
 
+    /** 配件-配件故障：增加、更新、软删除 */
+    updatePartDault: "accessory:partDault:updatePartDault",
+
     /**配件-配件单物流单发货列表*/
     getPoShipmentDetails: "accessory:po:getPoShipmentDetails",
 
