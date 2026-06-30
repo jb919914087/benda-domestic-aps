@@ -41,7 +41,6 @@ export default {
       ruleForm.value.partId = part.id
       ruleForm.value.partNumber = part.partNumber
       ruleForm.value.partName = part.partName
-      ruleForm.value.partNameEn = part.partNameEn
     }
 
     const initData = async (data) => {
