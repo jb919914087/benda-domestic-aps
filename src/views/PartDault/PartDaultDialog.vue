@@ -1,7 +1,7 @@
 <script>
 import {nextTick, reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
-import {updatePartDault} from "@/api/part.js";
+import {updatePartDault} from "@/api/partDault.js";
 import QueryPart from "./QueryPart.vue";
 
 export default {
@@ -16,7 +16,7 @@ export default {
     })
     const rules = reactive({
       partId: [
-        {required: true, message: '请选择配件', trigger: 'change'}
+        {required: true, message: '请选择配件', trigger: 'blur'}
       ],
       faultDescription: [
         {required: true, message: '请输入原因名称', trigger: 'blur'}
@@ -41,6 +41,7 @@ export default {
       ruleForm.value.partId = part.id
       ruleForm.value.partNumber = part.partNumber
       ruleForm.value.partName = part.partName
+      ruleForm.value.partNameEn = part.partNameEn
     }
 
     const initData = async (data) => {
@@ -105,15 +106,12 @@ export default {
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="110px">
         <el-form-item label="配件编号：" prop="partId">
-          <el-select v-model="ruleForm.partId" placeholder="请选择配件" filterable clearable
-                     style="width: 100%;" @focus="openSelectPart">
-            <el-option v-if="ruleForm.partId" :label="ruleForm.partNumber || ''" :value="ruleForm.partId"/>
-            <template #empty>
-              <div style="text-align:center;padding:5px;">
-                <el-button type="primary" link @click="openSelectPart">点击选择配件</el-button>
-              </div>
-            </template>
-          </el-select>
+          <div style="display:flex;width:100%;">
+            <el-input v-model="ruleForm.partNumber" placeholder="点击右侧按钮选择配件"
+                      readonly style="flex:1;" @click="openSelectPart"/>
+            <el-button type="primary" icon="Search" style="margin-left:6px;"
+                       @click="openSelectPart">选择配件</el-button>
+          </div>
         </el-form-item>
 
         <el-form-item label="配件名称：" prop="partName">
@@ -151,9 +149,10 @@ export default {
       </span>
     </template>
 
-    <!-- 选择配件弹窗 -->
-    <QueryPart ref="queryPartRef" @confirmAdd="onPartSelected"/>
   </el-dialog>
+
+  <!-- 选择配件弹窗（放在外层避免与父弹窗事件冲突） -->
+  <QueryPart ref="queryPartRef" @confirmAdd="onPartSelected"/>
 </template>
 <style lang="less" scoped>
 .elForm {

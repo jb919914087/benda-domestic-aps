@@ -1,7 +1,7 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
 import {onMounted, reactive, ref} from 'vue';
-import {pageQueryPartDault, updatePartDault} from "@/api/part.js";
+import {pageQueryPartDault, updatePartDault} from "@/api/partDault.js";
 import PartDaultDialog from "./PartDaultDialog.vue"
 import {exportExcel} from "@/utils/index.js";
 

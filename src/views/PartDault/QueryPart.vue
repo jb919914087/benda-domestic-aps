@@ -74,8 +74,7 @@ const reset = () => {
 }
 </script>
 <template>
-  <el-dialog :model-value="showDialog"
-             @update:modelValue="$emit('update:showDialog', $event)" title="选择配件" width="1000px"
+  <el-dialog v-model="showDialog" title="选择配件" width="1000px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
