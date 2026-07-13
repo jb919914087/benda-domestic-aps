@@ -15,7 +15,7 @@ export default {
       status: true,
     })
     const rules = reactive({
-      partId: [
+      partNumber: [
         {required: true, message: '请选择配件', trigger: 'blur'}
       ],
       faultDescription: [
@@ -104,7 +104,7 @@ export default {
 
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" label-width="110px">
-        <el-form-item label="配件编号：" prop="partId">
+        <el-form-item label="配件编号：" prop="partNumber">
           <div style="display:flex;width:100%;">
             <el-input v-model="ruleForm.partNumber" placeholder="点击右侧按钮选择配件"
                       readonly style="flex:1;" @click="openSelectPart"/>
