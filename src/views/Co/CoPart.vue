@@ -79,6 +79,7 @@ defineExpose({
           </el-select>
         </template>
       </el-table-column>
+      <el-table-column label="故障描述" prop="faultDesc"/>
       <el-table-column label="备注" prop="remarks">
         <template #default="scope" v-if="edit">
           <el-input v-model="scope.row.remarks" placeholder=""/>
