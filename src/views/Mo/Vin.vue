@@ -60,6 +60,7 @@ watch(dialogVisible, (val) => {
 // 打开对应的 mo 维保单
 const detailMo = (m) => {
   console.log("detailMo", m)
+  return //test
   if (useAppStore().indms) {
     const dmsUrl = "detailMo?id=" + m.id
     const iframeUrl = "/detailMo?id=" + m.id

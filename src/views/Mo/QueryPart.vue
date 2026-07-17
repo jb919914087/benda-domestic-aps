@@ -185,8 +185,8 @@ const reset = () => {
             {{ scope.row.warrantyMileageKm ? scope.row.warrantyMileageKm+"km" : "" }}
           </template>
         </el-table-column>
-        
-        <el-table-column label="更换工时" prop="replaceHours">  </el-table-column>
+                                              
+        <el-table-column label="更换工时" prop="replaceLabour">  </el-table-column>
         <el-table-column label="维修工时" prop="repairLabour">  </el-table-column>
         
         <el-table-column label="单价" prop="purchasePriceCny" v-if="false"></el-table-column>
