@@ -1,6 +1,10 @@
 <script setup>
 import { ref, watch, reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import { pageQueryMo } from '@/api/mo'
+import {useAppStore} from "@/Stores/App";
+import {postDMSOpenTab} from "@/utils";
+const router = useRouter()
 
 const props = defineProps({
   modelValue: {
@@ -52,6 +56,19 @@ watch(dialogVisible, (val) => {
     getMoList()
   }
 })
+
+// 打开对应的 mo 维保单
+const detailMo = (m) => {
+  console.log("detailMo", m)
+  if (useAppStore().indms) {
+    const dmsUrl = "detailMo?id=" + m.id
+    const iframeUrl = "/detailMo?id=" + m.id
+    postDMSOpenTab(dmsUrl, iframeUrl);
+    return
+  }
+
+  router.push({path: "/detailMo", query: {id: m.id}})
+}
 </script>
 
 <template>
@@ -93,18 +110,18 @@ watch(dialogVisible, (val) => {
       <el-row>
         <el-col :span="8">
           <el-form-item label="售出时间：">{{
-            vinDto.sellingTime ? vinDto.sellingTime.replaceAll('T', ' ') : ''
-          }}</el-form-item>
+              vinDto.sellingTime ? vinDto.sellingTime.replaceAll('T', ' ') : ''
+            }}</el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="三包有效期开始：">{{
-            vinDto.warrantyStartDate ? vinDto.warrantyStartDate.replaceAll('T', ' ').replaceAll(" 00:00:00", " ") : ''
-          }}</el-form-item>
+              vinDto.warrantyStartDate ? vinDto.warrantyStartDate.replaceAll('T', ' ').replaceAll(" 00:00:00", " ") : ''
+            }}</el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="三包有效期结束：">{{
-            vinDto.warrantyEndDate ? vinDto.warrantyEndDate.replaceAll('T', ' ').replaceAll(" 00:00:00", " ") : ''
-          }}</el-form-item>
+              vinDto.warrantyEndDate ? vinDto.warrantyEndDate.replaceAll('T', ' ').replaceAll(" 00:00:00", " ") : ''
+            }}</el-form-item>
         </el-col>
       </el-row>
       <el-row>
@@ -118,12 +135,16 @@ watch(dialogVisible, (val) => {
     <div class="mo-list-section" v-if="moTableData.length">
       <el-divider content-position="left">维保记录</el-divider>
       <el-table :data="moTableData" border size="small">
-        <el-table-column label="服务单号" prop="orderNumber" min-width="180" />
+        <el-table-column label="服务单号2" prop="orderNumber" min-width="180">
+          <template #default="scope">
+            <span class="mo-link" @click="detailMo(scope.row)">{{ scope.row.orderNumber }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="项目" min-width="80">
           <template #default="scope">
             {{ scope.row.orderType === 'by' ? '保养' : '维修' }}
           </template>
-        </el-table-column>   
+        </el-table-column>
         <el-table-column label="服务门店" prop="storeName" min-width="150" />
         <el-table-column label="里程(KM)" prop="storeMileage" min-width="100" />
         <el-table-column label="状态" min-width="100">
@@ -139,14 +160,14 @@ watch(dialogVisible, (val) => {
       </el-table>
       <div class="mo-paging">
         <el-pagination
-          v-model:current-page="moPaging.curPage"
-          v-model:page-size="moPaging.pageSize"
-          background
-          :page-sizes="[10, 20, 50]"
-          layout="total, sizes, prev, pager, next, jumper"
-          :total="moPaging.total"
-          @current-change="getMoList"
-          @size-change="getMoList"
+            v-model:current-page="moPaging.curPage"
+            v-model:page-size="moPaging.pageSize"
+            background
+            :page-sizes="[10, 20, 50]"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="moPaging.total"
+            @current-change="getMoList"
+            @size-change="getMoList"
         />
       </div>
     </div>
@@ -226,6 +247,16 @@ watch(dialogVisible, (val) => {
   display: flex;
   justify-content: flex-end;
   margin-top: 12px;
+}
+
+// 服务单号可点击
+.mo-link {
+  color: #409eff;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 .dialog-footer {
