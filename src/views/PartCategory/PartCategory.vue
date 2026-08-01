@@ -1,5 +1,5 @@
 <script>
-import {nextTick, reactive, ref} from 'vue'
+import {nextTick, reactive, ref, triggerRef} from 'vue'
 import {listMcSeriesModels} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
@@ -46,6 +46,7 @@ export default {
     }
 
 
+
     const mainImageList = ref([])
     const mainImageRef = ref({});
     const mainImageUpload = async (params) => {
@@ -70,6 +71,7 @@ export default {
         ruleForm.value = data
         setImageList(mainImageList, data.mainImageList)
         setImageList(diagramImageList, data.diagramImageList)
+        mcSeriesModelTypes.value = data.mcSeriesModel?data.mcSeriesModel.subList:[]
       })
     }
 

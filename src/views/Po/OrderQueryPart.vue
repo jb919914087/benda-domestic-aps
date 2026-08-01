@@ -158,7 +158,7 @@ const clearList = () => {
     <div class="searchbar">
       <el-form ref="searchRef" :inline="true" :model="searchForm">
         <el-form-item label="配件" prop="searchKey">
-          <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
+          <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style=" "/>
         </el-form-item>
         <el-form-item label="车型" prop="mcSeriesModelId">
           <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
