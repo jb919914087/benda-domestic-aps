@@ -94,7 +94,8 @@ async function getPartCategory(mcSeriesModelId) {
 
 const getList = async () => {
 
-  const params = {...searchForm, order: "created_time desc"}
+  const params = {...searchForm, order: "created_time desc",
+    excludeTypes: ["Sa", "PartLabour",  "PartPartsDto", "PartRelationDto", "PartLog"].join(',')}
   // 接口请求
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPart({

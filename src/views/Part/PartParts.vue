@@ -55,7 +55,7 @@ export default {
         ...searchForm,
         categoryId: part.value.categoryId,
         excludeIds: partIds.join(","),
-        excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto"].join(',')
+        excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog"].join(',')
       }
       // 接口请求
       const {curPage, pageSize} = paging

@@ -54,7 +54,8 @@ const handleRowClick = (row) => {
 }
 
 const getList = async () => {
-  const params = {...searchForm, order: "created_time desc"}
+  const params = {...searchForm, order: "created_time desc",
+    excludeTypes: ["Sa", "PartLabour",   "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog"].join(',')}
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPart({
     ...params,

@@ -12,7 +12,7 @@ const p = PermissionConstants
 
 const showDialog = ref(false)
 const searchRef = ref(null)
-const searchForm = reactive({})
+const searchForm = reactive({mcSeriesModelId: null, mcSeriesModelTypeId: null, categoryId: null, status: null})
 const multipleTableRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
@@ -24,6 +24,9 @@ const paging = reactive({
 
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
+
+const mcSeriesModelTypes = ref([])
+const mcSeriesModelTypeMap = {}
 
 const partCategorys = ref([])
 const partCategoryMap = {}
@@ -40,7 +43,7 @@ const initData = async () => {
     partTypeMap[o.id] = o
   }
 
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true,"filterOnline": false})).data
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
   }
@@ -81,15 +84,44 @@ const handleRowClick = (row) => {
 }
 
 
-async function getPartCategory(mcSeriesModelId) {
-  partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100000, mcSeriesModelId: mcSeriesModelId})).data.list
+async function changeMcSeriesModelId(mcSeriesModelId) {
+  searchForm.mcSeriesModelTypeId = null
+  searchForm.categoryId = null
+  mcSeriesModelTypes.value = mcSeriesModelMap[mcSeriesModelId].subList
+
+  partCategorys.value = (await pageQueryPartCategory({
+    curPage: 0,
+    pageSize: 100000,
+    mcSeriesModelId: mcSeriesModelId,
+    mcSeriesModelTypeId: null,
+    includeExt: false
+  })).data.list
+  for (const o of partCategorys.value) {
+    partCategoryMap[o.id] = o
+  }
+}
+
+async function changeMcSeriesModelTypeId(mcSeriesModelTypeId) {
+  searchForm.categoryId = null
+  partCategorys.value = (await pageQueryPartCategory({
+    curPage: 0,
+    pageSize: 100000,
+    mcSeriesModelId: searchForm.mcSeriesModelId,
+    mcSeriesModelTypeId: mcSeriesModelTypeId,
+    includeExt: false
+  })).data.list
   for (const o of partCategorys.value) {
     partCategoryMap[o.id] = o
   }
 }
 
 const getList = async () => {
-  const params = {...searchForm, order: "created_time desc"}
+  const params = {
+    ...searchForm,
+    order: "created_time desc",
+    excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog"].join(',')
+  }
+
   // 接口请求
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPart({
@@ -109,11 +141,15 @@ const reset = () => {
   searchRef.value.resetFields()
   search()
 }
+const clearList = () => {
+  tableData.value = []
+  paging.total = 0
+}
 
 
 </script>
 <template>
-  <el-dialog    :model-value="showDialog"
+  <el-dialog :model-value="showDialog"
              @update:modelValue="$emit('update:showDialog', $event)" title="选择配件" width="1200px"
              :before-close="handleClose"
              :fullscreen="false"
@@ -125,12 +161,19 @@ const reset = () => {
           <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
         </el-form-item>
         <el-form-item label="车型" prop="mcSeriesModelId">
-          <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable @change="getPartCategory(searchForm.mcSeriesModelId)">
-            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+          <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
+                     @change="changeMcSeriesModelId(searchForm.mcSeriesModelId);clearList()">
+            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="车款" prop="mcSeriesModelTypeId">
+          <el-select v-model="searchForm.mcSeriesModelTypeId" placeholder="选择" clearable filterable
+                     @change="changeMcSeriesModelTypeId(searchForm.mcSeriesModelTypeId);clearList()">
+            <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="分类" prop="categoryId">
-          <el-select v-model="searchForm.categoryId" placeholder="选择" clearable filterable @change="search">
+          <el-select v-model="searchForm.categoryId" placeholder="选择" clearable filterable @change="clearList">
             <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
           </el-select>
         </el-form-item>
@@ -154,7 +197,8 @@ const reset = () => {
     </div>
 
     <div class="tablebar">
-      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
+      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange"
+                @row-click="handleRowClick">
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
