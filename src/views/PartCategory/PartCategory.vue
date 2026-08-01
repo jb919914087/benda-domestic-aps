@@ -30,9 +30,20 @@ export default {
     const p = PermissionConstants
 
     const mcSeriesModels = ref([])
+    const mcSeriesModelMap = {}
     setTimeout(async () => {
-      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true,"filterOnline": false})).data
+      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
+      for (const o of mcSeriesModels.value) {
+        mcSeriesModelMap[o.id] = o
+      }
     }, 100)
+
+    const mcSeriesModelTypes = ref([])
+
+    async function changeMcSeriesModelId(mcSeriesModelId) {
+      ruleForm.value.mcSeriesModelTypeIds = []
+      mcSeriesModelTypes.value = mcSeriesModelMap[mcSeriesModelId].subList
+    }
 
 
     const mainImageList = ref([])
@@ -105,6 +116,8 @@ export default {
 
       previewFile2,
       mcSeriesModels,
+      changeMcSeriesModelId,
+      mcSeriesModelTypes,
       initData,
       handleClose,
       ruleFormRef,
@@ -117,8 +130,8 @@ export default {
 }
 </script>
 <template>
-  <el-dialog   :model-value="showDialog"
-               @update:modelValue="$emit('update:showDialog', $event)"
+  <el-dialog :model-value="showDialog"
+             @update:modelValue="$emit('update:showDialog', $event)"
              :title="ruleForm.id ? '编辑配件分类':'创建配件分类'"
              width="700px"
              :before-close="handleClose"
@@ -130,9 +143,16 @@ export default {
         <el-form-item label="分类名称" prop="categoryName">
           <el-input v-model="ruleForm.categoryName" placeholder=""/>
         </el-form-item>
-        <el-form-item label="所属车款" prop="mcSeriesModelId">
-          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable>
+        <el-form-item label="所属车型" prop="mcSeriesModelId">
+          <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable
+                     @change="changeMcSeriesModelId(ruleForm.mcSeriesModelId)"
+          >
             <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="所属车款" prop="mcSeriesModelTypeId">
+          <el-select v-model="ruleForm.mcSeriesModelTypeIds" placeholder="选择" clearable filterable multiple>
+            <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="&nbsp;&nbsp;主图列表" prop="mainImageList">
