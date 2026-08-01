@@ -103,7 +103,7 @@ const getByPartId = async (id, type, type2, type3, type4) => {
     //...searchForm,
     //order: "created_time desc",
     excludeTypes:
-        ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog"]
+        ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog", "mcSeriesModelTypeIds"]
             .join(',')
             .replaceAll(type, "ignore")
             .replaceAll(type2, "ignore")

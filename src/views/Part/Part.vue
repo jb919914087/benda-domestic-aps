@@ -1,6 +1,6 @@
 <script>
-import {nextTick, reactive, ref} from 'vue'
-import {listMcSeriesModels, listPartTypes} from "@/api/dict";
+import {nextTick, reactive, ref, triggerRef} from 'vue'
+import {listPartTypes} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {pageQueryPartCategory, updatePart} from "@/api/part";
 import {getImageList, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
@@ -16,8 +16,8 @@ export default {
       minPurchaseQuantity: 1,
       maxPurchaseQuantity: 2000,
       creditLimit: true,
-      status: true
-
+      status: true,
+      mcSeriesModelTypeIds: []
     })
     const rules = reactive({
       categoryId: [
@@ -65,18 +65,29 @@ export default {
     const p = PermissionConstants
 
     const partCategorys = ref([])
+    const partCategoryMap = {}
     setTimeout(async () => {
       partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100000})).data.list
-    }, 100)
-
-    const mcSeriesModels = ref([])
-    const mcSeriesModelMap = {}
-    setTimeout(async () => {
-      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
-      for (const o of mcSeriesModels.value) {
-        mcSeriesModelMap[o.id] = o
+      for (const o of partCategorys.value) {
+        partCategoryMap[o.id] = o
       }
     }, 100)
+
+    const mcSeriesModelTypes = ref([])
+    const changeCategoryId = (categoryId) => {
+      ruleForm.value.mcSeriesModelTypeIds = []
+      mcSeriesModelTypes.value = partCategoryMap[categoryId].mcSeriesModel.subList
+      triggerRef(mcSeriesModelTypes)
+    }
+    const changeCategoryId2 = (categoryId) => {
+      const timer = setInterval(() => {
+        if (partCategoryMap[categoryId]) {
+          mcSeriesModelTypes.value = partCategoryMap[categoryId].mcSeriesModel.subList
+          triggerRef(mcSeriesModelTypes)
+          clearInterval(timer)
+        }
+      }, 300)
+    }
 
 
     const partTypes = ref([])
@@ -108,6 +119,7 @@ export default {
         ruleForm.value = data
         setImageList(mainImageList, data.mainImageList)
         setImageList(detailImageList, data.detailImageList)
+        if (data.categoryId) changeCategoryId2(data.categoryId)
       })
     }
 
@@ -153,8 +165,9 @@ export default {
       detailImageRemove,
 
       previewFile2,
-      mcSeriesModelMap,
+      mcSeriesModelTypes,
       partCategorys,
+      changeCategoryId,
       partTypes,
       initData,
       handleClose,
@@ -168,30 +181,40 @@ export default {
 }
 </script>
 <template>
-  <el-dialog    :model-value="showDialog"
+  <el-dialog :model-value="showDialog"
              @update:modelValue="$emit('update:showDialog', $event)"
              :title="ruleForm.id ? '编辑配件':'创建配件'"
-             width="740px"
+             width="1000px"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
     <div class="elForm">
-      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon>
+      <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon label-width="120px">
 
-        <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;分类:" prop="categoryId">
-          <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable :disabled="ruleForm.id>0">
-            <el-option v-for="item in partCategorys" :key="item.id" 
-                       :label="item.categoryName+' - ' + ( item.mcSeriesModel?item.mcSeriesModel.seriesModel:item.mcSeriesModelId )" :value="item.id"/>
-          </el-select>
-        </el-form-item>
+        <div class="line">
+          <el-form-item label="分类:" prop="categoryId">
+            <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable
+                       @change="changeCategoryId(ruleForm.categoryId)"
+                       :disabled="ruleForm.id>0">
+              <el-option v-for="item in partCategorys" :key="item.id"
+                         :label="item.categoryName+' - ' + ( item.mcSeriesModel?item.mcSeriesModel.seriesModel:item.mcSeriesModelId )"
+                         :value="item.id"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="所属车款" prop="mcSeriesModelTypeId">
+            <el-select v-model="ruleForm.mcSeriesModelTypeIds" placeholder="选择" clearable filterable multiple>
+              <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
+            </el-select>
+          </el-form-item>
+        </div>
 
         <div class="line">
           <el-form-item label="配件名称:" prop="partName">
-            <el-input v-model="ruleForm.partName" placeholder="请输入"  :disabled="ruleForm.id>0"/>
+            <el-input v-model="ruleForm.partName" placeholder="请输入" :disabled="ruleForm.id>0"/>
           </el-form-item>
           <div class="unit">&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="配件编号:" prop="partNumber">
-            <el-input v-model="ruleForm.partNumber" placeholder="请输入"  :disabled="ruleForm.id>0"/>
+            <el-input v-model="ruleForm.partNumber" placeholder="请输入" :disabled="ruleForm.id>0"/>
           </el-form-item>
         </div>
 
@@ -271,10 +294,10 @@ export default {
             <el-input v-model="ruleForm.discountUnitPrice" placeholder="请输入"/>
           </el-form-item>
           <div class="unit">&nbsp;元&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-<!--          <el-form-item label="&nbsp;&nbsp;&nbsp;零售价:" prop="retailPriceCny">
-            <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入"/>
-          </el-form-item>
-          <div class="unit">&nbsp;元</div>-->
+          <!--          <el-form-item label="&nbsp;&nbsp;&nbsp;零售价:" prop="retailPriceCny">
+                      <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入"/>
+                    </el-form-item>
+                    <div class="unit">&nbsp;元</div>-->
         </div>
 
         <div class="line">
@@ -314,16 +337,16 @@ export default {
         </div>
 
         <div class="line">
-        <el-col :span="12">
-          <el-form-item label="更换工时费：" prop="replaceLabour">
-            <el-input v-model="ruleForm.replaceLabour" type="number" placeholder="请输入"/>
-          </el-form-item>
-        </el-col>
-        <el-col :span="12">
-          <el-form-item label="维修工时费：" prop="repairLabour">
-            <el-input v-model="ruleForm.repairLabour" type="number" placeholder="请输入"/>
-          </el-form-item>
-        </el-col>
+          <el-col :span="12">
+            <el-form-item label="更换工时费：" prop="replaceLabour">
+              <el-input v-model="ruleForm.replaceLabour" type="number" placeholder="请输入"/>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="维修工时费：" prop="repairLabour">
+              <el-input v-model="ruleForm.repairLabour" type="number" placeholder="请输入"/>
+            </el-form-item>
+          </el-col>
         </div>
 
         <el-form-item label="&nbsp;&nbsp;&nbsp;备注:" prop="remarks">

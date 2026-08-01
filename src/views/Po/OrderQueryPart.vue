@@ -119,7 +119,7 @@ const getList = async () => {
   const params = {
     ...searchForm,
     order: "created_time desc",
-    excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog"].join(',')
+    excludeTypes: ["Sa", "PartLabour", "PartCategory", "McSeriesModel", "PartPartsDto", "PartRelationDto", "PartLog", "mcSeriesModelTypeIds"].join(',')
   }
 
   // 接口请求
