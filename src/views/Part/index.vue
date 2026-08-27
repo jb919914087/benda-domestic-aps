@@ -45,6 +45,8 @@ const dialogCreatePartLog = ref({})
 
 const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
+const mcSeriesModelTypes = ref([])
+const mcSeriesModelTypeMap = {}
 
 const partCategorys = ref([])
 const partCategoryMap = {}
@@ -69,6 +71,9 @@ const initData = async () => {
   mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
+    for (const t of (o.subList || [])) {
+      mcSeriesModelTypeMap[t.id] = t
+    }
   }
 
 
@@ -79,6 +84,19 @@ async function getPartCategory(mcSeriesModelId) {
   for (const o of partCategorys.value) {
     partCategoryMap[o.id] = o
   }
+}
+
+const changeMcSeriesModelId = (mcSeriesModelId) => {
+  searchForm.mcSeriesModelTypeId = undefined
+  mcSeriesModelTypes.value = mcSeriesModelId ? (mcSeriesModelMap[mcSeriesModelId]?.subList || []) : []
+}
+const handleMcSeriesModelChange = (mcSeriesModelId) => {
+  getPartCategory(mcSeriesModelId)
+  changeMcSeriesModelId(mcSeriesModelId)
+}
+const mcSeriesModelTypeNames = (ids) => {
+  if (!ids || !ids.length) return ''
+  return ids.map(id => mcSeriesModelTypeMap[id] ? mcSeriesModelTypeMap[id].name : '').filter(Boolean).join('、')
 }
 
 const getList = async () => {
@@ -122,6 +140,8 @@ const search = () => {
 }
 const reset = () => {
   searchRef.value.resetFields()
+  searchForm.mcSeriesModelTypeId = undefined
+  mcSeriesModelTypes.value = []
   search()
 }
 
@@ -226,8 +246,13 @@ onMounted(() => {
       </el-form-item>
 
       <el-form-item label="车型" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable @change="getPartCategory(searchForm.mcSeriesModelId)">
+        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable @change="handleMcSeriesModelChange(searchForm.mcSeriesModelId)">
           <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="车款" prop="mcSeriesModelTypeId">
+        <el-select v-model="searchForm.mcSeriesModelTypeId" placeholder="选择" clearable filterable>
+          <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
         </el-select>
       </el-form-item>
       <el-form-item label="分类" prop="categoryId">
@@ -286,6 +311,11 @@ onMounted(() => {
       <el-table-column label="所属车型">
         <template #default="scope">
           {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
+        </template>
+      </el-table-column>
+      <el-table-column label="所属车款">
+        <template #default="scope">
+          {{ mcSeriesModelTypeNames(scope.row.mcSeriesModelTypeIds) }}
         </template>
       </el-table-column>
       <el-table-column label="类型">

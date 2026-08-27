@@ -75,8 +75,9 @@ export default {
 
     const mcSeriesModelTypes = ref([])
     const changeCategoryId = (categoryId) => {
-      ruleForm.value.mcSeriesModelTypeIds = []
       mcSeriesModelTypes.value = partCategoryMap[categoryId].mcSeriesModel.subList
+      // 切换分类时默认选中该分类对应车型下所有车款
+      ruleForm.value.mcSeriesModelTypeIds = mcSeriesModelTypes.value.map(t => t.id)
       triggerRef(mcSeriesModelTypes)
     }
     const changeCategoryId2 = (categoryId) => {

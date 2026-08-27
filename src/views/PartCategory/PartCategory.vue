@@ -41,8 +41,9 @@ export default {
     const mcSeriesModelTypes = ref([])
 
     async function changeMcSeriesModelId(mcSeriesModelId) {
-      ruleForm.value.mcSeriesModelTypeIds = []
       mcSeriesModelTypes.value = mcSeriesModelMap[mcSeriesModelId].subList
+      // 切换车型时默认选中该车型下所有车款
+      ruleForm.value.mcSeriesModelTypeIds = mcSeriesModelTypes.value.map(t => t.id)
     }
 
 
