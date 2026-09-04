@@ -418,7 +418,7 @@ const viewVin = async () => {
           <el-form-item label="服务门店：" prop="storeId">
             <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable
                        :disabled="!admin || actionRef === 'edit' ">
-              <el-option v-for="item in filteredShops" :key="item.id" :label="item.id +' '+ item.shopName +' '+ item.brand"
+              <el-option v-for="item in filteredShops" :key="item.id" :label="item.id +' '+ item.shopName +''+ item.brand"
                          :value="item.id"/>
             </el-select>
           </el-form-item>
