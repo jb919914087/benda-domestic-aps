@@ -11,6 +11,7 @@ import {isAdmin} from "@/utils/auth";
 import ErpOrder from "@/views/Po/ErpOrder.vue";
 import PoDelivery2 from "@/views/Po/PoDelivery2.vue";
 import {listAccType} from "@/api/acc";
+import {BRAND_OPTIONS, getBrandLabel} from "@/utils/brand.js";
 
 
 const router = useRouter()
@@ -66,10 +67,10 @@ const initData = async () => {
   for (const o of accTypes.value) {
     accTypeMap[o.id] = o
   }
+  searchForm.brand = BRAND_OPTIONS[0].value
 
-  setTimeout(getList, 0)
-  setTimeout(getSum, 0)
-
+   getList()
+   getSum()
 
 }
 const getParams = (paging) => {
@@ -261,8 +262,7 @@ const openDelivery = async (row) => {
 const selectShop = ref({})
 
 onMounted(() => {
-  initData()
-
+  setTimeout(initData, 1000)
 })
 onUnmounted(() => {
 
@@ -284,6 +284,11 @@ onUnmounted(() => {
       <el-form-item label="采购门店" prop="shopId" v-show="shops.length > 0">
         <el-select ref="selectShop" v-model="searchForm.shopId" placeholder="选择" clearable filterable @change="search" @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="品牌" prop="brand">
+        <el-select v-model="searchForm.brand" placeholder="品牌" filterable @change="search">
+          <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
         </el-select>
       </el-form-item>
       <el-form-item label="物流方式" prop="logisticsWay" v-if="admin">
@@ -341,6 +346,11 @@ onUnmounted(() => {
       </el-table-column>
       <el-table-column label="采购门店">
         <template #default="scope">{{ scope.row.storeId }} {{ scope.row.storeName }}</template>
+      </el-table-column>
+      <el-table-column label="品牌">
+        <template #default="scope">
+          <span>{{ getBrandLabel(scope.row.brand) }}</span>
+        </template>
       </el-table-column>
       <el-table-column label="采购金额" prop="orderAmount"></el-table-column>
       <el-table-column label="扣款账户">

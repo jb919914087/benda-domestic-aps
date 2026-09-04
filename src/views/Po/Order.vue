@@ -8,6 +8,7 @@ import {listAccType, queryAccount} from "@/api/acc";
 import {getLogisticsAmount, poCreate} from "@/api/po";
 import {parseThousandthWithAccTypeId} from "@/utils";
 import {isAdmin, isShop, shop} from "@/utils/auth";
+import {getBrandLabel} from "@/utils/brand.js";
 
 
 const router = useRouter()
@@ -227,6 +228,11 @@ onMounted(() => {
             <el-table-column label="配件Id" prop="partId" width="100px"></el-table-column>
             <el-table-column label="配件编号" prop="partNumber"></el-table-column>
             <el-table-column label="配件名称" prop="partName"></el-table-column>
+            <el-table-column label="品牌">
+              <template #default="scope">
+                <span>{{ getBrandLabel(scope.row.brand) }}</span>
+              </template>
+            </el-table-column>
             <el-table-column label="所属车型">
               <template #default="scope">
                 {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}

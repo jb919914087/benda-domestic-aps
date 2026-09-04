@@ -4,6 +4,7 @@ import {reactive, ref} from 'vue';
 import {pageQueryPart, pageQueryPartCategory} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels, listPartTypes} from "@/api/dict";
+import {BRAND_OPTIONS, getBrandLabel} from "@/utils/brand.js";
 
 const router = useRouter()
 
@@ -12,7 +13,7 @@ const p = PermissionConstants
 
 const showDialog = ref(false)
 const searchRef = ref(null)
-const searchForm = reactive({mcSeriesModelId: null, mcSeriesModelTypeId: null, categoryId: null, status: null})
+const searchForm = reactive({brand: null, mcSeriesModelId: null, mcSeriesModelTypeId: null, categoryId: null, status: null})
 const multipleTableRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
@@ -43,11 +44,15 @@ const initData = async () => {
     partTypeMap[o.id] = o
   }
 
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
+  await loadMcSeriesModels()
+
+}
+const loadMcSeriesModels = async (brand) => {
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false, brand: brand || undefined})).data
+  mcSeriesModelMap = {}
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
   }
-
 }
 
 // 暴露出去
@@ -87,11 +92,12 @@ const handleRowClick = (row) => {
 async function changeMcSeriesModelId(mcSeriesModelId) {
   searchForm.mcSeriesModelTypeId = null
   searchForm.categoryId = null
-  mcSeriesModelTypes.value = mcSeriesModelMap[mcSeriesModelId].subList
+  mcSeriesModelTypes.value = mcSeriesModelId ? (mcSeriesModelMap[mcSeriesModelId]?.subList || []) : []
 
   partCategorys.value = (await pageQueryPartCategory({
     curPage: 0,
     pageSize: 100000,
+    brand: searchForm.brand,
     mcSeriesModelId: mcSeriesModelId,
     mcSeriesModelTypeId: null,
     includeExt: false
@@ -106,6 +112,7 @@ async function changeMcSeriesModelTypeId(mcSeriesModelTypeId) {
   partCategorys.value = (await pageQueryPartCategory({
     curPage: 0,
     pageSize: 100000,
+    brand: searchForm.brand,
     mcSeriesModelId: searchForm.mcSeriesModelId,
     mcSeriesModelTypeId: mcSeriesModelTypeId,
     includeExt: false
@@ -113,6 +120,14 @@ async function changeMcSeriesModelTypeId(mcSeriesModelTypeId) {
   for (const o of partCategorys.value) {
     partCategoryMap[o.id] = o
   }
+}
+const changeBrand = async (brand) => {
+  searchForm.mcSeriesModelId = null
+  searchForm.mcSeriesModelTypeId = null
+  searchForm.categoryId = null
+  mcSeriesModelTypes.value = []
+  partCategorys.value = []
+  await loadMcSeriesModels(brand || undefined)
 }
 
 const getList = async () => {
@@ -160,6 +175,12 @@ const clearList = () => {
         <el-form-item label="配件" prop="searchKey">
           <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style=" "/>
         </el-form-item>
+        <el-form-item label="品牌" prop="brand">
+          <el-select v-model="searchForm.brand" placeholder="品牌" style="width: 100px"
+                     @change="changeBrand(searchForm.brand);clearList()">
+            <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+          </el-select>
+        </el-form-item>
         <el-form-item label="车型" prop="mcSeriesModelId">
           <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
                      @change="changeMcSeriesModelId(searchForm.mcSeriesModelId);clearList()">
@@ -202,6 +223,11 @@ const clearList = () => {
         <el-table-column type="selection" width="55" align="center"/>
         <el-table-column label="配件名称" prop="partName"></el-table-column>
         <el-table-column label="配件编号" prop="partNumber"></el-table-column>
+        <el-table-column label="品牌">
+          <template #default="scope">
+            <span>{{ getBrandLabel(scope.row.brand) }}</span>
+          </template>
+        </el-table-column>
         <el-table-column label="分类" v-if="false">
           <template #default="scope">
             {{ scope.row.partCategory ? scope.row.partCategory.categoryName : "" }}
