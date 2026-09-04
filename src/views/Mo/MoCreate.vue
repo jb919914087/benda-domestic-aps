@@ -40,7 +40,7 @@ const filteredShops = computed(() => {
   if (b === '0') return shops.value
   return shops.value.filter(s => {
     const sb = (s.brand === null || s.brand === undefined || s.brand === '') ? '0' : String(s.brand)
-    return sb === '0' || sb === b
+    return  sb === b
   })
 })
 const admin = ref(false)
@@ -167,7 +167,7 @@ async function searchVin() {
       mrNotifysRef.value = data.list
       mrNotifysShowRef.value = []
       for (const item of mrNotifysRef.value) {
-        if (item.status === 0 ) {
+        if (item.status === 0) {
           mrNotifysShowRef.value.push(item)
         }
       }
@@ -221,8 +221,8 @@ const setMmileage = async () => {
     return
   }
 
-  moDtoRef.value.mo.storeMileage =  Number(mileageRef.value) ;//格式化 数字
-   
+  moDtoRef.value.mo.storeMileage = Number(mileageRef.value);//格式化 数字
+
   mileageDialogRef.value = false
 }
 
@@ -232,26 +232,26 @@ const setCoupon = async () => {
     ElMessageBox.alert('优惠劵不能为空')
     return
   }
-  
+
   const mo = moDtoRef.value.mo
   let dto = {
     couponCode: couponRef.value,
-    couponType: mo.orderType === "wx"? "1" : "2",
+    couponType: mo.orderType === "wx" ? "1" : "2",
     orderNum: mo.orderNumber,
     userId: mo.userId,
-    userPhone: mo.userPhone,   
+    userPhone: mo.userPhone,
     storeId: mo.storeId,
     mcSeriesModelId: mo.mcSeriesModelId,
     vin: mo.vin,
   };
-  
+
   const {data} = await canUseCoupon(dto)
   if (!data) {
     ElMessageBox.alert('优惠券无效')
     return
   }
-  
-  moDtoRef.value.mo.couponCode = couponRef.value;  
+
+  moDtoRef.value.mo.couponCode = couponRef.value;
   couponDialogRef.value = false
 }
 
@@ -353,7 +353,7 @@ const viewVin = async () => {
 </script>
 
 <template>
-  <div class="elForm"> 
+  <div class="elForm">
     <el-form status-icon :inline="true" v-show="actionRef === 'new'">
       <el-form-item label="" prop="searchKey">
         <el-input v-model="searchKey" placeholder="车架号" style="width:400px;"/>
@@ -373,19 +373,22 @@ const viewVin = async () => {
         <el-col :span="8">
           <el-form-item label="车型vin：" prop="vin">
             {{ moDtoRef.mo.vin }}
-            <el-button   type="text" size="small"  @click="viewVin" style="width:100px;" v-if="vinDtoRef && vinDtoRef.vin"> 档案</el-button>
+            <el-button type="text" size="small" @click="viewVin" style="width:100px;" v-if="vinDtoRef && vinDtoRef.vin">
+              档案
+            </el-button>
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="发动机号："> {{ moDtoRef.mo.engineNo }}</el-form-item>
         </el-col>
       </el-row>
-      
+
       <el-row>
         <el-col :span="8">
           <el-form-item label="三包期限：">
-            {{ moDtoRef.mo.warrantyStartDate ? moDtoRef.mo.warrantyStartDate.replaceAll("T", " ") .replaceAll(" 00:00:00", " ") : ""}} -
-            {{ moDtoRef.mo.warrantyEndDate ? moDtoRef.mo.warrantyEndDate.replaceAll("T", " ").replaceAll(" 00:00:00", " ") : ""}}   
+            {{ moDtoRef.mo.warrantyStartDate ? moDtoRef.mo.warrantyStartDate.replaceAll("T", " ").replaceAll(" 00:00:00", " ") : "" }}
+            -
+            {{ moDtoRef.mo.warrantyEndDate ? moDtoRef.mo.warrantyEndDate.replaceAll("T", " ").replaceAll(" 00:00:00", " ") : "" }}
             {{ moDtoRef.mo.vinRemarks }}
           </el-form-item>
         </el-col>
@@ -394,25 +397,29 @@ const viewVin = async () => {
             {{ getBrandLabel(moDtoRef.mo.brand) }}
           </el-form-item>
         </el-col>
-        <el-col :span="8">         
+        <el-col :span="8">
         </el-col>
       </el-row>
 
       <el-row>
         <el-col :span="8">
           <el-form-item label="联系人：">
-            <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;" :disabled="actionRef === 'edit' "/>
+            <el-input v-model="moDtoRef.mo.userName" placeholder=" " style="width:200px;"
+                      :disabled="actionRef === 'edit' "/>
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="联系方式：" prop="userPhone">
-            <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"  :disabled="actionRef === 'edit' " maxlength="11"/>
+            <el-input v-model="moDtoRef.mo.userPhone" placeholder=" " style="width:200px;"
+                      :disabled="actionRef === 'edit' " maxlength="11"/>
           </el-form-item>
         </el-col>
         <el-col :span="8">
           <el-form-item label="服务门店：" prop="storeId">
-            <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable   :disabled="!admin || actionRef === 'edit' ">
-              <el-option v-for="item in filteredShops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
+            <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable
+                       :disabled="!admin || actionRef === 'edit' ">
+              <el-option v-for="item in filteredShops" :key="item.id" :label="item.id +' '+ item.shopName +' '+ item.brand"
+                         :value="item.id"/>
             </el-select>
           </el-form-item>
         </el-col>
@@ -437,9 +444,11 @@ const viewVin = async () => {
         </el-col>
         <el-col :span="8">
           <el-form-item label="优惠劵：" prop="storeMileage">
-            <el-button @click="couponDialogRef = true;couponRef=null;" style="color: #4c8fd9">添加</el-button>          
+            <el-button @click="couponDialogRef = true;couponRef=null;" style="color: #4c8fd9">添加</el-button>
             <el-text>{{ moDtoRef.mo.couponCode }}</el-text>
-            <el-button @click="moDtoRef.mo.couponCode = null;" style="color: #4c8fd9" v-if="moDtoRef.mo.couponCode">清空</el-button>          
+            <el-button @click="moDtoRef.mo.couponCode = null;" style="color: #4c8fd9" v-if="moDtoRef.mo.couponCode">
+              清空
+            </el-button>
           </el-form-item>
         </el-col>
       </el-row>
@@ -455,7 +464,7 @@ const viewVin = async () => {
           </div>
         </el-col>
       </el-row>
-      
+
       <el-row v-show="moDtoRef.mo.orderType === 'by'">
         <el-col :span="24">
           <div class="maintenance-notice">
@@ -467,31 +476,36 @@ const viewVin = async () => {
             <div class="maintenance-notice-item">
               <span class="maintenance-notice-label">2、卡券保养</span>
               <p>（按照车辆说明书里程数进行保养，前后不能超过10%），（门店要人工核对行驶证、身份证，确保人车一致）</p>
-              <p>DMS维保单要上传图片：材料（车辆、机油、机滤、空滤（CVT车型同步需要齿轮油），拍一张照片）、行驶证、仪表公里数照片</p>
+              <p>
+                DMS维保单要上传图片：材料（车辆、机油、机滤、空滤（CVT车型同步需要齿轮油），拍一张照片）、行驶证、仪表公里数照片</p>
             </div>
           </div>
         </el-col>
       </el-row>
-      
+
       <el-row v-show="moDtoRef.mo.orderType === 'wx'">
         <el-col :span="24">
           <div class="fill-example-card">
             <div class="fill-example-header">填写须知</div>
             <div class="fill-example-body">
               <div class="fill-example-desc">
-                <div class="fill-example-line"><span class="fill-example-key">故障描述：</span>请填写正确的故障描述，维修前车辆的问题状况</div>
-                <div class="fill-example-line"><span class="fill-example-key">维修方案：</span>请填写维修该故障所更换的配件和维修方式</div>
+                <div class="fill-example-line"><span class="fill-example-key">故障描述：</span>请填写正确的故障描述，维修前车辆的问题状况
+                </div>
+                <div class="fill-example-line"><span class="fill-example-key">维修方案：</span>请填写维修该故障所更换的配件和维修方式
+                </div>
               </div>
               <div class="fill-example-divider">示例</div>
               <div class="fill-example-demo">
-                <div class="fill-example-line"><span class="fill-example-key">故障描述：</span>时速60km急加速时发动机抖动，故障码******</div>
-                <div class="fill-example-line"><span class="fill-example-key">维修方案：</span>更换火花塞4支、点火线圈1个，拆装更换并清除故障码试车</div>
+                <div class="fill-example-line"><span class="fill-example-key">故障描述：</span>时速60km急加速时发动机抖动，故障码******
+                </div>
+                <div class="fill-example-line"><span class="fill-example-key">维修方案：</span>更换火花塞4支、点火线圈1个，拆装更换并清除故障码试车
+                </div>
               </div>
             </div>
           </div>
         </el-col>
       </el-row>
-      
+
       <el-row v-show="moDtoRef.mo.orderType === 'wx'">
         <el-col :span="24">
           <div class="line"></div>
@@ -529,7 +543,8 @@ const viewVin = async () => {
     <div class="line"></div>
     <el-form>
       <el-form-item label="配件明细：">
-        <el-button @click="openQueryPart" type="primary" v-show="actionRef==='new' || actionRef==='deal' ">添加</el-button>
+        <el-button @click="openQueryPart" type="primary" v-show="actionRef==='new' || actionRef==='deal' ">添加
+        </el-button>
       </el-form-item>
       <el-form-item label="">
         <el-table ref="multipleTableRef" :data="moDtoRef.moParts" key="id" border>
@@ -574,22 +589,22 @@ const viewVin = async () => {
     </el-form>
 
     <div>
-      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;" 
+      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;"
                  v-if="actionRef === 'new' ">
         创建维保单
       </el-button>
-      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;" 
+      <el-button type="primary" @click="createMo(ruleFormRef)" style="width:100px;"
                  v-if="actionRef === 'edit' ">
         保存维保单
       </el-button>
       <el-button type="primary" @click="finishMo(true)" style="width:100px;"
-                 v-show="moDtoRef.mo.status === 0 && actionRef === 'deal'" >
+                 v-show="moDtoRef.mo.status === 0 && actionRef === 'deal'">
         立即处理
       </el-button>
       <el-button type="primary" @click="returnDetail" style="width:100px;" v-show="moDtoRef.mo.id">返回详情</el-button>
       <el-button type="primary" @click="returnList" style="width:100px;" v-show="!moDtoRef.mo.id">返回列表</el-button>
-    
-      
+
+
     </div>
 
   </div>
@@ -609,7 +624,7 @@ const viewVin = async () => {
       </div>
     </el-form>
   </el-dialog>
-  
+
   <el-dialog v-model="couponDialogRef" title="添加优惠劵" width="500">
     <el-form label-width="auto" ref="ruleFormRef" status-icon>
       <div style="text-align: center;">
@@ -628,11 +643,11 @@ const viewVin = async () => {
     </el-table>
     <div style="text-align: center;margin-top: 10px;">
       <el-button type="primary" @click="finishMo(false)" style="width:100px;margin-right: 100px;">确定</el-button>
-      <el-button type="primary" @click="mrNotifyDialogRef = false" style="width:100px;">取消</el-button>      
+      <el-button type="primary" @click="mrNotifyDialogRef = false" style="width:100px;">取消</el-button>
     </div>
   </el-dialog>
 
-  <VinDialog v-model="vinDialogVisible" :vin-dto="vinDtoRef" />
+  <VinDialog v-model="vinDialogVisible" :vin-dto="vinDtoRef"/>
 
 </template>
 
