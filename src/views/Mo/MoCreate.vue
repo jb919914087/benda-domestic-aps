@@ -8,6 +8,7 @@ import {pageQueryVin} from "@/api/vin";
 import {postDMSOpenTab} from "@/utils";
 import {listShop} from "@/api/dict";
 import {isAdmin, isShop, shop} from "@/utils/auth";
+import {getBrandLabel} from "@/utils/brand.js";
 import {pageQueryMrNotify} from "@/api/mr";
 import {useAppStore} from "@/Stores/App";
 import {canUseCoupon} from "@/api/coupon.js";
@@ -144,6 +145,7 @@ async function searchVin() {
     moDtoRef.value.mo.warrantyStartDate = vinDto.warrantyStartDate;
     moDtoRef.value.mo.warrantyEndDate = vinDto.warrantyEndDate;
     moDtoRef.value.mo.vinRemarks = vinDto.remarks;
+    moDtoRef.value.mo.brand = vinDto.brand;
 
     if (moDtoRef.value.mo.vin) {
       const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
@@ -373,6 +375,9 @@ const viewVin = async () => {
           </el-form-item>
         </el-col>
         <el-col :span="8">
+          <el-form-item label="品牌：">
+            {{ getBrandLabel(moDtoRef.mo.brand) }}
+          </el-form-item>
         </el-col>
         <el-col :span="8">         
         </el-col>

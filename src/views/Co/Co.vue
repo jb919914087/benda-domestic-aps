@@ -12,6 +12,7 @@ import {audit, exportCoDetailByCoId, getCoDto, sign, updateCo} from "@/api/co";
 import {useRoute, useRouter} from "vue-router";
 import RepaymentPlan from "@/views/Co/RepaymentPlan.vue";
 import {exportExcel} from "@/utils";
+import {getBrandLabel} from "@/utils/brand.js";
 
 
 const router = useRouter()
@@ -222,6 +223,7 @@ onMounted(() => {
         <el-button size="small" @click="detailSa(coDtoRef.co.saId)" v-if="false">详情</el-button>
       </el-form-item>
       <el-form-item label="索赔金额：" class="grid2">{{ coDtoRef.co.claimAmount }}</el-form-item>
+      <el-form-item label="品牌：">{{ getBrandLabel(coDtoRef.co.brand) }}</el-form-item>
 
       <el-form-item label="故障描述：" class="grid3">{{ coDtoRef.co.faultDescription }}</el-form-item>
 

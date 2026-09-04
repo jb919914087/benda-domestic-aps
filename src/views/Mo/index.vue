@@ -3,6 +3,7 @@
 import {reactive, ref} from "vue";
 import {listShop} from "@/api/dict";
 import {exportExcel, parseTime, postDMSOpenTab} from "@/utils";
+import {BRAND_OPTIONS, getBrandLabel} from "@/utils/brand.js";
 import {exportMoDetails, pageQueryMo, pageSumMo} from "@/api/mo";
 import {useRoute, useRouter} from "vue-router";
 import {useAppStore} from "@/Stores/App";
@@ -167,6 +168,11 @@ const cancelMo = (m, fource) => {
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
         </el-select>
       </el-form-item>
+      <el-form-item label="品牌">
+        <el-select v-model="searchForm.brand" placeholder="" clearable filterable @change="search">
+          <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+        </el-select>
+      </el-form-item>
       <el-form-item label="来源">
         <el-select v-model="searchForm.orderSource" placeholder="" clearable filterable>
           <el-option label="APP" value="app"/>
@@ -272,6 +278,11 @@ const cancelMo = (m, fource) => {
           <div>
             <span>{{ scope.row.storeId }}{{ scope.row.storeName }}</span>
           </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="品牌">
+        <template #default="scope">
+          <span>{{ getBrandLabel(scope.row.brand) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="来源" width="100px">
