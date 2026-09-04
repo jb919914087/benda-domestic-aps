@@ -7,6 +7,7 @@ import MoImage from "@/views/Mo/MoImage.vue";
 import MoOperationLog from "@/views/Mo/MoOperationLog.vue";
 import {useAppStore} from "@/Stores/App";
 import {postDMSOpenTab} from "@/utils";
+import {getBrandLabel} from "@/utils/brand.js";
 import {pageQueryVin} from "@/api/vin.js";
 import VinDialog from "@/views/Mo/Vin.vue";
 
@@ -98,6 +99,7 @@ const viewVin = async () => {
           moDtoRef.mo.createdTime ? moDtoRef.mo.createdTime.replaceAll("T", " ") : ""
         }}
       </el-form-item>
+      <el-form-item label="品牌：">{{ getBrandLabel(moDtoRef.mo.brand) }}</el-form-item>
       <el-form-item label="车型：">{{ moDtoRef.mo.mcSeriesModelName }}</el-form-item>
       <el-form-item label="车辆VIN：">        
         {{ moDtoRef.mo.vin }}
