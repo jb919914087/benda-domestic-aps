@@ -13,7 +13,7 @@ import {listMcSeriesModels} from "@/api/dict";
 import Diagram from "./Diagram.vue"
 import PartCategory from "./PartCategory.vue"
 import {exportExcel} from "@/utils/index.js";
-import {BRAND_OPTIONS} from "@/utils/brand.js";
+import {BRAND_OPTIONS, getBrandLabel} from "@/utils/brand.js";
 
 const router = useRouter()
 
@@ -220,6 +220,11 @@ onMounted(() => {
           <div>
             <span>{{ scope.row.id }} - {{ scope.row.categoryName }}</span>
           </div>
+        </template>
+      </el-table-column>
+      <el-table-column label="品牌">
+        <template #default="scope">
+          <span>{{ getBrandLabel(scope.row.brand) }}</span>
         </template>
       </el-table-column>
       <el-table-column label="所属车型">

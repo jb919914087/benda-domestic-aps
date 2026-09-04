@@ -28,3 +28,13 @@ if (brand === "3") {
 export const BRAND_OPTIONS = [
     ...brands
 ]
+
+// 完整品牌标签映射（用于表格/详情展示，不受当前登录品牌限制）
+export const BRAND_MAP = {
+    0: '不限制',
+    1: '奔达',
+    2: '柠檬',
+    3: '四轮车',
+}
+
+export const getBrandLabel = (v) => BRAND_MAP[v] ?? ''

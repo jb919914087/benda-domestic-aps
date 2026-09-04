@@ -1,9 +1,10 @@
 <script>
-import {nextTick, reactive, ref, triggerRef} from 'vue'
+import {nextTick, reactive, ref} from 'vue'
 import {listMcSeriesModels} from "@/api/dict";
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartCategory} from "@/api/part";
 import {getImageList, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
+import {BRAND_OPTIONS} from "@/utils/brand.js";
 
 export default {
   props: ['showDialog'],
@@ -31,19 +32,28 @@ export default {
 
     const mcSeriesModels = ref([])
     const mcSeriesModelMap = {}
-    setTimeout(async () => {
-      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
+    const loadMcSeriesModels = async (brand) => {
+      mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false, brand: brand || undefined})).data
       for (const o of mcSeriesModels.value) {
         mcSeriesModelMap[o.id] = o
       }
+    }
+    setTimeout(async () => {
+      await loadMcSeriesModels(ruleForm.value?.brand || undefined)
     }, 100)
 
     const mcSeriesModelTypes = ref([])
 
     async function changeMcSeriesModelId(mcSeriesModelId) {
-      mcSeriesModelTypes.value = mcSeriesModelMap[mcSeriesModelId].subList
+      mcSeriesModelTypes.value = mcSeriesModelId ? (mcSeriesModelMap[mcSeriesModelId]?.subList || []) : []
       // 切换车型时默认选中该车型下所有车款
       ruleForm.value.mcSeriesModelTypeIds = mcSeriesModelTypes.value.map(t => t.id)
+    }
+    const changeBrand = async (brand) => {
+      ruleForm.value.mcSeriesModelId = undefined
+      ruleForm.value.mcSeriesModelTypeIds = []
+      mcSeriesModelTypes.value = []
+      await loadMcSeriesModels(brand || undefined)
     }
 
 
@@ -70,6 +80,9 @@ export default {
       nextTick(() => {
         resetForm(ruleFormRef.value)
         ruleForm.value = data
+        if (ruleForm.value.brand === undefined || ruleForm.value.brand === null) {
+          ruleForm.value.brand = BRAND_OPTIONS[0].value
+        }
         setImageList(mainImageList, data.mainImageList)
         setImageList(diagramImageList, data.diagramImageList)
         mcSeriesModelTypes.value = data.mcSeriesModel?data.mcSeriesModel.subList:[]
@@ -107,6 +120,7 @@ export default {
 
     return {
       has, p,
+      BRAND_OPTIONS,
       mainImageList,
       mainImageRef,
       mainImageUpload,
@@ -120,6 +134,7 @@ export default {
       previewFile2,
       mcSeriesModels,
       changeMcSeriesModelId,
+      changeBrand,
       mcSeriesModelTypes,
       initData,
       handleClose,
@@ -145,6 +160,12 @@ export default {
 
         <el-form-item label="分类名称" prop="categoryName">
           <el-input v-model="ruleForm.categoryName" placeholder=""/>
+        </el-form-item>
+        <el-form-item label="品牌" prop="brand">
+          <el-select v-model="ruleForm.brand" placeholder="品牌" clearable
+                     @change="changeBrand(ruleForm.brand)">
+            <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+          </el-select>
         </el-form-item>
         <el-form-item label="所属车型" prop="mcSeriesModelId">
           <el-select v-model="ruleForm.mcSeriesModelId" placeholder="" clearable filterable
