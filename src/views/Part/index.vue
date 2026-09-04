@@ -10,7 +10,7 @@ import PartParts from "@/views/part/PartParts.vue"
 import PartLabel from "@/components/Label/PartLabel.vue";
 import {uploadFile2} from "@/api/file";
 import {uploadPartLabel} from "@/api/label";
-import {BRAND_OPTIONS} from "@/utils/brand.js";
+import {BRAND_OPTIONS, getBrandLabel} from "@/utils/brand.js";
 import PartRelation from "@/views/Part/PartRelation.vue";
 import PartLog from "@/views/Part/PartLog.vue";
 
@@ -333,6 +333,11 @@ onMounted(() => {
       <el-table-column label="配件名称" prop="partName"></el-table-column>
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
+      <el-table-column label="品牌">
+        <template #default="scope">
+          <span>{{ getBrandLabel(scope.row.brand) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="分类">
         <template #default="scope">
           {{ scope.row.partCategory ? scope.row.partCategory.categoryName : "" }}
