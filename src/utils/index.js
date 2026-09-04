@@ -181,7 +181,6 @@ export const autologin = () => {
             const {data} = await login({token: token})
             setToken(data.token)
             localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
-            localStorage.setItem('brand', (data.brand))
             localStorage.setItem('loginShop', JSON.stringify(data.shop))
             localStorage.setItem('advisor', JSON.stringify(data.advisor))
             localStorage.setItem('shopIds', JSON.stringify(data.shopIds))

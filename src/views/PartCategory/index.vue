@@ -13,6 +13,7 @@ import {listMcSeriesModels} from "@/api/dict";
 import Diagram from "./Diagram.vue"
 import PartCategory from "./PartCategory.vue"
 import {exportExcel} from "@/utils/index.js";
+import {BRAND_OPTIONS} from "@/utils/brand.js";
 
 const router = useRouter()
 
@@ -38,19 +39,18 @@ const mcSeriesModels = ref([])
 const mcSeriesModelMap = {}
 const mcSeriesModelTypes = ref([])
 const mcSeriesModelTypeMap = {}
-const initData = async () => {
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true,"filterOnline": false})).data
-  for (const o of mcSeriesModels.value) {
-    mcSeriesModelMap[o.id] = o
-    for (const t of (o.subList || [])) {
-      mcSeriesModelTypeMap[t.id] = t
-    }
-  }
-  setTimeout(getList, 0)
+const loadMcSeriesModels = async (brand) => {
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false, brand})).data
 }
 const changeMcSeriesModelId = (mcSeriesModelId) => {
   searchForm.mcSeriesModelTypeId = undefined
   mcSeriesModelTypes.value = mcSeriesModelId ? (mcSeriesModelMap[mcSeriesModelId]?.subList || []) : []
+}
+const changeBrand = async (brand) => {
+  searchForm.mcSeriesModelId = undefined
+  searchForm.mcSeriesModelTypeId = undefined
+  mcSeriesModelTypes.value = []
+  await loadMcSeriesModels(brand || undefined)
 }
 const mcSeriesModelTypeNames = (ids) => {
   if (!ids || !ids.length) return ''
@@ -62,7 +62,7 @@ const getList = async () => {
   const {curPage, pageSize} = paging
   const {data} = await pageQueryPartCategory({
     ...params,
-    order:"created_time desc",
+    order: "created_time desc",
     curPage,
     pageSize
   })
@@ -85,7 +85,7 @@ const createPartCategory = () => {
   dialogCreatePartCategory.value.initData({})
   showDialogCreatePartCategory.value = true
 }
- 
+
 async function importPartCategoryHandler(params) {
   const formData = new FormData();
   formData.append('file', params.file);
@@ -134,8 +134,22 @@ const changeVisible = async (m) => {
   ElMessage.success(message)
 }
 
+const initData = async () => {
+  searchForm.brand = BRAND_OPTIONS[0].value
+  await loadMcSeriesModels(BRAND_OPTIONS[0].value)
+  for (const o of mcSeriesModels.value) {
+    mcSeriesModelMap[o.id] = o
+    for (const t of (o.subList || [])) {
+      mcSeriesModelTypeMap[t.id] = t
+    }
+  }
+  getList()
+}
+
 onMounted(() => {
-  initData()
+  setTimeout(() => {
+    initData()
+  }, 1000)
 })
 
 </script>
@@ -145,6 +159,13 @@ onMounted(() => {
       <el-form-item label="分类名称" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="分类名称" style="width: 270px;"/>
       </el-form-item>
+      <el-form-item label="品牌" prop="brand">
+        <el-select v-model="searchForm.brand" placeholder="品牌" style="width: 270px;"
+                   @change="changeBrand">
+          <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+        </el-select>
+      </el-form-item>
+
       <el-form-item label="选择车型" prop="mcSeriesModelId">
         <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择车型" clearable filterable
                    @change="changeMcSeriesModelId(searchForm.mcSeriesModelId)">
@@ -158,10 +179,16 @@ onMounted(() => {
       </el-form-item>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPartCategory)">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPartCategory)">重置</el-button>
-        <el-button type="primary" icon="search" @click="createPartCategory" v-if="has(p.updatePartCategory)">添加分类</el-button>      
-        <el-button type="primary" icon="search" @click="templatePartCategoryHandler" v-if="has(p.importPartCategory)">下载模板</el-button>
-        <el-button type="primary" icon="search" @click="exportPartCategoryHandler" v-if="has(p.exportPartCategory)">导出分类</el-button>
+        <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPartCategory)">重置
+        </el-button>
+        <el-button type="primary" icon="search" @click="createPartCategory" v-if="has(p.updatePartCategory)">添加分类
+        </el-button>
+        <el-button type="primary" icon="search" @click="templatePartCategoryHandler" v-if="has(p.importPartCategory)">
+          下载模板
+        </el-button>
+        <el-button type="primary" icon="search" @click="exportPartCategoryHandler" v-if="has(p.exportPartCategory)">
+          导出分类
+        </el-button>
         <el-upload
             class="upload-demo"
             action="action"
@@ -172,13 +199,15 @@ onMounted(() => {
             :http-request="importPartCategoryHandler"
             :show-file-list="false"
         >
-          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer" v-if="has(p.importPartCategory)">导入分类</el-button>
+          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer"
+                     v-if="has(p.importPartCategory)">导入分类
+          </el-button>
         </el-upload>
       </el-form-item>
     </el-form>
   </div>
 
-  <div class="tablebar"  v-if="has(p.pageQueryPartCategory)">
+  <div class="tablebar" v-if="has(p.pageQueryPartCategory)">
     <el-table ref="multipleTableRef" :data="tableData" border>
       <el-table-column label="分类名称">
         <template #default="scope">
@@ -190,7 +219,9 @@ onMounted(() => {
       <el-table-column label="所属车型">
         <template #default="scope">
           <div>
-            {{ mcSeriesModelMap[scope.row.mcSeriesModelId]?mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel:"" }}
+            {{
+              mcSeriesModelMap[scope.row.mcSeriesModelId] ? mcSeriesModelMap[scope.row.mcSeriesModelId].seriesModel : ""
+            }}
           </div>
         </template>
       </el-table-column>
@@ -207,7 +238,7 @@ onMounted(() => {
         </template>
       </el-table-column>
       <el-table-column label="前端显示">
-        <template #default="scope"   >
+        <template #default="scope">
           <el-switch
               v-model="scope.row.visible"
               active-color="#13ce66"
@@ -228,7 +259,7 @@ onMounted(() => {
     </el-table>
   </div>
 
-  <div class="paging"  v-if="has(p.pageQueryPartCategory)">
+  <div class="paging" v-if="has(p.pageQueryPartCategory)">
     <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                    :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                    :total="paging.total"

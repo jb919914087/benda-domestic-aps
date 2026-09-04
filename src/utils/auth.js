@@ -33,6 +33,10 @@ export const isAdvisor = () => {
     const userInfo = JSON.parse(localStorage.getItem('userInfo'))
     return userInfo && userInfo.type === 5
 }
+export const getBrand = () => {
+    const userInfo = JSON.parse(localStorage.getItem('userInfo'))
+    return userInfo.brand
+}
 export const shop = () => {
     return JSON.parse(localStorage.getItem('loginShop'))
 }
