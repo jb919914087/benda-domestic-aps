@@ -32,6 +32,17 @@ const moImageRef = ref({});
 const searchKey = ref('');
 const shops = ref([])
 const shopMap = {}
+// 门店按 mo.brand 过滤：门店 brand 为 0/空 表示所有品牌通用，其余需与 mo.brand 一致
+const filteredShops = computed(() => {
+  const brand = moDtoRef.value?.mo?.brand
+  if (brand === null || brand === undefined || brand === '') return shops.value
+  const b = String(brand)
+  if (b === '0') return shops.value
+  return shops.value.filter(s => {
+    const sb = (s.brand === null || s.brand === undefined || s.brand === '') ? '0' : String(s.brand)
+    return sb === '0' || sb === b
+  })
+})
 const admin = ref(false)
 const mrNotifysRef = ref([])
 const mrNotifysShowRef = ref([])
@@ -146,6 +157,10 @@ async function searchVin() {
     moDtoRef.value.mo.warrantyEndDate = vinDto.warrantyEndDate;
     moDtoRef.value.mo.vinRemarks = vinDto.remarks;
     moDtoRef.value.mo.brand = vinDto.brand;
+    // 品牌变化后，已选门店若不在可用门店内则清空
+    if (moDtoRef.value.mo.storeId && !filteredShops.value.some(s => s.id === moDtoRef.value.mo.storeId)) {
+      moDtoRef.value.mo.storeId = null
+    }
 
     if (moDtoRef.value.mo.vin) {
       const {data} = await pageQueryMrNotify({vin: moDtoRef.value.mo.vin})
@@ -397,7 +412,7 @@ const viewVin = async () => {
         <el-col :span="8">
           <el-form-item label="服务门店：" prop="storeId">
             <el-select v-model="moDtoRef.mo.storeId" placeholder="选择门店" clearable filterable   :disabled="!admin || actionRef === 'edit' ">
-              <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
+              <el-option v-for="item in filteredShops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
             </el-select>
           </el-form-item>
         </el-col>
