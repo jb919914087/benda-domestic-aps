@@ -5,6 +5,7 @@ import {cancel, exportCo, exportCoDetails, pageQueryCo, pageSumCo} from "@/api/c
 import {useRoute, useRouter} from "vue-router";
 import {listSaTypes, listShop} from "@/api/dict";
 import {exportExcel, parseTime, postDMSOpenTab, selectHandleInput} from "@/utils";
+import {BRAND_OPTIONS, getBrandLabel} from "@/utils/brand.js";
 import {useAppStore} from "@/Stores/App";
 
 
@@ -45,21 +46,7 @@ const saTypes = ref([])
 const saTypeMap = {}
 
 
-const initData = async () => {
 
-  shops.value = (await listShop()).data
-  for (const o of shops.value) {
-    shopMap[o.id] = o
-  }
-
-  saTypes.value = (await listSaTypes()).data
-  for (const o of saTypes.value) {
-    saTypeMap[o.id] = o
-  }
-
-  setTimeout(getList, 0)
-  setTimeout(getSum, 0)
-}
 const getParams = (paging) => {
   const params = {...searchForm}
   if (params.orderTime && params.orderTime.length > 1) {
@@ -160,8 +147,23 @@ const cancelCo = async (m) => {
   })
 }
 
+const initData = async () => {
+
+  shops.value = (await listShop()).data
+  for (const o of shops.value) {
+    shopMap[o.id] = o
+  }
+
+  saTypes.value = (await listSaTypes()).data
+  for (const o of saTypes.value) {
+    saTypeMap[o.id] = o
+  }
+  searchForm.brand = BRAND_OPTIONS[0].value
+  getList()
+  getSum()
+}
 onMounted(() => {
-  initData()
+  setTimeout(initData,1000)
 })
 
 </script>
@@ -172,7 +174,11 @@ onMounted(() => {
       <el-form-item label="索赔单号" prop="claimNumber">
         <el-input v-model="searchForm.claimNumber" placeholder="" style="width: 270px;"/>
       </el-form-item>
-
+      <el-form-item label="品牌" prop="brand">
+        <el-select v-model="searchForm.brand" placeholder="品牌"   filterable @change="search">
+          <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+        </el-select>
+      </el-form-item>
       <el-form-item label="索赔门店" prop="shopId" v-if="shops.length > 0">
         <el-select v-model="searchForm.shopId" placeholder="选择" clearable filterable  @change="search"  @input="selectHandleInput">
           <el-option v-for="item in shops" :key="item.id" :label="item.id +' '+ item.shopName" :value="item.id"/>
@@ -201,6 +207,7 @@ onMounted(() => {
       <el-form-item label="配件" prop="vin">
         <el-input v-model="searchForm.partSearchKey" placeholder="编号，名称" style="width: 270px;"/>
       </el-form-item>
+
       <br>
       <el-form-item>
         <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryCo)">筛选</el-button>
@@ -233,6 +240,11 @@ onMounted(() => {
         <template #default="scope"> {{ scope.row.vin }} <br> {{ scope.row.motorName }}</template>
       </el-table-column>
       <el-table-column label="服务活动" prop="saName"></el-table-column>
+      <el-table-column label="品牌">
+        <template #default="scope">
+          <span>{{ getBrandLabel(scope.row.brand) }}</span>
+        </template>
+      </el-table-column>
       <el-table-column label="索赔金额" prop="claimAmount"></el-table-column>
       <el-table-column label="申请人">
         <template #default="scope"> {{ scope.row.applicantName }} <br> {{ scope.row.applyingStoreName }}</template>
