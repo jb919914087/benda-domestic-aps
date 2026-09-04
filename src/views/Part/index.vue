@@ -10,6 +10,7 @@ import PartParts from "@/views/part/PartParts.vue"
 import PartLabel from "@/components/Label/PartLabel.vue";
 import {uploadFile2} from "@/api/file";
 import {uploadPartLabel} from "@/api/label";
+import {BRAND_OPTIONS} from "@/utils/brand.js";
 import PartRelation from "@/views/Part/PartRelation.vue";
 import PartLog from "@/views/Part/PartLog.vue";
 
@@ -59,28 +60,33 @@ const mainImageRef = ref({});
 const mainImageUpload = async (params) => {
   await uploadFile2(params, "PartLabelExcelTemplate", mainImageList)
 }
-const initData = async () => {
 
-  setTimeout(getList, 0)
+const changeBrand = async (brand) => {
+  searchForm.mcSeriesModelId = undefined
+  searchForm.mcSeriesModelTypeId = undefined
+  searchForm.categoryId = undefined
+  mcSeriesModelTypes.value = []
+  partCategorys.value = []
+  await loadMcSeriesModels(brand || undefined)
+}
 
-  partTypes.value = (await listPartTypes()).data
-  for (const o of partTypes.value) {
-    partTypeMap[o.id] = o
-  }
-
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false})).data
+const loadMcSeriesModels = async (brand) => {
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false, brand})).data
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
     for (const t of (o.subList || [])) {
       mcSeriesModelTypeMap[t.id] = t
     }
   }
-
-
 }
 
 async function getPartCategory(mcSeriesModelId) {
-  partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 1000000, mcSeriesModelId: mcSeriesModelId})).data.list
+  partCategorys.value = (await pageQueryPartCategory({
+    curPage: 0,
+    pageSize: 1000000,
+    brand: searchForm.brand,
+    mcSeriesModelId: mcSeriesModelId
+  })).data.list
   for (const o of partCategorys.value) {
     partCategoryMap[o.id] = o
   }
@@ -94,6 +100,7 @@ const handleMcSeriesModelChange = (mcSeriesModelId) => {
   getPartCategory(mcSeriesModelId)
   changeMcSeriesModelId(mcSeriesModelId)
 }
+
 const mcSeriesModelTypeNames = (ids) => {
   if (!ids || !ids.length) return ''
   return ids.map(id => mcSeriesModelTypeMap[id] ? mcSeriesModelTypeMap[id].name : '').filter(Boolean).join('、')
@@ -233,8 +240,19 @@ const batchPrintPartLabel = async (params) => {
   if (data.length === 0) return
   partLabelRef.value.initData({partLabelList: data})
 }
+
+const initData = async () => {
+  partTypes.value = (await listPartTypes()).data
+  for (const o of partTypes.value) {
+    partTypeMap[o.id] = o
+  }
+  searchForm.brand = BRAND_OPTIONS[0].value
+  await loadMcSeriesModels(BRAND_OPTIONS[0].value)
+  getList()
+}
+
 onMounted(() => {
-  initData()
+  setTimeout(initData, 1000)
 })
 
 </script>
@@ -244,9 +262,16 @@ onMounted(() => {
       <el-form-item label="配件" prop="searchKey">
         <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
       </el-form-item>
+      <el-form-item label="品牌" prop="brand">
+        <el-select v-model="searchForm.brand" placeholder="品牌" style="width: 270px;"
+                   @change="changeBrand">
+          <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+        </el-select>
+      </el-form-item>
 
       <el-form-item label="车型" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable @change="handleMcSeriesModelChange(searchForm.mcSeriesModelId)">
+        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
+                   @change="handleMcSeriesModelChange(searchForm.mcSeriesModelId)">
           <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
         </el-select>
       </el-form-item>
@@ -288,16 +313,21 @@ onMounted(() => {
             :http-request="batchPrintPartLabel"
             :show-file-list="false"
         >
-          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer" @click="batchPrintPartLabel" v-if="has(p.printPart)">批量打印标签</el-button>
+          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer"
+                     @click="batchPrintPartLabel" v-if="has(p.printPart)">批量打印标签
+          </el-button>
         </el-upload>
-        <el-button type="primary" icon="Download" @click="downloadPrintPartLabelTemplate" v-if="has(p.printPart)">下载模版</el-button>
+        <el-button type="primary" icon="Download" @click="downloadPrintPartLabelTemplate" v-if="has(p.printPart)">
+          下载模版
+        </el-button>
 
       </el-form-item>
     </el-form>
   </div>
 
   <div class="tablebar" v-if="has(p.pageQueryPart)">
-    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange" @row-click="handleRowClick">
+    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange"
+              @row-click="handleRowClick">
       <el-table-column type="selection" width="55" align="center"/>
       <el-table-column label="配件Id" prop="id"/>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
@@ -340,10 +370,13 @@ onMounted(() => {
         <template #default="scope" v-if="has(p.updatePart)">
           <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
             <el-button size="small" style="margin: 2px;" @click="editPart(scope.row)">编辑</el-button>
-            <el-button size="small" style="margin: 2px;" @click="editPartLabours(scope.row)" v-if="false">绑定工时</el-button>
+            <el-button size="small" style="margin: 2px;" @click="editPartLabours(scope.row)" v-if="false">绑定工时
+            </el-button>
             <el-button size="small" style="margin: 2px;" @click="editPartParts(scope.row)">配置总成</el-button>
             <el-button size="small" style="margin: 2px;" @click="editPartRelation(scope.row)">关联配件</el-button>
-            <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">打印标签</el-button>
+            <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">
+              打印标签
+            </el-button>
             <el-button size="small" style="margin: 2px;" @click="delPart(scope.row)">删除</el-button>
             <el-button size="small" style="margin: 2px;" @click="openPartLog(scope.row)">日志</el-button>
           </div>

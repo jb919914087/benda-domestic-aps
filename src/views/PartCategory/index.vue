@@ -41,6 +41,12 @@ const mcSeriesModelTypes = ref([])
 const mcSeriesModelTypeMap = {}
 const loadMcSeriesModels = async (brand) => {
   mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false, brand})).data
+  for (const o of mcSeriesModels.value) {
+    mcSeriesModelMap[o.id] = o
+    for (const t of (o.subList || [])) {
+      mcSeriesModelTypeMap[t.id] = t
+    }
+  }
 }
 const changeMcSeriesModelId = (mcSeriesModelId) => {
   searchForm.mcSeriesModelTypeId = undefined
