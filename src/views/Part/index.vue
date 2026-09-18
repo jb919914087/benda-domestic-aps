@@ -246,8 +246,8 @@ const initData = async () => {
   for (const o of partTypes.value) {
     partTypeMap[o.id] = o
   }
-  searchForm.brand = BRAND_OPTIONS[0].value
-  await loadMcSeriesModels(BRAND_OPTIONS[0].value)
+  searchForm.brand = BRAND_OPTIONS[0].id
+  await loadMcSeriesModels(BRAND_OPTIONS[0].id)
   getList()
 }
 

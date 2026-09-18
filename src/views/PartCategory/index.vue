@@ -141,8 +141,8 @@ const changeVisible = async (m) => {
 }
 
 const initData = async () => {
-  searchForm.brand = BRAND_OPTIONS[0].value
-  await loadMcSeriesModels(BRAND_OPTIONS[0].value)
+  searchForm.brand = BRAND_OPTIONS[0].id
+  await loadMcSeriesModels(BRAND_OPTIONS[0].id)
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
     for (const t of (o.subList || [])) {

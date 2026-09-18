@@ -67,7 +67,7 @@ const initData = async () => {
   for (const o of accTypes.value) {
     accTypeMap[o.id] = o
   }
-  searchForm.brand = BRAND_OPTIONS[0].value
+  searchForm.brand = BRAND_OPTIONS[0].id
 
    getList()
    getSum()

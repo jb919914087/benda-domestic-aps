@@ -81,7 +81,7 @@ export default {
         resetForm(ruleFormRef.value)
         ruleForm.value = data
         if (ruleForm.value.brand === undefined || ruleForm.value.brand === null) {
-          ruleForm.value.brand = BRAND_OPTIONS[0].value
+          ruleForm.value.brand = BRAND_OPTIONS[0].id
         }
         setImageList(mainImageList, data.mainImageList)
         setImageList(diagramImageList, data.diagramImageList)
