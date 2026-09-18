@@ -178,7 +178,7 @@ const clearList = () => {
         <el-form-item label="品牌" prop="brand">
           <el-select v-model="searchForm.brand" placeholder="品牌" style="width: 100px"
                      @change="changeBrand(searchForm.brand);clearList()">
-            <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-option v-for="item in BRAND_OPTIONS" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="车型" prop="mcSeriesModelId">

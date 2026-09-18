@@ -288,7 +288,7 @@ onUnmounted(() => {
       </el-form-item>
       <el-form-item label="品牌" prop="brand">
         <el-select v-model="searchForm.brand" placeholder="品牌" filterable @change="search">
-          <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+          <el-option v-for="item in BRAND_OPTIONS" :key="item.id" :label="item.name" :value="item.id"/>
         </el-select>
       </el-form-item>
       <el-form-item label="物流方式" prop="logisticsWay" v-if="admin">

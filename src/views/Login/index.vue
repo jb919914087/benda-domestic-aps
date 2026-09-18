@@ -72,6 +72,7 @@ const handleLogin = (formEl) => {
       store.setIndms(false)
       localStorage.setItem('userInfo', JSON.stringify(data.userInfo))
       localStorage.setItem('permissions', JSON.stringify(data.permissions))
+      localStorage.setItem('brand', data.brand)
       ElMessage.success('登录成功')
       setTimeout(() => {
         router.push({
@@ -120,11 +121,13 @@ const handleLoginByPhone = (formEl) => {
 
   formEl.validate(async valid => {
     if (valid) {
+      debugger
       // 登录逻辑
       const {data} = await login({
         phone: loginPhoneForm.phone,
         code: loginPhoneForm.code,
       })
+      console.log('login',data)
       setToken(data.token)
       const store = useAppStore()
       store.setIndms(false)
@@ -132,7 +135,7 @@ const handleLoginByPhone = (formEl) => {
       localStorage.setItem('loginShop', JSON.stringify(data.shop))
       localStorage.setItem('shopIds', JSON.stringify(data.shopIds))
       localStorage.setItem('permissions', JSON.stringify(data.permissions))
-      console.log(data)
+      localStorage.setItem('brand', data.brand)
       ElMessage.success('登录成功')
       setTimeout(() => {
         router.push({

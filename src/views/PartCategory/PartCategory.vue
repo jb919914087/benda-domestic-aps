@@ -164,7 +164,7 @@ export default {
         <el-form-item label="品牌" prop="brand">
           <el-select v-model="ruleForm.brand" placeholder="品牌" clearable
                      @change="changeBrand(ruleForm.brand)">
-            <el-option v-for="item in BRAND_OPTIONS" :key="item.value" :label="item.label" :value="item.value"/>
+            <el-option v-for="item in BRAND_OPTIONS" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
         <el-form-item label="所属车型" prop="mcSeriesModelId">
