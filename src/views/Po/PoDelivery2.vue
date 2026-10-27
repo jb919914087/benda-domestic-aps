@@ -47,6 +47,8 @@ export default {
       logistics.value = (await listLogistics()).data
     }, 100)
 
+    const printNameOptions = ref(['KM-118D', 'KM118DW'])
+
     const poDtoRef = ref({})
     const poRef = ref({})
     const sumShippedQuantityRef = ref(0)
@@ -188,6 +190,7 @@ export default {
       let printName = localStorage.getItem("PrintName");
       if (printName) {
         ruleForm.value.printName = printName
+        if (!printNameOptions.value.includes(printName)) printNameOptions.value.push(printName)
       }
 
     }
@@ -222,6 +225,7 @@ export default {
       let printName = localStorage.getItem("PrintName");
       if (printName) {
         ruleForm.value.printName = printName
+        if (!printNameOptions.value.includes(printName)) printNameOptions.value.push(printName)
       }
 
     }
@@ -240,6 +244,7 @@ export default {
       ruleForm,
       rules,
       logistics,
+      printNameOptions,
       poRef,
       sumShippedQuantityRef,
       editRef,
@@ -311,7 +316,10 @@ export default {
           <el-checkbox v-if="ruleForm.logisticsPrintFace" :true-label="true" :false-label="false" v-model="ruleForm.autoGenLogisticsNumber" @click="opeAutoGenLogisticsNumber" :disabled="onlyPrint">自动生成</el-checkbox>
         </el-form-item>
         <el-form-item label="打印机名：" prop="printName">
-          <el-input v-model="ruleForm.printName" placeholder="请输入打印机名称"/>
+          <el-select v-model="ruleForm.printName" placeholder="请选择或输入打印机名称" clearable filterable
+                     allow-create default-first-option :disabled="onlyPrint">
+            <el-option v-for="item in printNameOptions" :key="item" :label="item" :value="item"/>
+          </el-select>
         </el-form-item>
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;备注：" prop="remarks" v-if="false">
           <el-input v-model="ruleForm.remarks" placeholder="请输入" :disabled="onlyPrint"/>
