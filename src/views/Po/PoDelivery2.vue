@@ -26,7 +26,7 @@ export default {
     const printFormRef = ref(null)
     const editRef = ref(true)
     const ruleFormRef = ref(null)
-    const ruleForm = ref({autoGenLogisticsNumber: false, logisticsId: 1})
+    const ruleForm = ref({autoGenLogisticsNumber: false, logisticsId: 1, quantity: 1})
     const rules = reactive({
       logisticsId: [
         {required: true, message: '请选择物流公司', trigger: 'change'}
@@ -77,6 +77,7 @@ export default {
         //获取面单号
         poShipment.logisticsId = ruleForm.value.logisticsId
         poShipment.logisticsNumber = ruleForm.value.logisticsNumber
+        poShipment.quantity = ruleForm.value.quantity
         const {message} = await updatePoShipment(poShipment)
 
         // 无需打印返回
@@ -184,7 +185,7 @@ export default {
 
       updateSumShippedQuantityRef()
 
-      ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: 1}
+      ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: 1, quantity: 1}
       opeChangelogistics(1)
 
       let printName = localStorage.getItem("PrintName");
@@ -218,7 +219,7 @@ export default {
 
       updateSumShippedQuantityRef()
 
-      ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: poShipment.logisticsId}
+      ruleForm.value = {autoGenLogisticsNumber: false, logisticsId: poShipment.logisticsId, quantity: 1}
       opeChangelogistics(1)
       ruleForm.value.logisticsNumber = poShipment.logisticsNumber
 
@@ -320,6 +321,9 @@ export default {
                      allow-create default-first-option :disabled="onlyPrint">
             <el-option v-for="item in printNameOptions" :key="item" :label="item" :value="item"/>
           </el-select>
+        </el-form-item>
+        <el-form-item label="包裹数：" prop="quantity" v-if="ruleForm.logisticsId === 9">
+          <el-input v-model="ruleForm.quantity" placeholder="请输入" datatype="number" :disabled="onlyPrint"/>
         </el-form-item>
         <el-form-item label="&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;备注：" prop="remarks" v-if="false">
           <el-input v-model="ruleForm.remarks" placeholder="请输入" :disabled="onlyPrint"/>
