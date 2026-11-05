@@ -222,7 +222,7 @@ onMounted(() => {
       <el-form-item label="">
         <el-button-group>
           <el-button :type="currentStatus === '-100'?'primary':''" @click="selectStatus('-100')">全部（{{ pageSum["-100"] }}）</el-button>
-          <el-button :type="currentStatus === '4'?'primary':''" @click="selectStatus('4')">待补充门店（{{ pageSum["4"] }}）</el-button>
+          <el-button :type="currentStatus === '4'?'primary':''" @click="selectStatus('4')" v-if="false">待补充门店（{{ pageSum["4"] }}）</el-button>
           <el-button :type="currentStatus === '1'?'primary':''" @click="selectStatus('1')">待审核（{{ pageSum["1"] }}）</el-button>
           <el-button :type="currentStatus === '0'?'primary':''" @click="selectStatus('0')">待旧件寄回（{{ pageSum["0"] }}）</el-button>
           <el-button :type="currentStatus === '2'?'primary':''" @click="selectStatus('2')">待返厂签收（{{ pageSum["2"] }}）</el-button>
