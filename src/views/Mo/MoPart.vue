@@ -23,6 +23,11 @@ defineExpose({
           {{ scope.row.quantity }}
         </template>
       </el-table-column>
+      <el-table-column label="点检状态" prop="checkStatus" >
+        <template #default="scope">
+          {{ scope.row.checkStatus==0?'未点检':(scope.row.checkStatus==1?'正常':(scope.row.checkStatus==2?'异常':'')) }}
+        </template>
+      </el-table-column>
     </el-table>
   </div>
 </template>

@@ -125,7 +125,7 @@ const viewVin = async () => {
     <el-form status-icon class="form">
       <el-form-item label="服务门店：">{{ moDtoRef.mo.storeName }}</el-form-item>
       <el-form-item label="服务项目：">
-        {{ moDtoRef.mo.orderType === 'by' ? "保养" : (moDtoRef.mo.orderType === 'wx' ? "三包维修" : "自费维修") }}
+        {{ moDtoRef.mo.orderType === 'by' ? "保养" : (moDtoRef.mo.orderType === 'dj' ? "点检" : (moDtoRef.mo.orderType === 'wx' ? "三包维修" : "自费维修")) }}
       </el-form-item>
       <el-form-item label="预约时间："> {{ moDtoRef.mo.reserveTime }}</el-form-item>
       <el-form-item label="联系人："> {{ moDtoRef.mo.userName }}</el-form-item>

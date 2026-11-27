@@ -236,7 +236,7 @@ const cancelMo = (m, fource) => {
       <el-table-column label="项目" width="100px">
         <template #default="scope">
           <div>
-            <span>{{ scope.row.orderType == 'by' ? "保养" : "维修" }}</span>
+            <span>{{ scope.row.orderType == 'by' ? "保养" : (scope.row.orderType == 'dj' ? "点检" : "维修") }}</span>
           </div>
         </template>
       </el-table-column>
