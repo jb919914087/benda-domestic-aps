@@ -210,7 +210,7 @@ onMounted(() => {
   </div>
 
   <el-tabs type="card" v-model="select" style="width: 700px;" v-if="has(p.updateSa)">
-    <el-tab-pane label="适用配件" name="first" v-if="false">
+    <el-tab-pane label="适用配件" name="first" v-if="true">
       <el-radio v-model="ruleForm.includeAllPart" :label="true">全部配件</el-radio>
       <el-radio v-model="ruleForm.includeAllPart" :label="false">指定配件</el-radio>
       <SaPart ref="saPartRef" v-show="!ruleForm.includeAllPart" :mcSeriesModelId="ruleForm.mcSeriesModelId"></SaPart>
