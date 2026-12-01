@@ -15,6 +15,11 @@ export default {
     const multipleTableRef = ref(null)
     const tableData = ref([])
     const multipleSelection = ref([])
+    const paging = reactive({
+      curPage: 1,
+      pageSize: 10,
+      total: 0
+    })
 
     let paramData = {}
     const has = (c) => hasPermission(c)
@@ -23,15 +28,18 @@ export default {
     const getList = async () => {
       const params = {...searchForm}
       // 接口请求
+      const {curPage, pageSize} = paging
       const {data} = await pageQueryPartDtos({
         ...params,
-        curPage: 0,
-        pageSize: 10000,
+        curPage,
+        pageSize,
         mcSeriesModelId: paramData.mcSeriesModelId
       })
       tableData.value = data.list || []
+      paging.total = +data.total || 0
     }
     const search = () => {
+      paging.curPage = 1
       getList()
     }
     const confirmAdd = () => {
@@ -47,11 +55,16 @@ export default {
     const handleClose = () => {
       showDialog.value = false
       searchRef.value.resetFields()
+      multipleTableRef.value?.clearSelection()
+      multipleSelection.value = []
     }
+
+    const getRowKey = (row) => row.part?.id
 
     const initData = (data) => {
       showDialog.value = true
       paramData = data
+      paging.curPage = 1
       getList()
     }
 
@@ -63,6 +76,9 @@ export default {
       multipleTableRef,
       tableData,
       multipleSelection,
+      paging,
+      getList,
+      getRowKey,
       selectionChange,
       confirmAdd,
       search,
@@ -92,8 +108,8 @@ export default {
     </div>
 
     <div class="tablebar">
-      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange">
-        <el-table-column type="selection" width="55" align="center"/>
+      <el-table ref="multipleTableRef" :data="tableData" :row-key="getRowKey" border @selection-change="selectionChange">
+        <el-table-column type="selection" width="55" align="center" reserve-selection/>
 
         <el-table-column label="配件代码">
           <template #default="scope">
@@ -129,6 +145,13 @@ export default {
 
 
       </el-table>
+    </div>
+
+    <div class="paging">
+      <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
+                     :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
+                     :total="paging.total"
+                     @current-change="getList" @size-change="getList"/>
     </div>
 
     <div class="dialog-footer"  style="width: 100%; margin-top: 10px">
