@@ -19,6 +19,7 @@ defineExpose({
       <el-table-column label="配件编号" prop="partNumber"></el-table-column>
       <el-table-column label="配件名称" prop="partName"></el-table-column>
       <el-table-column label="价格" prop="purchasePriceCny"></el-table-column>
+      <el-table-column label="工时" prop="replaceLabour"></el-table-column>
       <el-table-column label="数量" prop="quantity" width="140px">
         <template #default="scope">
           {{ scope.row.quantity }}
