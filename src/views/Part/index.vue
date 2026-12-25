@@ -4,9 +4,9 @@ import {onMounted, reactive, ref} from 'vue';
 import {pageQueryPart, pageQueryPartCategory, updatePart} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels, listPartTypes} from "@/api/dict";
-import Part from "@/views/part/Part.vue"
-import PartLabours from "@/views/part/PartLabours.vue"
-import PartParts from "@/views/part/PartParts.vue"
+import Part from "@/views/Part/Part.vue"
+import PartLabours from "@/views/Part/PartLabours.vue"
+import PartParts from "@/views/Part/PartParts.vue"
 import PartLabel from "@/components/Label/PartLabel.vue";
 import {uploadFile2} from "@/api/file";
 import {uploadPartLabel} from "@/api/label";
@@ -67,7 +67,7 @@ const changeBrand = async (brand) => {
   searchForm.categoryId = undefined
   mcSeriesModelTypes.value = []
   partCategorys.value = []
-  await loadMcSeriesModels(brand || undefined)
+  await loadMcSeriesModels(brand === '' || brand === null || brand === undefined ? undefined : brand)
 }
 
 const loadMcSeriesModels = async (brand) => {
@@ -94,6 +94,7 @@ async function getPartCategory(mcSeriesModelId) {
 
 const changeMcSeriesModelId = (mcSeriesModelId) => {
   searchForm.mcSeriesModelTypeId = undefined
+  searchForm.categoryId = undefined
   mcSeriesModelTypes.value = mcSeriesModelId ? (mcSeriesModelMap[mcSeriesModelId]?.subList || []) : []
 }
 const handleMcSeriesModelChange = (mcSeriesModelId) => {
@@ -148,6 +149,7 @@ const search = () => {
 const reset = () => {
   searchRef.value.resetFields()
   searchForm.mcSeriesModelTypeId = undefined
+  searchForm.categoryId = undefined
   mcSeriesModelTypes.value = []
   search()
 }

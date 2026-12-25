@@ -39,7 +39,13 @@ export default {
     }
 
     const getList = async () => {
-      const params = {...searchForm, mcSeriesModelId: part.value.mcSeriesModel.id}
+      const mcSeriesModelId = part.value?.mcSeriesModel?.id
+      if (mcSeriesModelId === undefined || mcSeriesModelId === null) {
+        tableData.value = []
+        paging.total = 0
+        return
+      }
+      const params = {...searchForm, mcSeriesModelId}
       // 接口请求
       const {curPage, pageSize} = paging
       const {data} = await pageQueryLabourDetail({

@@ -56,7 +56,7 @@ const changeBrand = async (brand) => {
   searchForm.mcSeriesModelId = undefined
   searchForm.mcSeriesModelTypeId = undefined
   mcSeriesModelTypes.value = []
-  await loadMcSeriesModels(brand || undefined)
+  await loadMcSeriesModels(brand === '' || brand === null || brand === undefined ? undefined : brand)
 }
 const mcSeriesModelTypeNames = (ids) => {
   if (!ids || !ids.length) return ''
