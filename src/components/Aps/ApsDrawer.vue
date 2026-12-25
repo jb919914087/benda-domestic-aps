@@ -45,12 +45,17 @@ const shake = () => {
 const focusFirstEditable = () => {
   const root = bodyRef.value
   if (!root) return false
-  const el = root.querySelector(
-      'input:not([disabled]):not([type=hidden]):not([readonly]), textarea:not([disabled]), button:not([disabled]), [tabindex="0"]'
-  )
-  if (el) {
-    el.focus({preventScroll: true})
-    return true
+  // 优先文本输入框（下拉框会拦截 Esc，且禁用态的下拉输入框不可聚焦），其次其它可聚焦控件；以实际聚焦成功为准
+  const groups = [
+    '.el-input:not(.is-disabled) input.el-input__inner:not([disabled]):not([readonly]), .el-textarea:not(.is-disabled) textarea:not([disabled])',
+    'input:not([disabled]):not([type=hidden]):not([readonly]), textarea:not([disabled]), button:not([disabled]), [tabindex="0"]'
+  ]
+  for (const sel of groups) {
+    for (const el of root.querySelectorAll(sel)) {
+      if (el.closest('.is-disabled')) continue
+      el.focus({preventScroll: true})
+      if (document.activeElement === el) return true
+    }
   }
   return false
 }
@@ -90,8 +95,15 @@ const onBeforeClose = () => {
 
 const onOpened = () => {
   emit('opened')
-  if (!props.loading) nextTick(focusFirstEditable)
-  else rootRef.value?.focus?.()
+  onAutoFocus()
+}
+
+// EP 焦点陷阱先把焦点放到抽屉容器（点击瞬间即进入抽屉）；随后若数据已到位，再交给第一个可编辑控件
+const onAutoFocus = () => {
+  // EP 在派发该事件后才把焦点放到容器，这里排到下一个任务再接管
+  setTimeout(() => {
+    if (props.modelValue && !props.loading) focusFirstEditable()
+  }, 0)
 }
 
 // 数据到位后（loading 由 true → false）把焦点交给第一个可编辑控件
@@ -120,6 +132,7 @@ defineExpose({requestClose, shake, bodyRef})
       :before-close="onBeforeClose"
       modal-class="aps-scrim"
       @opened="onOpened"
+      @open-auto-focus="onAutoFocus"
       @closed="emit('closed')"
   >
     <div ref="rootRef" class="aps-drawer-root" :class="{'is-shaking': shaking}" tabindex="-1" :style="innerStyle"
