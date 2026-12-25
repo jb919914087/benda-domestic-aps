@@ -7,7 +7,15 @@
     "dev": "vite",
     "build-test": "vite build --mode test ",
     "build-online": "vite build --mode online",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint:strict": "eslint eslint.config.mjs scripts tests",
+    "lint:report": "node scripts/check-eslint-baseline.mjs --report",
+    "lint": "npm run lint:strict && node scripts/check-eslint-baseline.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:rules": "node scripts/check-aps-rules.mjs",
+    "check:diff": "node scripts/check-diff.mjs",
+    "check:workflow": "node scripts/check-workflow-yaml.mjs",
+    "verify": "node scripts/verify.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^1.1.1",
@@ -24,9 +32,13 @@
     "vue-router": "^4.0.13"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
     "@line-copy/common": "^2.0.51",
     "@line-copy/vite-plugin": "^2.0.51",
     "@vitejs/plugin-vue": "^2.2.0",
+    "eslint": "^9.39.5",
+    "eslint-plugin-vue": "^10.14.0",
+    "globals": "^17.15.1",
     "unplugin-auto-import": "^0.5.11",
     "unplugin-vue-components": "^0.17.18",
     "vite": "^2.9.16"

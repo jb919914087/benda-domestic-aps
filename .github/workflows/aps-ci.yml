@@ -1,0 +1,93 @@
+# Isolated CI workflow for domestic-aps (aps-p1-foundation)
+#
+# GOVERNANCE NOTICE (R-GLB-005):
+# - This file is created on an isolated branch only; it is NOT pushed and does NOT
+#   modify remote GitHub Branch Protection or Rulesets.
+# - Enabling required status checks, CODEOWNERS, or Branch Protection / Rulesets
+#   requires separate explicit owner approval.
+# - Auto-merge and deployment are intentionally excluded from this workflow.
+# - Only `verify` is intended as a required status check; `protected-path-signal`
+#   is a separate advisory/review-signal job so legitimate owner-approved PRs
+#   touching protected paths do not deadlock required checks (P1-02).
+# - Note (P1-01): src/views/Part/index.vue:7-9 currently uses lowercase
+#   `@/views/part/...` imports which fail on case-sensitive ubuntu-latest;
+#   that fix is tracked by sibling item:156 (Batch A-0) and must land before
+#   enabling `verify` as a required check on master.
+
+name: APS Isolated CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches-ignore:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aps-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (lint, rules, tests, build-test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        # Note (P2-02): `npm ci` previously failed on baseline bd260a7 due to optional
+        # cross-platform esbuild/fsevents lockfile drift. Re-test and switch to `npm ci`
+        # once the team Node/npm version and package-lock.json are aligned.
+        run: npm install --no-audit --no-fund
+
+      - name: Lint strict tooling & baseline gate on src/
+        run: npm run lint
+
+      - name: APS rule & defect scan (report)
+        run: npm run check:rules
+
+      - name: Unit & guardrail tests (node:test)
+        run: npm test
+
+      - name: Validate workflow YAML
+        run: npm run check:workflow
+
+      - name: Vite 2.9 test build
+        # Note (P1-01): Will fail on ubuntu-latest until item:156 fixes lowercase
+        # `@/views/part/...` imports in src/views/Part/index.vue:7-9.
+        run: npm run build-test
+
+  protected-path-signal:
+    name: Advisory Review Signal (protected paths & forbidden diff)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check protected paths & forbidden diff (non-required review signal)
+        # Kept outside `verify` so owner-approved protected-path PRs are flagged
+        # for independent QA / CODEOWNERS review without deadlocking required checks.
+        run: node scripts/check-diff.mjs --range "origin/${{ github.base_ref }}...HEAD"
