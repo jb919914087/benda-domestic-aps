@@ -12,17 +12,24 @@ const ALL_BRANDS = [
     {id: 4, name: '发动机', logo: ''},
 ]
 
+// 按登录品牌过滤可见品牌列表（未命中时回退全量）
+export const filterBrandsByLogin = (list, loginBrand) => {
+    if (loginBrand === "1") {
+        return list.filter(b => b.id === 1)
+    } else if (loginBrand === "2") {
+        return list.filter(b => b.id === 2)
+    } else if (loginBrand === "3") {
+        return list.filter(b => b.id === 3)
+    } else if (loginBrand === "4") {
+        return list.filter(b => b.id === 4)
+    }
+    return list
+}
+
 const brand = getBrand()
 
 // 按当前登录品牌过滤（无权限 / 未命中时回退到全量）
-let brands = ALL_BRANDS
-if (brand === "1") {
-    brands = brands.filter(b => b.id === 1)
-} else if (brand === "2") {
-    brands = brands.filter(b => b.id === 2)
-} else if (brand === "3") {
-    brands = brands.filter(b => b.id === 3)
-}
+let brands = filterBrandsByLogin(ALL_BRANDS, brand)
 
 // 下拉选项（live binding，可被后台刷新覆盖）
 export let BRAND_OPTIONS = brands
@@ -43,15 +50,7 @@ getBrands().then(res => {
         0: '不限制',
         ...Object.fromEntries(all.map(b => [b.id, b.name]))
     }
-    let list = all
-    if (brand === "1") {
-        list = list.filter(b => b.id === 1)
-    } else if (brand === "2") {
-        list = list.filter(b => b.id === 2)
-    } else if (brand === "3") {
-        list = list.filter(b => b.id === 3)
-    }
-    BRAND_OPTIONS = list
+    BRAND_OPTIONS = filterBrandsByLogin(all, brand)
 }).catch(() => {
     // 刷新失败时保留静态兜底
 })

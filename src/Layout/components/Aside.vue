@@ -1,7 +1,7 @@
 <script setup>
 import {computed, ref} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
-import {routes} from '@/Router'
+import {routes} from '@/router'
 import {useAppStore} from '@/Stores/App'
 import Logo from './Logo.vue'
 import {isShop, isAdmin, isCustomer} from '../../utils/auth'

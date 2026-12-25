@@ -1,7 +1,7 @@
 <script setup>
-import Header from './Components/Header.vue'
-import Aside from './Components/Aside.vue'
-import Main from './Components/Main.vue'
+import Header from './components/Header.vue'
+import Aside from './components/Aside.vue'
+import Main from './components/Main.vue'
 import {computed} from "vue";
 import {useAppStore} from "@/Stores/App";
 

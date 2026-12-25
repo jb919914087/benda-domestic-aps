@@ -174,17 +174,20 @@ export const PermissionConstants = {
 
 }
 export const hasPermission = (p) => {
-    debugger
+    if (!p || typeof p !== 'string') return false
+    const target = p.trim()
+    if (!target) return false
     const all = permissions()
-    if (p && all) {
-        for (const per of all) {
-            if (per.indexOf(p) > -1) {
-                return true
+    if (!all) return false
+    const entries = Array.isArray(all) ? all : (typeof all === 'string' ? [all] : [])
+    for (const per of entries) {
+        if (typeof per !== 'string') continue
+        if (per.trim() === target) return true
+        if (per.includes(',')) {
+            for (const token of per.split(',')) {
+                if (token.trim() === target) return true
             }
         }
-        return false
-        // return all.includes(p)
-    } else {
-        return false
     }
+    return false
 }

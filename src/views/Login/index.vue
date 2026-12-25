@@ -121,7 +121,6 @@ const handleLoginByPhone = (formEl) => {
 
   formEl.validate(async valid => {
     if (valid) {
-      debugger
       // 登录逻辑
       const {data} = await login({
         phone: loginPhoneForm.phone,
