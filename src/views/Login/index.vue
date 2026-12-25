@@ -126,7 +126,6 @@ const handleLoginByPhone = (formEl) => {
         phone: loginPhoneForm.phone,
         code: loginPhoneForm.code,
       })
-      console.log('login',data)
       setToken(data.token)
       const store = useAppStore()
       store.setIndms(false)

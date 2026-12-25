@@ -3,7 +3,7 @@ import {getToken, setToken} from "@/utils/auth";
 import {useAppStore} from "@/Stores/App";
 import useClipboard from "vue-clipboard3";
 import {listAccType} from "@/api/acc";
-import {ref} from "vue";
+import {h, ref} from "vue";
 import {exportCoDetailByCoId} from "@/api/co";
 
 /**
@@ -142,7 +142,6 @@ export const postDMSOpenTab = (dmsUrl, iframeUrl) => {
         dmsUrl: dmsUrl,
         iframeUrl: a.substring(0, a.indexOf("#") + 1) + iframeUrl
     }
-    console.log('postDMSOpenTab', param)
     parent.postMessage(param, "https://dms.bendamotor.cn");
     parent.postMessage(param, "https://dmstest.bendamotor.cn");
 }
@@ -176,7 +175,6 @@ export const autologin = () => {
     const url = window.location.href
     setTimeout(async () => {
         const token = getUrlParam("token")
-        console.log("dms token", token, location.href)
         if (token) {
             const {data} = await login({token: token})
             setToken(data.token)
@@ -298,8 +296,14 @@ export const getDebugId = (conf) => {
     }
 
     ElMessage({
-        message: `<a onclick="openLog('${conf.url}')">${conf.url}</a>`,
-        dangerouslyUseHTMLString: true,
+        message: h(
+            'a',
+            {
+                style: 'cursor: pointer; text-decoration: underline;',
+                onClick: () => window.openLog(conf.url)
+            },
+            String(conf.url)
+        ),
         type: 'info',
         duration: 5 * 1000
     })
