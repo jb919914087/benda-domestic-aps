@@ -1,0 +1,174 @@
+/*
+ * APS 动效系统（事项168 C0）。规则见 ux-motion/motion-system.md。
+ * 只动 opacity / transform（折叠用 grid-template-rows）；禁止 transition: all。
+ * 颜色只用变量，便于以后补深色。
+ */
+:root {
+  /* 时长 */
+  --aps-dur-instant: 80ms;
+  --aps-dur-fast: 140ms;
+  --aps-dur-base: 220ms;
+  --aps-dur-slow: 320ms;
+  --aps-dur-leave: 90ms; /* 页面离场 */
+  --aps-dur-drawer-exit: 130ms; /* 抽屉离场 ≈ base × 0.6 */
+  --aps-dur-dialog-exit: 140ms;
+  --aps-dur-flash: 800ms;
+  --aps-dur-shake: 240ms;
+  --aps-dur-row-exit: 180ms;
+
+  /* 曲线 */
+  --aps-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --aps-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --aps-ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  --aps-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* 位移 */
+  --aps-shift-sm: 4px;
+  --aps-shift-md: 8px;
+  --aps-shake: 6px;
+
+  /* 层 */
+  --aps-scrim: rgba(15, 23, 42, 0.32);
+  --aps-focus: #1d4ed8;
+  --aps-primary: #1d4ed8;
+  --aps-primary-8: rgba(29, 78, 216, 0.08);
+  --aps-primary-12: rgba(29, 78, 216, 0.12);
+  --aps-border: #e2e8f0;
+  --aps-text: #0f172a;
+  --aps-text-2: #334155;
+  --aps-text-3: #64748b;
+  --aps-danger: #b91c1c;
+
+  /* Element Plus 走同一套 */
+  --el-transition-duration: var(--aps-dur-base);
+  --el-transition-duration-fast: var(--aps-dur-instant);
+  --el-transition-function-ease-in-out-bezier: var(--aps-ease-inout);
+  --el-transition-function-fast-bezier: var(--aps-ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --aps-dur-instant: 0.01ms;
+    --aps-dur-fast: 0.01ms;
+    --aps-dur-base: 0.01ms;
+    --aps-dur-slow: 0.01ms;
+    --aps-dur-leave: 0.01ms;
+    --aps-dur-drawer-exit: 0.01ms;
+    --aps-dur-dialog-exit: 0.01ms;
+    --aps-dur-flash: 0.01ms;
+    --aps-dur-shake: 0.01ms;
+    --aps-dur-row-exit: 0.01ms;
+    --aps-shift-sm: 0px;
+    --aps-shift-md: 0px;
+    --aps-shake: 0px;
+  }
+  .aps-pulse,
+  .aps-skeleton-bar {
+    animation: none !important;
+  }
+}
+
+/* 焦点可见：common.less 清掉了 a/div 的 outline，这里只补键盘焦点 */
+a:focus-visible,
+div:focus-visible,
+span:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--aps-focus);
+  outline-offset: 2px;
+}
+
+/* 路由过渡（Main.vue 的 <transition name="page">）：新页进场 220ms，旧页离场 ≤90ms */
+.page-enter-active {
+  transition: opacity var(--aps-dur-base) var(--aps-ease-out),
+    transform var(--aps-dur-base) var(--aps-ease-out);
+}
+
+.page-leave-active {
+  transition: opacity var(--aps-dur-leave) var(--aps-ease-in);
+}
+
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(var(--aps-shift-sm));
+}
+
+.page-leave-to {
+  opacity: 0;
+}
+
+/* 抽屉（el-drawer rtl）：EP 默认 transition: all，改为只动 transform / 遮罩背景 */
+.aps-scrim.el-overlay {
+  background-color: var(--aps-scrim);
+}
+
+.el-drawer-fade-enter-active {
+  transition: background-color var(--aps-dur-base) var(--aps-ease-out);
+}
+
+.el-drawer-fade-leave-active {
+  transition: background-color var(--aps-dur-drawer-exit) var(--aps-ease-inout);
+}
+
+.el-drawer-fade-enter-active .el-drawer {
+  transition: transform var(--aps-dur-base) var(--aps-ease-out);
+}
+
+.el-drawer-fade-leave-active .el-drawer {
+  transition: transform var(--aps-dur-drawer-exit) var(--aps-ease-inout);
+}
+
+/* 对话框（仍保留的小对话框）：进场 scale .98→1，离场更快 */
+.dialog-fade-enter-active {
+  animation-duration: var(--aps-dur-base);
+  animation-timing-function: var(--aps-ease-out);
+}
+
+.dialog-fade-leave-active {
+  animation-duration: var(--aps-dur-dialog-exit);
+  animation-timing-function: var(--aps-ease-in);
+}
+
+/* 骨架 */
+@keyframes aps-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+.aps-skeleton-bar {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: #e2e8f0;
+  animation: aps-pulse 1.4s var(--aps-ease-inout) infinite;
+}
+
+/* 行高亮 / 抖动 / 数字换字（useRowFlash、ApsNumber 用） */
+@keyframes aps-flash {
+  from { background-color: var(--aps-primary-12); }
+  to { background-color: transparent; }
+}
+
+@keyframes aps-shake-x {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(calc(var(--aps-shake) * -1)); }
+  50% { transform: translateX(var(--aps-shake)); }
+  75% { transform: translateX(calc(var(--aps-shake) * -0.5)); }
+}
+
+@keyframes aps-num-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes aps-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.aps-shake {
+  animation: aps-shake-x var(--aps-dur-shake) var(--aps-ease-out);
+}
+
+.aps-pulse {
+  animation: aps-pulse 1.4s var(--aps-ease-inout) infinite;
+}

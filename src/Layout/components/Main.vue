@@ -1,7 +1,8 @@
 <template>
   <el-main>
     <router-view v-slot="{ Component, route }">
-      <transition name="fade-transform" mode="out-in" appear>
+      <!-- 过渡类名与时长在 styles/motion.less（.page-*）；旧页离场 ≤90ms，新页进场 220ms -->
+      <transition name="page" mode="out-in">
         <div :key="route.path">
           <component :is="Component"/>
         </div>
@@ -9,33 +10,5 @@
     </router-view>
   </el-main>
 </template>
-<style>
-/* fade */
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.28s;
-}
-
-.fade-enter,
-.fade-leave-active {
-  opacity: 0;
-}
-
-/* fade-transform */
-.fade-transform-leave-active,
-.fade-transform-enter-active {
-  transition: all .5s;
-}
-
-.fade-transform-enter {
-  opacity: 0;
-  transform: translateX(-30px);
-}
-
-.fade-transform-leave-to {
-  opacity: 0;
-  transform: translateX(30px);
-}
-</style>
 <script setup>
 </script>
