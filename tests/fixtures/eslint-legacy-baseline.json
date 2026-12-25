@@ -1,0 +1,19 @@
+{
+  "generatedFrom": "bd260a7",
+  "note": "Legacy ESLint error baseline for src/. Do NOT expand this baseline without independent QA review (R-GLB-001 / R-GLB-003).",
+  "totalErrors": 12,
+  "totalWarnings": 117,
+  "errorsByFileRule": {
+    "src/api/Constants.js::no-debugger": 1,
+    "src/components/Label/PartLabel.vue::no-unreachable": 2,
+    "src/views/Labour/Labour.vue::vue/valid-next-tick": 1,
+    "src/views/Log/index.vue::no-unreachable": 1,
+    "src/views/Login/index.vue::no-debugger": 1,
+    "src/views/Mo/Vin.vue::no-unreachable": 1,
+    "src/views/Part/Part.vue::vue/no-unused-components": 1,
+    "src/views/PartDault/PartDaultDialog.vue::vue/valid-next-tick": 1,
+    "src/views/PartSupplier/PartSupplier.vue::vue/valid-next-tick": 1,
+    "src/views/Po/OrderQueryPart.vue::no-const-assign": 1,
+    "src/views/Po/PoShipment.vue::no-unreachable": 1
+  }
+}
