@@ -171,10 +171,12 @@ describe('Known APS defect rules — positive & negative fixtures', () => {
 
   it('APS-REQ-001/002: catches singleton loading and URL-param 401 redirect', () => {
     const bad = `let loading = null\nif(!getUrlParam("token")){ location.href = '#/login' }`;
-    const good = `let loadingCount = 0\nif(!store.indms){ location.href = '#/login' }`;
+    const partial = `let loading = null\nlet loadingCount = 0`;
+    const good = `let loading = null\nlet loadingCount = 0\nconst loadingConfigs = new WeakSet()\nif(!store.indms){ location.href = '#/login' }`;
     const badIds = new Set(scanSourceContent('src/api/request.js', bad).map((f) => f.ruleId));
     assert.ok(badIds.has('APS-REQ-001'));
     assert.ok(badIds.has('APS-REQ-002'));
+    assert.ok(scanSourceContent('src/api/request.js', partial).some((f) => f.ruleId === 'APS-REQ-001'));
     assert.equal(scanSourceContent('src/api/request.js', good).length, 0);
   });
 });
@@ -295,27 +297,45 @@ describe('Isolated CI workflow static check', () => {
   });
 });
 
-describe('Live baseline scan (read-only against src/ at bd260a7)', () => {
-  it('reports known verified legacy defects in current tree without mutating src/', () => {
+describe('Live baseline scan (post-Batch-A-0, read-only against src/)', () => {
+  it('enforces zero regressions on Batch A-0 fixed rules', () => {
     const scan = scanRepo(ROOT);
     assert.ok(scan.scannedFiles > 50);
-    const ids = new Set(scan.findings.map((f) => f.ruleId));
-    for (const expectedId of [
+    const counts = new Map();
+    for (const f of scan.findings) {
+      counts.set(f.ruleId, (counts.get(f.ruleId) || 0) + 1);
+    }
+    for (const fixedId of [
       'APS-BRAND-001',
-      'APS-BRAND-002',
       'APS-CONST-001',
       'APS-CONST-002',
       'APS-IMPORT-001',
-      'APS-LABEL-001',
-      'APS-LABEL-002',
-      'APS-LABEL-003',
-      'APS-LOG-001',
-      'APS-EP-001',
-      'APS-VUE2-001',
       'APS-REQ-001',
       'APS-REQ-002',
     ]) {
-      assert.ok(ids.has(expectedId), `Expected live scan to detect ${expectedId}`);
+      assert.equal(counts.get(fixedId) || 0, 0, `Expected 0 hits for fixed rule ${fixedId}`);
+    }
+  });
+
+  it('continues detecting remaining unfixed legacy defects within current baseline caps', () => {
+    const scan = scanRepo(ROOT);
+    const counts = new Map();
+    for (const f of scan.findings) {
+      counts.set(f.ruleId, (counts.get(f.ruleId) || 0) + 1);
+    }
+    const legacyBaselineCaps = {
+      'APS-BRAND-002': 5,
+      'APS-LABEL-001': 1,
+      'APS-LABEL-002': 1,
+      'APS-LABEL-003': 1,
+      'APS-LOG-001': 1,
+      'APS-EP-001': 2,
+      'APS-VUE2-001': 9,
+    };
+    for (const [ruleId, cap] of Object.entries(legacyBaselineCaps)) {
+      const actual = counts.get(ruleId) || 0;
+      assert.ok(actual > 0, `Expected live scan to still detect legacy rule ${ruleId}`);
+      assert.ok(actual <= cap, `Expected ${ruleId} hits (${actual}) <= baseline cap (${cap})`);
     }
   });
 });

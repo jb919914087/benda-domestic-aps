@@ -299,9 +299,10 @@ export function scanSourceContent(relPath, content) {
 
   // request.js rules
   if (file.endsWith('api/request.js')) {
+    const hasRefCountLoading = /\bloadingCount\b/.test(content) && /\bnew\s+WeakSet\s*\(/.test(content);
     const lines = content.split(/\r?\n/);
     for (let i = 0; i < lines.length; i++) {
-      if (/\blet\s+loading\s*=\s*null\b/.test(lines[i])) {
+      if (!hasRefCountLoading && /\blet\s+loading\s*=\s*null\b/.test(lines[i])) {
         push('APS-REQ-001', i + 1, 'Singleton `let loading = null` risks concurrent loading overwrite/leak.');
       }
       if (/if\s*\(\s*!\s*getUrlParam\s*\(\s*["']token["']\s*\)\s*\)/.test(lines[i])) {
