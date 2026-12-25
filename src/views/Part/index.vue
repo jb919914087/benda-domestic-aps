@@ -151,6 +151,7 @@ const reset = () => {
   searchForm.mcSeriesModelTypeId = undefined
   searchForm.categoryId = undefined
   mcSeriesModelTypes.value = []
+  partCategorys.value = []
   search()
 }
 

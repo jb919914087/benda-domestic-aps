@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { execSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import module from 'node:module'
@@ -156,6 +157,61 @@ test('Part/index.vue imports match exact directory casing on disk (APS-IMPORT-00
   }
 })
 
+test('Full repo src/ imports and CSS @imports match exact git ls-files casing (P2-01)', () => {
+  const repoRoot = path.resolve(__dirname, '..')
+  const files = execSync('git ls-files src/', { cwd: repoRoot, encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean)
+  const fileSet = new Set(files)
+  const fileLower = new Map(files.map(f => [f.toLowerCase(), f]))
+  const importRe = /(?:(?:import|export)\s+(?:[^'"`]+?\s+from\s+)?|import\s*\(\s*|require\s*\(\s*)['"]([^'"]+)['"]/g
+  const cssImportRe = /@import\s+(?:url\s*\(\s*)?['"]([^'"]+)['"]/g
+  const exts = ['', '.js', '.mjs', '.cjs', '.ts', '.tsx', '.vue', '.json', '.less', '.css', '/index.js', '/index.vue', '/index.ts']
+  const mismatches = []
+
+  const checkSpec = (file, lineNo, spec) => {
+    if (!spec.startsWith('@/') && !spec.startsWith('./') && !spec.startsWith('../')) return
+    const base = spec.startsWith('@/')
+      ? path.posix.join('src', spec.slice(2))
+      : path.posix.normalize(path.posix.join(path.posix.dirname(file), spec))
+    let exact = false
+    let found = null
+    for (const ext of exts) {
+      const cand = base + ext
+      if (fileSet.has(cand)) { exact = true; break }
+      if (!found && fileLower.has(cand.toLowerCase())) found = fileLower.get(cand.toLowerCase())
+    }
+    if (!exact && found) {
+      mismatches.push(`${file}:${lineNo} imports "${spec}" (actual: "${found}")`)
+    }
+  }
+
+  for (const f of files) {
+    const fullPath = path.join(ROOT, f)
+    if (!fs.existsSync(fullPath)) continue
+    const content = fs.readFileSync(fullPath, 'utf8')
+    const lines = content.split(/\r?\n/)
+    if (/\.(js|mjs|cjs|ts|tsx|vue)$/.test(f)) {
+      importRe.lastIndex = 0
+      let m
+      while ((m = importRe.exec(content)) !== null) {
+        const lineNo = content.slice(0, m.index).split('\n').length
+        if ((lines[lineNo - 1] || '').trim().startsWith('//')) continue
+        checkSpec(f, lineNo, m[1])
+      }
+    }
+    if (/\.(less|css|scss|vue)$/.test(f)) {
+      cssImportRe.lastIndex = 0
+      let m
+      while ((m = cssImportRe.exec(content)) !== null) {
+        const lineNo = content.slice(0, m.index).split('\n').length
+        if ((lines[lineNo - 1] || '').trim().startsWith('//')) continue
+        checkSpec(f, lineNo, m[1])
+      }
+    }
+  }
+
+  assert.deepEqual(mismatches, [], `Case-mismatched imports found:\n${mismatches.join('\n')}`)
+})
+
 test('brand.js filters brand "4" (发动机) and preserves "1"/"2"/"3" and labels (APS-BRAND-001)', async () => {
   const remoteBrands = [
     { id: 1, name: '奔达', logo: '' },
@@ -235,14 +291,16 @@ test('Part/index.vue changeMcSeriesModelId and reset clear categoryId', () => {
   assert.deepEqual(types1.value, [{ id: 9 }])
 
   const resetBody = extractFunctionBody(source, /const reset\s*=\s*\(\)\s*=>\s*\{/)
-  const resetFn = new Function('searchRef', 'searchForm', 'mcSeriesModelTypes', 'search', resetBody)
+  const resetFn = new Function('searchRef', 'searchForm', 'mcSeriesModelTypes', 'partCategorys', 'search', resetBody)
   const form2 = { mcSeriesModelTypeId: 11, categoryId: 22 }
   const types2 = { value: [{ id: 1 }] }
+  const cats2 = { value: [{ id: 3 }] }
   let searched = false
-  resetFn({ value: { resetFields() {} } }, form2, types2, () => { searched = true })
+  resetFn({ value: { resetFields() {} } }, form2, types2, cats2, () => { searched = true })
   assert.equal(form2.mcSeriesModelTypeId, undefined)
   assert.equal(form2.categoryId, undefined)
   assert.deepEqual(types2.value, [])
+  assert.deepEqual(cats2.value, [])
   assert.equal(searched, true)
 })
 
@@ -333,6 +391,22 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     resOk({ config: cOnlySilent, data: { code: '1', message: 'ok' }, request: {} })
     assert.equal(mockState.loadingOpenCalls, 1)
     assert.equal(mockState.loadingCloseCalls, 1)
+
+    // 3b. ElLoading.service throw must not leak loadingCount or block subsequent requests (P2-03)
+    const cThrow = { headers: {}, url: '/throw' }
+    mockState.loadingOpenThrows = true
+    assert.throws(() => reqOk(cThrow), /loading init failed/)
+    mockState.loadingOpenThrows = false
+    assert.equal(mockState.loadingOpenCalls, 1)
+    assert.equal(mockState.loadingCloseCalls, 1)
+    // Error cleanup for cThrow is a safe no-op
+    await assert.rejects(() => resErr({ config: cThrow, message: 'Network Error' }))
+    assert.equal(mockState.loadingCloseCalls, 1)
+    // Next normal request opens and closes loading cleanly (proves count returned to 0)
+    const cAfterThrow = reqOk({ headers: {}, url: '/after-throw' })
+    assert.equal(mockState.loadingOpenCalls, 2)
+    resOk({ config: cAfterThrow, data: { code: '1', message: 'ok' }, request: {} })
+    assert.equal(mockState.loadingCloseCalls, 2)
 
     // 4. 401 redirect respects useAppStore().indms and url token
     mockState.indms = true

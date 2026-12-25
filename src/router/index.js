@@ -10,7 +10,7 @@ export const routes = [
         path: '/login',
         name: 'Login',
         meta: {title: '登录', icon: 'Login'},
-        component: () => import('@/Views/Login/index.vue'),
+        component: () => import('@/views/Login/index.vue'),
         hidden: true
     },
     {
