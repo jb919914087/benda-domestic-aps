@@ -33,8 +33,9 @@ export function validateWorkflowContent(raw) {
     errors.push('Workflow must document that remote Ruleset / Branch Protection requires owner approval.');
   }
 
-  // Parse with Python yaml or js-yaml when available for full syntax validation
-  let parserUsed = 'structural';
+  // Parse with Python PyYAML or js-yaml for full syntax validation; fail closed if neither succeeds
+  let parserUsed = null;
+  let yamlErrorFound = false;
   try {
     execFileSync(
       'python',
@@ -43,12 +44,14 @@ export function validateWorkflowContent(raw) {
     );
     parserUsed = 'python-pyyaml';
   } catch (pyErr) {
-    if (pyErr.code !== 'ENOENT' && pyErr.stderr?.toString().includes('YAMLError')) {
-      errors.push(`YAML parse error: ${pyErr.stderr.toString().trim()}`);
+    const pyStderr = pyErr.stderr?.toString() || '';
+    if (pyErr.code !== 'ENOENT' && /YAMLError|ScannerError|ParserError/.test(pyStderr)) {
+      errors.push(`YAML parse error (python-pyyaml): ${pyStderr.trim()}`);
+      yamlErrorFound = true;
     } else {
       // Fall back to js-yaml if resolvable
       try {
-        const out = execFileSync(
+        execFileSync(
           process.execPath,
           [
             '--input-type=module',
@@ -57,17 +60,23 @@ export function validateWorkflowContent(raw) {
           ],
           { input: raw, stdio: ['pipe', 'pipe', 'pipe'] }
         );
-        void out;
         parserUsed = 'js-yaml';
       } catch (jsErr) {
-        if (jsErr.stderr?.toString().includes('YAMLException')) {
-          errors.push(`YAML parse error: ${jsErr.stderr.toString().trim()}`);
+        const jsStderr = jsErr.stderr?.toString() || '';
+        if (/YAMLException|missing jobs/.test(jsStderr)) {
+          errors.push(`YAML parse error (js-yaml): ${jsStderr.trim()}`);
+          yamlErrorFound = true;
         }
       }
     }
   }
 
-  return { ok: errors.length === 0, parserUsed, errors };
+  if (!parserUsed && !yamlErrorFound) {
+    errors.push('No YAML parser available (neither python-pyyaml nor js-yaml succeeded); refusing silent structural-only pass.');
+    parserUsed = 'none';
+  }
+
+  return { ok: errors.length === 0, parserUsed: parserUsed || 'error', errors };
 }
 
 function main() {

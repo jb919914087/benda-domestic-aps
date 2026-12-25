@@ -200,6 +200,7 @@ describe('Protected paths & forbidden diff gate (R-GLB-001 / R-GLB-003)', () => 
       'tests/fixtures/eslint-legacy-baseline.json',
       'eslint.config.mjs',
       'vitest.config.ts',
+      'package.json',
     ];
     for (const file of protectedSamples) {
       assert.equal(isProtectedPath(file), true, `Expected protected: ${file}`);
@@ -210,15 +211,21 @@ describe('Protected paths & forbidden diff gate (R-GLB-001 / R-GLB-003)', () => 
     }
   });
 
-  it('fails closed on added .skip / .only / eslint-disable / deleted test / assertion drop', () => {
+  it('fails closed on added .skip / .only / comment eslint-disable / deleted test / assertion drop', () => {
     const skipDiff = '+++ b/tests/a.test.mjs\n+it.' + 'skip("x", () => {})\n';
     const onlyDiff = '+++ b/tests/a.test.mjs\n+test.' + 'only("x", () => {})\n';
     const disableDiff = '+++ b/src/a.js\n+// eslint-' + 'disable-next-line no-debugger\n';
+    const blockDisableDiff = '+++ b/src/a.js\n+/* eslint-' + 'disable no-debugger */\n';
+    const htmlDisableDiff = '+++ b/src/a.vue\n+<!-- eslint-' + 'disable-next-line vue/no-unused-vars -->\n';
+    const literalSafeDiff = '+++ b/tests/meta.test.mjs\n+const msg = "mentions eslint-' + 'disable in prose";\n';
     const dropDiff = '+++ b/tests/a.test.mjs\n-assert.equal(1, 1)\n-assert.equal(2, 2)\n+assert.equal(1, 1)\n';
 
     assert.equal(analyzeDiff({ changedFiles: ['tests/a.test.mjs'], diffText: skipDiff }).ok, false);
     assert.equal(analyzeDiff({ changedFiles: ['tests/a.test.mjs'], diffText: onlyDiff }).ok, false);
     assert.equal(analyzeDiff({ changedFiles: ['src/a.js'], diffText: disableDiff }).ok, false);
+    assert.equal(analyzeDiff({ changedFiles: ['src/a.js'], diffText: blockDisableDiff }).ok, false);
+    assert.equal(analyzeDiff({ changedFiles: ['src/a.vue'], diffText: htmlDisableDiff }).ok, false);
+    assert.equal(analyzeDiff({ changedFiles: ['tests/meta.test.mjs'], diffText: literalSafeDiff }).ok, true);
     assert.equal(analyzeDiff({ changedFiles: ['tests/a.test.mjs'], diffText: dropDiff }).ok, false);
 
     const delRes = analyzeDiff({
@@ -231,19 +238,15 @@ describe('Protected paths & forbidden diff gate (R-GLB-001 / R-GLB-003)', () => 
 });
 
 describe('ESLint config positive & negative enforcement', () => {
-  const eslintBin = path.resolve(
-    ROOT,
-    'node_modules/.bin',
-    process.platform === 'win32' ? 'eslint.cmd' : 'eslint'
-  );
+  const eslintBin = path.resolve(ROOT, 'node_modules/eslint/bin/eslint.js');
 
   function lintSnippet(filePath, code) {
     try {
-      execFileSync(eslintBin, ['--stdin', '--stdin-filename', filePath], {
+      execFileSync(process.execPath, [eslintBin, '--stdin', '--stdin-filename', filePath], {
         input: code,
         encoding: 'utf8',
         stdio: ['pipe', 'pipe', 'pipe'],
-        shell: process.platform === 'win32',
+        shell: false,
       });
       return { ok: true, output: '' };
     } catch (err) {

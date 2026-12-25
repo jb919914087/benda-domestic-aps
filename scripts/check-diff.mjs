@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
 export const PROTECTED_PATTERNS = [
   /^\.github\/workflows\//,
   /^scripts\/verify/,
   /^scripts\/check-/,
+  /^package\.json$/,
   /(^|\/)AGENTS\.md$/,
   /^tests\/guardrails/,
   /^tests\/fixtures\/eslint-legacy-baseline\.json$/,
@@ -21,7 +22,7 @@ export const PROTECTED_PATTERNS = [
 const FORBIDDEN_ADDED_PATTERNS = [
   { id: 'TEST-SKIP', re: /\b(?:it|test|describe)\.skip\s*\(|\bx(?:it|test|describe)\s*\(|\{\s*skip\s*:\s*true\s*\}/, label: 'Skipped test (.skip / xtest / skip: true)' },
   { id: 'TEST-ONLY', re: /\b(?:it|test|describe)\.only\s*\(|\{\s*only\s*:\s*true\s*\}/, label: 'Focused test (.only / only: true)' },
-  { id: 'ESLINT-DISABLE', re: /eslint-disable(?:-next-line|-line)?\b/, label: 'Inline eslint-disable directive' },
+  { id: 'ESLINT-DISABLE', re: /(?:\/\/|\/\*|<!--)\s*eslint-disable(?:-next-line|-line)?\b/, label: 'Inline eslint-disable directive' },
 ];
 
 function normalize(p) {
@@ -110,8 +111,8 @@ function getArg(args, name) {
   return args[idx + 1];
 }
 
-function gitOutput(cmd) {
-  return execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+function gitOutput(args) {
+  return execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 }
 
 function main() {
@@ -138,23 +139,23 @@ function main() {
   } else {
     const baseRange = range || 'origin/master...HEAD';
     try {
-      const nameStatus = gitOutput(`git diff --name-status ${baseRange}`);
+      const nameStatus = gitOutput(['diff', '--name-status', baseRange]);
       for (const line of nameStatus.split(/\r?\n/).filter(Boolean)) {
         const [status, ...rest] = line.split('\t');
         const file = rest[rest.length - 1];
         changedFiles.push(file);
         if (status.startsWith('D')) deletedFiles.push(file);
       }
-      diffText = gitOutput(`git diff -U0 ${baseRange}`);
+      diffText = gitOutput(['diff', '-U0', baseRange]);
     } catch {
-      const wt = gitOutput('git status --porcelain');
+      const wt = gitOutput(['status', '--porcelain']);
       for (const line of wt.split(/\r?\n/).filter(Boolean)) {
         const status = line.slice(0, 2);
         const file = line.slice(3).trim();
         changedFiles.push(file);
         if (status.includes('D')) deletedFiles.push(file);
       }
-      diffText = gitOutput('git diff -U0 HEAD');
+      diffText = gitOutput(['diff', '-U0', 'HEAD']);
     }
   }
 

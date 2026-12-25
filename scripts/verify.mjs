@@ -1,13 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { execSync, spawnSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-function runStep(name, cmd, args = [], opts = {}) {
+function runStep(name, cmd, args = []) {
   console.log(`\n=== [${name}] ===`);
   const res = spawnSync(cmd, args, {
     stdio: 'inherit',
-    shell: opts.shell ?? process.platform === 'win32',
+    shell: false,
     cwd: process.cwd(),
   });
   const ok = res.status === 0;
@@ -17,7 +17,7 @@ function runStep(name, cmd, args = [], opts = {}) {
 
 function getCommitSha() {
   try {
-    return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim();
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
   } catch {
     return 'unknown';
   }
@@ -39,8 +39,7 @@ function main() {
       runStep(
         'governance',
         'pwsh',
-        ['-NoProfile', '-File', govScript, '-Scope', 'project:aps'],
-        { shell: false }
+        ['-NoProfile', '-File', govScript, '-Scope', 'project:aps']
       )
     );
   } else {
@@ -50,13 +49,14 @@ function main() {
   }
 
   // 2. ESLint strict on tooling/tests + legacy baseline gate on src/
-  results.push(runStep('lint:strict', 'npm', ['run', 'lint:strict']));
-  results.push(runStep('lint:baseline', 'node', ['scripts/check-eslint-baseline.mjs'], { shell: false }));
+  const eslintBin = path.resolve(process.cwd(), 'node_modules/eslint/bin/eslint.js');
+  results.push(runStep('lint:strict', process.execPath, [eslintBin, 'eslint.config.mjs', 'scripts', 'tests']));
+  results.push(runStep('lint:baseline', process.execPath, ['scripts/check-eslint-baseline.mjs']));
 
   // 3. APS rule & defect scan
   const ruleArgs = ['scripts/check-aps-rules.mjs'];
   if (strictRules) ruleArgs.push('--strict');
-  results.push(runStep('check:rules', 'node', ruleArgs, { shell: false }));
+  results.push(runStep('check:rules', process.execPath, ruleArgs));
 
   // 4. Unit & guardrail tests (node:test)
   const testDir = path.resolve(process.cwd(), 'tests');
@@ -64,17 +64,18 @@ function main() {
     .readdirSync(testDir)
     .filter((f) => f.endsWith('.test.mjs'))
     .map((f) => path.join('tests', f));
-  results.push(runStep('test', process.execPath, ['--test', ...testFiles], { shell: false }));
+  results.push(runStep('test', process.execPath, ['--test', ...testFiles]));
 
   // 5. Workflow YAML static validation
-  results.push(runStep('check:workflow', 'node', ['scripts/check-workflow-yaml.mjs'], { shell: false }));
+  results.push(runStep('check:workflow', process.execPath, ['scripts/check-workflow-yaml.mjs']));
 
-  // 6. Existing Vite 2.9 test build
-  results.push(runStep('build-test', 'npm', ['run', 'build-test']));
+  // 6. Existing Vite 2.9 test build (direct bin invocation, no shell interpolation)
+  const viteBin = path.resolve(process.cwd(), 'node_modules/vite/bin/vite.js');
+  results.push(runStep('build-test', process.execPath, [viteBin, 'build', '--mode', 'test']));
 
   // 7. Optional fail-closed protected-path / forbidden-diff gate
   if (withDiff) {
-    results.push(runStep('check:diff', 'node', ['scripts/check-diff.mjs'], { shell: false }));
+    results.push(runStep('check:diff', process.execPath, ['scripts/check-diff.mjs']));
   }
 
   console.log('\n=== VERIFY SUMMARY ===');

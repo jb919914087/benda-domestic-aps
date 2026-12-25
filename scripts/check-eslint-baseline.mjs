@@ -6,16 +6,12 @@ import { pathToFileURL } from 'node:url';
 const BASELINE_PATH = path.resolve(process.cwd(), 'tests/fixtures/eslint-legacy-baseline.json');
 
 function runEslintJson(targets) {
-  const bin = path.resolve(
-    process.cwd(),
-    'node_modules/.bin',
-    process.platform === 'win32' ? 'eslint.cmd' : 'eslint'
-  );
+  const eslintEntry = path.resolve(process.cwd(), 'node_modules/eslint/bin/eslint.js');
   try {
-    const out = execFileSync(bin, ['--format', 'json', ...targets], {
+    const out = execFileSync(process.execPath, [eslintEntry, '--format', 'json', ...targets], {
       encoding: 'utf8',
       maxBuffer: 20 * 1024 * 1024,
-      shell: process.platform === 'win32',
+      shell: false,
     });
     return { results: JSON.parse(out), exitCode: 0 };
   } catch (err) {

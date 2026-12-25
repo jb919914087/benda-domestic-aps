@@ -29,7 +29,7 @@ Active rule IDs (`rules-registry.json`):
 ## 3. Protected Paths (`NEEDS_INDEPENDENT_REVIEW`)
 Any diff touching these paths fails `npm run check:diff` until independently reviewed (QA / Release Guard) and explicitly approved where L3 applies:
 - `.github/workflows/**`
-- `scripts/verify*`, `scripts/check-*`
+- `scripts/verify*`, `scripts/check-*`, `package.json`
 - `AGENTS.md`
 - `eslint.config.*`, `vitest.config.*`
 - `tests/guardrails*`, `tests/fixtures/eslint-legacy-baseline.json`
