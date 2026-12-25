@@ -1,0 +1,66 @@
+# Isolated CI workflow for domestic-aps (aps-p1-foundation)
+#
+# GOVERNANCE NOTICE (R-GLB-005):
+# - This file is created on an isolated branch only; it is NOT pushed and does NOT
+#   modify remote GitHub Branch Protection or Rulesets.
+# - Enabling required status checks, CODEOWNERS, or Branch Protection / Rulesets
+#   requires separate explicit owner approval.
+# - Auto-merge and deployment are intentionally excluded from this workflow.
+
+name: APS Isolated CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches-ignore:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aps-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (lint, rules, tests, build-test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        # Note: `npm ci` currently fails on baseline bd260a7 due to optional cross-platform
+        # esbuild/fsevents lockfile drift. Switch to `npm ci` once lockfile is aligned on team Node.
+        run: npm install --no-audit --no-fund
+
+      - name: Lint strict tooling & baseline gate on src/
+        run: npm run lint
+
+      - name: APS rule & defect scan (report)
+        run: npm run check:rules
+
+      - name: Unit & guardrail tests (node:test)
+        run: npm test
+
+      - name: Validate workflow YAML
+        run: npm run check:workflow
+
+      - name: Vite 2.9 test build
+        run: npm run build-test
+
+      - name: Protected-path & forbidden-diff check (PR)
+        if: github.event_name == 'pull_request'
+        run: node scripts/check-diff.mjs --range origin/${{ github.base_ref }}...HEAD
