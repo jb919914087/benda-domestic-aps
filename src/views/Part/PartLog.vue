@@ -3,10 +3,12 @@ import {nextTick, reactive, ref} from 'vue'
 import {hasPermission, PermissionConstants} from "@/api/Constants";
 import {updatePartLabours} from "@/api/part";
 import {pageQueryLabourDetail} from "@/api/labour";
+import ApsDrawer from "@/components/Aps/ApsDrawer.vue";
 
 export default {
+  components: {ApsDrawer},
   props: ['showDialog'],
-  emits: ['update:showDialog', 'refresh'],
+  emits: ['update:showDialog', 'refresh', 'closed'],
   setup(props, {emit}) {
     const ruleFormRef = ref(null)
     const ruleForm = ref({list: []})
@@ -26,12 +28,36 @@ export default {
       total: 0
     })
 
+    // 事项168 C1：窄抽屉 + 时间线。state: loading（骨架）/ ready / error（失败重试）
+    const state = ref('loading')
+    const errorText = ref('')
+    const subtitle = ref('')
+    let retryFn = null
+
     const part = ref()
+    // 由父组件在请求配件日志前调用：先显示抽屉骨架
+    const setLoading = (name) => {
+      state.value = 'loading'
+      errorText.value = ''
+      retryFn = null
+      subtitle.value = name || ''
+      ruleForm.value = {list: []}
+    }
+    const setError = (message, retry) => {
+      state.value = 'error'
+      errorText.value = message || '加载失败'
+      retryFn = retry || null
+    }
+    const retry = () => {
+      if (retryFn) retryFn()
+    }
     const initData = (data) => {
       nextTick(() => {
         resetForm(ruleFormRef.value)
         part.value = data
         ruleForm.value = {list: data.logList}
+        subtitle.value = data.partName || ''
+        state.value = 'ready'
         // searchForm.searchKey = part.value.partName
         search()
       })
@@ -93,10 +119,19 @@ export default {
 
     // 关闭
     const handleClose = () => {
+      emit('update:showDialog', false)
+    }
+    // 关闭动画结束后再清空，避免内容在滑出时突然消失
+    const onClosed = () => {
+      if (props.showDialog) return
       ruleForm.value = {list: []}
       part.value = {}
       resetForm(ruleFormRef.value)
-      emit('update:showDialog', false)
+      state.value = 'loading'
+      emit('closed')
+    }
+    const onDrawerModel = (v) => {
+      emit('update:showDialog', v)
     }
 
     const addLabours = () => {
@@ -143,12 +178,20 @@ export default {
       item.deleted = true;
     }
 
+    const fmtTime = (t) => (t || '').replace('T', ' ')
+
     return {
       has, p,
       addLabours,
       delDiagram,
       initData,
+      setLoading,
+      setError,
+      retry,
       handleClose,
+      onClosed,
+      onDrawerModel,
+      state, errorText, subtitle, fmtTime,
       ruleFormRef,
       ruleForm,
       submitForm,
@@ -166,69 +209,121 @@ export default {
 }
 </script>
 <template>
-  <el-dialog :model-value="showDialog"
-             @update:modelValue="$emit('update:showDialog', $event)"
+  <ApsDrawer :model-value="showDialog"
              title="变动日志"
-             :before-close="handleClose"
-             :fullscreen="false"
-             width="900px"
-             top="5vh"
-             :closeOnClickModal="false">
-
-    <el-table ref="multipleTableRef" :data="ruleForm.list" border max-height="60vh" header-cell-class-name="log-th">
-      <template #empty>
-        <div class="log-empty">暂无变动记录</div>
-      </template>
-      <el-table-column label="动作" prop="actionEvent" width="140">
-        <template #default="scope">
-          <el-tag size="small" effect="plain" v-if="scope.row.actionEvent">{{ scope.row.actionEvent }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="人员 / 时间" width="190">
-        <template #default="scope">
-          <div class="log-person">{{ scope.row.remarks }}</div>
-          <div class="log-time">{{ (scope.row.createdTime || '').replace('T', ' ') }}</div>
-        </template>
-      </el-table-column>
-      <el-table-column label="变动说明" prop="actionContent">
-        <template #default="scope">
-          <div class="content-cell">{{ scope.row.actionContent }}</div>
-        </template>
-      </el-table-column>
-    </el-table>
-
-    <template #footer>
-      <span class="dialog-footer">
-        <el-button @click="handleClose()">关闭</el-button>
-      </span>
+             :subtitle="subtitle"
+             size="min(440px, 100vw)"
+             :loading="state === 'loading'"
+             @update:modelValue="onDrawerModel"
+             @closed="onClosed">
+    <div class="log-error" v-if="state === 'error'" role="alert">
+      <div class="log-error-text">{{ errorText }}</div>
+      <el-button size="small" type="primary" @click="retry">重试</el-button>
+    </div>
+    <div class="log-empty" v-else-if="state === 'ready' && !(ruleForm.list && ruleForm.list.length)">暂无变动记录</div>
+    <ol class="log-timeline" v-else-if="state === 'ready'">
+      <li class="log-item" v-for="(row, i) in ruleForm.list" :key="row.id || i">
+        <span class="log-dot" aria-hidden="true"></span>
+        <div class="log-head">
+          <el-tag size="small" effect="plain" v-if="row.actionEvent">{{ row.actionEvent }}</el-tag>
+          <span class="log-time">{{ fmtTime(row.createdTime) }}</span>
+        </div>
+        <div class="log-person" v-if="row.remarks">{{ row.remarks }}</div>
+        <div class="content-cell" v-if="row.actionContent">{{ row.actionContent }}</div>
+      </li>
+    </ol>
+    <template #skeleton>
+      <div class="log-skel" v-for="n in 4" :key="n">
+        <span class="aps-skeleton-bar" style="width: 36%"></span>
+        <span class="aps-skeleton-bar" style="width: 90%"></span>
+        <span class="aps-skeleton-bar" style="width: 64%"></span>
+      </div>
     </template>
-  </el-dialog>
+    <template #footer>
+      <el-button @click="handleClose()">关闭</el-button>
+    </template>
+  </ApsDrawer>
 </template>
 <style lang="less" scoped>
-.content-cell {
-  white-space: pre-wrap;
-  word-break: break-word;
-  line-height: 1.6;
-  color: #334155;
+.log-timeline {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 18px;
+  list-style: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 4px;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    background: var(--aps-border);
+  }
 }
 
-.log-person {
-  color: #0F172A;
+.log-item {
+  position: relative;
+  padding: 0 0 18px;
+}
+
+.log-dot {
+  position: absolute;
+  left: -18px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--aps-primary);
+}
+
+.log-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .log-time {
   font-size: 12px;
-  color: #64748B;
+  color: var(--aps-text-3);
   font-variant-numeric: tabular-nums;
+}
+
+.log-person {
+  margin-top: 4px;
+  color: var(--aps-text);
+}
+
+.content-cell {
+  margin-top: 4px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+  color: var(--aps-text-2);
 }
 
 .log-empty {
   padding: 24px 0;
-  color: #64748B;
+  color: var(--aps-text-3);
 }
 
-:deep(.log-th) {
-  background: #F8FAFC;
-  color: #334155;
+.log-error {
+  padding: 16px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: var(--aps-danger);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.log-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 0 14px 18px;
 }
 </style>

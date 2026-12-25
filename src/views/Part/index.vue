@@ -1,6 +1,6 @@
 <script setup>
 import {hasPermission, PermissionConstants} from '@/api/Constants'
-import {onMounted, reactive, ref} from 'vue';
+import {computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch} from 'vue';
 import {pageQueryPart, pageQueryPartCategory, updatePart} from "@/api/part";
 import {useRouter} from "vue-router";
 import {listMcSeriesModels, listPartTypes} from "@/api/dict";
@@ -13,6 +13,9 @@ import {uploadPartLabel} from "@/api/label";
 import {BRAND_OPTIONS, getBrandLabel} from "@/utils/brand.js";
 import PartRelation from "@/views/Part/PartRelation.vue";
 import PartLog from "@/views/Part/PartLog.vue";
+import ApsSkeletonRows from "@/components/Aps/ApsSkeletonRows.vue";
+import ApsNumber from "@/components/Aps/ApsNumber.vue";
+import {useRowFlash} from "@/components/Aps/useRowFlash";
 
 const router = useRouter()
 
@@ -21,6 +24,8 @@ const p = PermissionConstants
 const searchRef = ref(null)
 const searchForm = reactive({})
 const multipleTableRef = ref(null)
+const tableCardRef = ref(null)
+const addBtnRef = ref(null)
 const tableData = ref([])
 const multipleSelection = ref([])
 const partLabelRef = ref()
@@ -60,6 +65,21 @@ const mainImageRef = ref({});
 const mainImageUpload = async (params) => {
   await uploadFile2(params, "PartLabelExcelTemplate", mainImageList)
 }
+
+// ---- 事项168 C1：加载 / 行状态 / 焦点
+const loading = ref(false) // 查询中：保留旧行，表体半透明 + 顶部进度线（全局）
+const firstLoad = ref(true) // 首次数据到位前，表体显示 8 行骨架
+let listSeq = 0
+const moreOpen = ref(false) // 更多筛选展开
+const sourceId = ref(null) // 被抽屉打开的来源行
+let sourceTimer = null
+const rf = useRowFlash(800)
+const switching = reactive({}) // 状态开关请求中的行
+const deleting = reactive({}) // 删除请求中的行
+const removing = reactive({}) // 删除成功后淡出的行
+const trigger = {id: null, act: 'edit'} // 抽屉关闭后焦点回到的位置
+const prefersReduce = () => typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const changeBrand = async (brand) => {
   searchForm.mcSeriesModelId = undefined
@@ -107,19 +127,49 @@ const mcSeriesModelTypeNames = (ids) => {
   return ids.map(id => mcSeriesModelTypeMap[id] ? mcSeriesModelTypeMap[id].name : '').filter(Boolean).join('、')
 }
 
-// 已应用筛选 chips（只读展示，数据来自当前 searchForm）
+// 适配合并列：车型·车款 / 品牌·分类
+const fitLine1 = (row) => [row.mcSeriesModel ? row.mcSeriesModel.seriesModel : '', mcSeriesModelTypeNames(row.mcSeriesModelTypeIds)].filter(Boolean).join(' · ')
+const fitLine2 = (row) => [getBrandLabel(row.brand), row.partCategory ? row.partCategory.categoryName : ''].filter(Boolean).join(' · ')
+
+// 已应用筛选 chips（数据来自当前 searchForm；可点 × 移除，等价于清除该条件后重新查询）
 const appliedFilters = ref([])
 const refreshAppliedFilters = () => {
   const f = searchForm
   const chips = []
-  if (f.searchKey) chips.push({key: 'searchKey', text: '配件：' + f.searchKey})
-  if (f.brand !== undefined && f.brand !== null && f.brand !== '') chips.push({key: 'brand', text: '品牌：' + getBrandLabel(f.brand)})
-  if (f.mcSeriesModelId) chips.push({key: 'model', text: '车型：' + (mcSeriesModelMap[f.mcSeriesModelId]?.seriesModel || f.mcSeriesModelId)})
-  if (f.mcSeriesModelTypeId) chips.push({key: 'type', text: '车款：' + (mcSeriesModelTypeMap[f.mcSeriesModelTypeId]?.name || f.mcSeriesModelTypeId)})
-  if (f.categoryId) chips.push({key: 'category', text: '分类：' + (partCategoryMap[f.categoryId]?.categoryName || f.categoryId)})
-  if (f.status !== undefined && f.status !== null && f.status !== '') chips.push({key: 'status', text: '状态：' + (f.status ? '启用' : '停用')})
-  if (f.creditLimit !== undefined && f.creditLimit !== null && f.creditLimit !== '') chips.push({key: 'credit', text: '授信额度购买：' + (f.creditLimit ? '支持' : '不支持')})
+  if (f.searchKey) chips.push({key: 'searchKey', text: '配件：' + f.searchKey, removable: true})
+  // 品牌下拉不可清空（必选），其 chip 不提供移除，保持与原下拉一致
+  if (f.brand !== undefined && f.brand !== null && f.brand !== '') chips.push({key: 'brand', text: '品牌：' + getBrandLabel(f.brand), removable: false})
+  if (f.mcSeriesModelId) chips.push({key: 'model', text: '车型：' + (mcSeriesModelMap[f.mcSeriesModelId]?.seriesModel || f.mcSeriesModelId), removable: true})
+  if (f.mcSeriesModelTypeId) chips.push({key: 'type', text: '车款：' + (mcSeriesModelTypeMap[f.mcSeriesModelTypeId]?.name || f.mcSeriesModelTypeId), removable: true})
+  if (f.categoryId) chips.push({key: 'category', text: '分类：' + (partCategoryMap[f.categoryId]?.categoryName || f.categoryId), removable: true})
+  if (f.status !== undefined && f.status !== null && f.status !== '') chips.push({key: 'status', text: '状态：' + (f.status ? '启用' : '停用'), removable: true})
+  if (f.creditLimit !== undefined && f.creditLimit !== null && f.creditLimit !== '') chips.push({key: 'credit', text: '授信额度购买：' + (f.creditLimit ? '支持' : '不支持'), removable: true})
   appliedFilters.value = chips
+}
+
+// 折叠区内已生效的条件数（徽标）
+const foldedActive = computed(() => {
+  const f = searchForm
+  let n = 0
+  if (f.mcSeriesModelId) n++
+  if (f.mcSeriesModelTypeId) n++
+  if (f.categoryId) n++
+  if (f.creditLimit !== undefined && f.creditLimit !== null && f.creditLimit !== '') n++
+  return n
+})
+
+const removeChip = (chip) => {
+  const f = searchForm
+  if (chip.key === 'searchKey') f.searchKey = undefined
+  else if (chip.key === 'model') {
+    f.mcSeriesModelId = undefined
+    handleMcSeriesModelChange(undefined) // 与下拉清空等价：同时清车款、分类
+  } else if (chip.key === 'type') f.mcSeriesModelTypeId = undefined
+  else if (chip.key === 'category') f.categoryId = undefined
+  else if (chip.key === 'status') f.status = undefined
+  else if (chip.key === 'credit') f.creditLimit = undefined
+  else return
+  search()
 }
 
 const getList = async () => {
@@ -131,13 +181,31 @@ const getList = async () => {
   }
   // 接口请求
   const {curPage, pageSize} = paging
-  const {data} = await pageQueryPart({
-    ...params,
-    curPage,
-    pageSize
-  })
-  tableData.value = data.list || []
-  paging.total = +data.total || 0
+  const s = ++listSeq
+  loading.value = true
+  try {
+    const {data} = await pageQueryPart({
+      ...params,
+      curPage,
+      pageSize
+    })
+    if (s !== listSeq) return // 只采用最新一次查询的结果，避免快速翻页时旧响应覆盖
+    tableData.value = data.list || []
+    paging.total = +data.total || 0
+  } finally {
+    if (s === listSeq) {
+      loading.value = false
+      firstLoad.value = false
+    }
+  }
+}
+
+// 翻页/改每页条数：数据到位后，如卡片顶部已滚出视口则滚回顶
+const onPagingChange = async () => {
+  await getList()
+  await nextTick()
+  const el = tableCardRef.value
+  if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({block: 'start', behavior: 'auto'})
 }
 
 const getByPartId = async (id, type, type2, type3, type4) => {
@@ -171,13 +239,70 @@ const reset = () => {
   search()
 }
 
+// ---- 焦点与来源行
+const markSource = (id) => {
+  clearTimeout(sourceTimer)
+  sourceId.value = id
+}
+const releaseSource = () => {
+  clearTimeout(sourceTimer)
+  sourceTimer = setTimeout(() => {
+    sourceId.value = null
+  }, 800)
+}
+const focusRowAct = (id, act) => {
+  if (id === null || id === undefined) return false
+  const el = document.querySelector('.aps-row-' + id + ' [data-act="' + act + '"]')
+  if (el && !el.disabled) {
+    el.focus({preventScroll: true})
+    return true
+  }
+  return false
+}
+const restoreFocus = () => {
+  if (focusRowAct(trigger.id, trigger.act)) return
+  if (trigger.act === 'add' && addBtnRef.value) {
+    const el = addBtnRef.value.$el || addBtnRef.value
+    el.focus({preventScroll: true})
+    return
+  }
+  // 行已不存在（筛选/删除）：回到添加按钮
+  const el = addBtnRef.value && (addBtnRef.value.$el || addBtnRef.value)
+  if (el) el.focus({preventScroll: true})
+}
+const anyDrawerOpen = () => showDialogCreatePart.value || showDialogCreatePartLog.value
+
+// 抽屉关闭：来源行高亮保持 800ms 再淡出；焦点在离场动画结束（@closed，EP 焦点陷阱已释放）后还原
+watch(showDialogCreatePart, (v) => {
+  if (!v) releaseSource()
+})
+watch(showDialogCreatePartLog, (v) => {
+  if (!v) releaseSource()
+})
+const onDrawerClosed = () => {
+  if (anyDrawerOpen()) return
+  restoreFocus()
+}
+
 const createPart = () => {
+  trigger.id = null
+  trigger.act = 'add'
   dialogCreatePart.value.initData({defaultRequiresFactoryReturn: true, defaultPerVehicleUsage: 1})
   showDialogCreatePart.value = true
 }
 const editPart = (m) => {
+  trigger.id = m.id
+  trigger.act = 'edit'
+  markSource(m.id)
   dialogCreatePart.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePart.value = true
+}
+const onPartSaved = async (id) => {
+  await getList()
+  await nextTick()
+  if (id !== undefined && id !== null) rf.flash(id)
+  // 后台完成（抽屉已关闭或已换成别的）时不抢焦点
+  if (!anyDrawerOpen() && (!document.activeElement || document.activeElement === document.body)) restoreFocus()
 }
 const editPartLabours = async (m) => {
   let part = await getByPartId(m.id, "PartLabour", "PartCategory", "McSeriesModel");
@@ -194,40 +319,132 @@ const editPartRelation = async (m) => {
   dialogCreatePartRelation.value.initData(JSON.parse(JSON.stringify(part)))
   showDialogCreatePartRelation.value = true
 }
+let logSeq = 0
 const openPartLog = async (m) => {
-  let part = await getByPartId(m.id, "PartLog");
-  dialogCreatePartLog.value.initData(JSON.parse(JSON.stringify(part)))
+  const s = ++logSeq
+  trigger.id = m.id
+  trigger.act = 'more'
+  markSource(m.id)
+  // 抽屉先出现并显示骨架，数据到位后再填充；请求本身（getByPartId）与原先一致
+  dialogCreatePartLog.value.setLoading(m.partName)
   showDialogCreatePartLog.value = true
+  try {
+    let part = await getByPartId(m.id, "PartLog");
+    if (s !== logSeq || !showDialogCreatePartLog.value) return
+    dialogCreatePartLog.value.initData(JSON.parse(JSON.stringify(part)))
+  } catch (e) {
+    if (s !== logSeq || !showDialogCreatePartLog.value) return
+    dialogCreatePartLog.value.setError('变动日志加载失败', () => openPartLog(m))
+  }
+}
+
+// ---- 删除：锚点气泡确认 → 请求中 → 失败保留原行并恢复焦点 → 成功才移除（原型设定，见开发报告）
+const del = reactive({visible: false, row: null, anchor: null})
+const delCancelRef = ref(null)
+let delOutside = null
+const closeDeletePop = () => {
+  del.visible = false
+  if (delOutside) {
+    document.removeEventListener('pointerdown', delOutside, true)
+    delOutside = null
+  }
+}
+const askDelete = (row) => {
+  const anchor = document.querySelector('.aps-row-' + row.id + ' [data-act="more"]')
+  if (!anchor) return
+  del.row = row
+  del.anchor = anchor
+  del.visible = true
+  nextTick(() => {
+    const btn = delCancelRef.value && (delCancelRef.value.$el || delCancelRef.value)
+    if (btn) btn.focus({preventScroll: true})
+  })
+  if (delOutside) document.removeEventListener('pointerdown', delOutside, true)
+  delOutside = (e) => {
+    if (e.target && e.target.closest && e.target.closest('.aps-del-pop')) return
+    cancelDelete()
+  }
+  document.addEventListener('pointerdown', delOutside, true)
+}
+const cancelDelete = () => {
+  const row = del.row
+  closeDeletePop()
+  if (row) nextTick(() => focusRowAct(row.id, 'more'))
 }
 const delPart = async (m) => {
-  ElMessageBox.confirm(
-      '是否要删除？',
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: 'warning',
-      }
-  ).then(async () => {
-    m.deleted = true
-    await updatePart(m)
+  const idx = tableData.value.findIndex(x => x.id === m.id)
+  deleting[m.id] = true
+  try {
+    // 与原逻辑一致：提交 deleted=true 的整行；不再修改本地行对象，失败时原行保持原样
+    await updatePart({...m, deleted: true})
+    removing[m.id] = true
+    await sleep(prefersReduce() ? 0 : 180)
+    delete deleting[m.id]
+    ElMessage.success({message: '已删除：' + (m.partName || ''), duration: 2000})
     await getList()
-  }).catch(async () => {
+    delete removing[m.id]
+    await nextTick()
+    const rows = tableData.value
+    const target = rows[Math.min(idx, rows.length - 1)]
+    if (!(target && focusRowAct(target.id, 'edit'))) restoreFocusToAdd()
+  } catch (e) {
+    delete deleting[m.id]
+    delete removing[m.id]
+    rf.shake(m.id)
+    ElMessage({message: '删除失败：' + (m.partName || '') + '，已保留原行', type: 'warning', duration: 6000})
+    await nextTick()
+    focusRowAct(m.id, 'more')
+  }
+}
+const restoreFocusToAdd = () => {
+  const el = addBtnRef.value && (addBtnRef.value.$el || addBtnRef.value)
+  if (el) el.focus({preventScroll: true})
+}
+const confirmDelete = () => {
+  const row = del.row
+  closeDeletePop()
+  if (row) delPart(row)
+}
+
+// ---- 状态开关：before-change + loading；成功才切换（行高亮），失败保持原位并抖动
+const beforeStatusChange = (row) => {
+  if (switching[row.id]) return Promise.resolve(false)
+  const next = !row.status
+  switching[row.id] = true
+  return updatePart({...row, status: next}).then((res) => {
+    row.status = next
+    ElMessage.success({message: res && res.message ? res.message : '操作成功', duration: 2000})
+    rf.flash(row.id)
+    return true
+  }).catch(() => {
+    rf.shake('s' + row.id)
+    return false
+  }).finally(() => {
+    delete switching[row.id]
   })
 }
-const changeStatus = async (m) => {
-  const {message} = await updatePart(m)
-  ElMessage.success(message)
-}
+
 const selectionChange = (val) => {
   multipleSelection.value = val
+}
+const clearSelection = () => {
+  if (multipleTableRef.value) multipleTableRef.value.clearSelection()
 }
 // 行点击不再切换选中（B1：仅复选框列选中，避免误触）
 const moreCommand = (command, row) => {
   if (command === 'parts') editPartParts(row)
   else if (command === 'relation') editPartRelation(row)
   else if (command === 'log') openPartLog(row)
-  else if (command === 'delete') delPart(row)
+  else if (command === 'delete') askDelete(row)
+}
+const rowClass = ({row}) => {
+  const c = ['aps-row-' + row.id]
+  if (sourceId.value === row.id) c.push('is-source')
+  if (rf.isFlashing(row.id)) c.push('is-flash')
+  if (rf.isShaking(row.id)) c.push('is-shake')
+  if (deleting[row.id]) c.push('is-deleting')
+  if (removing[row.id]) c.push('is-removing')
+  return c.join(' ')
 }
 const printPartLabel = (part) => {
   const partIdList = []
@@ -256,17 +473,29 @@ const batchPrintPartLabel = async (params) => {
 }
 
 const initData = async () => {
-  partTypes.value = (await listPartTypes()).data
-  for (const o of partTypes.value) {
-    partTypeMap[o.id] = o
+  try {
+    partTypes.value = (await listPartTypes()).data
+    for (const o of partTypes.value) {
+      partTypeMap[o.id] = o
+    }
+    searchForm.brand = BRAND_OPTIONS[0].id
+    await loadMcSeriesModels(BRAND_OPTIONS[0].id)
+  } catch (e) {
+    firstLoad.value = false
+    throw e
   }
-  searchForm.brand = BRAND_OPTIONS[0].id
-  await loadMcSeriesModels(BRAND_OPTIONS[0].id)
   getList()
 }
 
+let initTimer = null
 onMounted(() => {
-  setTimeout(initData, 1000)
+  // G3 未确认前保留原 1s 延时（见开发报告）；骨架在延时期间已经显示
+  initTimer = setTimeout(initData, 1000)
+})
+onBeforeUnmount(() => {
+  clearTimeout(initTimer)
+  clearTimeout(sourceTimer)
+  closeDeletePop()
 })
 
 </script>
@@ -282,53 +511,72 @@ onMounted(() => {
             <el-option v-for="item in BRAND_OPTIONS" :key="item.id" :label="item.name" :value="item.id"/>
           </el-select>
         </el-form-item>
-
-        <el-form-item label="车型" prop="mcSeriesModelId">
-          <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
-                     @change="handleMcSeriesModelChange(searchForm.mcSeriesModelId)">
-            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="车款" prop="mcSeriesModelTypeId">
-          <el-select v-model="searchForm.mcSeriesModelTypeId" :placeholder="searchForm.mcSeriesModelId ? '选择' : '请先选车型'"
-                     clearable filterable :disabled="!searchForm.mcSeriesModelId">
-            <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="分类" prop="categoryId">
-          <el-select v-model="searchForm.categoryId" :placeholder="searchForm.mcSeriesModelId ? '选择' : '请先选车型'"
-                     clearable filterable :disabled="!searchForm.mcSeriesModelId">
-            <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
-          </el-select>
-        </el-form-item>
         <el-form-item label="状态" prop="status">
           <el-select v-model="searchForm.status" placeholder="选择" clearable filterable>
             <el-option label="启用" :value="true"/>
             <el-option label="停用" :value="false"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="授信额度购买" prop="creditLimit">
-          <el-select v-model="searchForm.creditLimit" placeholder="选择" clearable filterable>
-            <el-option label="支持" :value="true"/>
-            <el-option label="不支持" :value="false"/>
-          </el-select>
-        </el-form-item>
 
         <el-form-item class="aps-filter-actions">
           <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
           <el-button icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
+          <button type="button" class="aps-more-toggle" :aria-expanded="moreOpen ? 'true' : 'false'"
+                  aria-controls="aps-filter-more" @click="moreOpen = !moreOpen">
+            更多筛选<span class="aps-more-badge" v-if="foldedActive">{{ foldedActive }}</span>
+            <svg class="aps-more-caret" :class="{'is-open': moreOpen}" viewBox="0 0 12 12" width="12" height="12"
+                 aria-hidden="true">
+              <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
         </el-form-item>
+
+        <div id="aps-filter-more" class="aps-more" :class="{'is-open': moreOpen}">
+          <div class="aps-more-inner" :inert="moreOpen ? undefined : ''">
+            <el-form-item label="车型" prop="mcSeriesModelId">
+              <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
+                         @change="handleMcSeriesModelChange(searchForm.mcSeriesModelId)">
+                <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="车款" prop="mcSeriesModelTypeId">
+              <el-select v-model="searchForm.mcSeriesModelTypeId"
+                         :placeholder="searchForm.mcSeriesModelId ? '选择' : '请先选车型'"
+                         clearable filterable :disabled="!searchForm.mcSeriesModelId">
+                <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="分类" prop="categoryId">
+              <el-select v-model="searchForm.categoryId" :placeholder="searchForm.mcSeriesModelId ? '选择' : '请先选车型'"
+                         clearable filterable :disabled="!searchForm.mcSeriesModelId">
+                <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="授信额度购买" prop="creditLimit">
+              <el-select v-model="searchForm.creditLimit" placeholder="选择" clearable filterable>
+                <el-option label="支持" :value="true"/>
+                <el-option label="不支持" :value="false"/>
+              </el-select>
+            </el-form-item>
+          </div>
+        </div>
       </el-form>
 
       <div class="aps-applied" v-if="appliedFilters.length">
         <span class="aps-applied-title">已应用筛选</span>
-        <span class="aps-chip" v-for="chip in appliedFilters" :key="chip.key">{{ chip.text }}</span>
+        <span class="aps-chip" v-for="chip in appliedFilters" :key="chip.key">
+          {{ chip.text }}
+          <button v-if="chip.removable" type="button" class="aps-chip-x" :aria-label="'移除筛选：' + chip.text"
+                  @click="removeChip(chip)">×</button>
+        </span>
       </div>
     </section>
 
     <section class="aps-card aps-toolbar">
       <div class="aps-toolbar-main">
-        <el-button type="primary" icon="Plus" @click="createPart" v-if="has(p.updatePart)">添加配件</el-button>
+        <el-button ref="addBtnRef" type="primary" icon="Plus" @click="createPart" v-if="has(p.updatePart)">添加配件
+        </el-button>
         <el-button icon="Printer" @click="printPartLabel" v-if="has(p.printPart)">打印标签</el-button>
         <el-upload
             class="upload-demo"
@@ -348,58 +596,58 @@ onMounted(() => {
           下载模版
         </el-button>
       </div>
-      <span class="aps-selected" v-if="multipleSelection.length">已选 {{ multipleSelection.length }} 项</span>
+      <Transition name="aps-bar">
+        <span class="aps-selected" v-if="multipleSelection.length">
+          已选 <ApsNumber :value="multipleSelection.length"/> 项
+          <button type="button" class="aps-link" @click="clearSelection">取消选择</button>
+        </span>
+      </Transition>
     </section>
 
-    <section class="aps-card aps-table" v-if="has(p.pageQueryPart)">
-      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange"
-                header-cell-class-name="aps-th">
+    <section ref="tableCardRef" class="aps-card aps-table" :class="{'is-loading': loading && !firstLoad}"
+             v-if="has(p.pageQueryPart)" :aria-busy="loading ? 'true' : 'false'">
+      <el-table ref="multipleTableRef" :data="tableData" row-key="id" :row-class-name="rowClass"
+                @selection-change="selectionChange" header-cell-class-name="aps-th">
         <template #empty>
-          <div class="aps-empty">
+          <ApsSkeletonRows v-if="firstLoad" :rows="8"/>
+          <div class="aps-empty" v-else>
             <div class="aps-empty-title">{{ appliedFilters.length > 1 ? '没有符合条件的配件' : '暂无配件数据' }}</div>
             <el-button v-if="appliedFilters.length > 1" size="small" @click="reset">清空筛选</el-button>
           </div>
         </template>
-        <el-table-column type="selection" width="55" align="center"/>
-        <el-table-column label="配件Id" prop="id" min-width="80" class-name="aps-num"/>
-        <el-table-column label="配件名称" prop="partName" min-width="140" show-overflow-tooltip></el-table-column>
-        <el-table-column label="配件编号" prop="partNumber" min-width="130" show-overflow-tooltip
-                         class-name="aps-num"></el-table-column>
-        <el-table-column label="单价" prop="purchasePriceCny" min-width="90" align="right"
-                         class-name="aps-num"></el-table-column>
-        <el-table-column label="品牌" min-width="90">
+        <el-table-column type="selection" width="48" align="center"/>
+        <el-table-column label="配件" min-width="220">
           <template #default="scope">
-            <span>{{ getBrandLabel(scope.row.brand) }}</span>
+            <div class="aps-main-cell">
+              <span class="aps-name" :title="scope.row.partName">{{ scope.row.partName }}</span>
+              <span class="aps-sub aps-num" :title="scope.row.partNumber">{{ scope.row.partNumber }}</span>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="分类" min-width="110" show-overflow-tooltip>
+        <el-table-column label="适配" min-width="220">
           <template #default="scope">
-            {{ scope.row.partCategory ? scope.row.partCategory.categoryName : "" }}
+            <div class="aps-main-cell">
+              <span class="aps-fit1" :title="fitLine1(scope.row)">{{ fitLine1(scope.row) }}</span>
+              <span class="aps-sub" :title="fitLine2(scope.row)">{{ fitLine2(scope.row) }}</span>
+            </div>
           </template>
         </el-table-column>
-        <el-table-column label="所属车型" min-width="110" show-overflow-tooltip>
+        <el-table-column label="类型" min-width="90">
           <template #default="scope">
-            {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
-          </template>
-        </el-table-column>
-        <el-table-column label="所属车款" min-width="140" show-overflow-tooltip>
-          <template #default="scope">
-            {{ mcSeriesModelTypeNames(scope.row.mcSeriesModelTypeIds) }}
-          </template>
-        </el-table-column>
-        <el-table-column label="类型" min-width="90" show-overflow-tooltip>
-          <template #default="scope">
-            {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}
+            <span class="aps-ellipsis">{{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}</span>
           </template>
         </el-table-column>
         <el-table-column label="图解序号" prop="diagramNum" min-width="90" class-name="aps-num"></el-table-column>
+        <el-table-column label="ID" prop="id" width="80" class-name="aps-num aps-id"></el-table-column>
+        <el-table-column label="单价" prop="purchasePriceCny" min-width="90" align="right"
+                         class-name="aps-num"></el-table-column>
         <el-table-column label="状态" width="80" align="center">
           <template #default="scope">
             <el-switch
-                v-model="scope.row.status"
-                active-color="#13ce66"
-                inactive-color="#ff4949"
-                @change="changeStatus(scope.row)"
+                :model-value="scope.row.status"
+                :loading="!!switching[scope.row.id]"
+                :before-change="() => beforeStatusChange(scope.row)"
+                :class="{'aps-shake': rf.isShaking('s' + scope.row.id)}"
                 :disabled="!has(p.updatePart)"
             >
             </el-switch>
@@ -407,13 +655,18 @@ onMounted(() => {
         </el-table-column>
         <el-table-column label="操作" width="170" fixed="right">
           <template #default="scope" v-if="has(p.updatePart)">
-            <div class="aps-row-actions">
-              <el-button size="small" type="primary" link @click="editPart(scope.row)">编辑</el-button>
-              <el-button size="small" type="primary" link @click="printPartLabel(scope.row)" v-if="has(p.printPart)">
+            <div class="aps-row-actions" :aria-busy="deleting[scope.row.id] ? 'true' : 'false'">
+              <el-button size="small" type="primary" link data-act="edit" :disabled="!!deleting[scope.row.id]"
+                         @click="editPart(scope.row)">编辑
+              </el-button>
+              <el-button size="small" type="primary" link @click="printPartLabel(scope.row)" v-if="has(p.printPart)"
+                         :disabled="!!deleting[scope.row.id]">
                 打印
               </el-button>
-              <el-dropdown trigger="click" @command="(cmd) => moreCommand(cmd, scope.row)">
-                <el-button size="small" type="primary" link>更多<el-icon class="el-icon--right"><arrow-down/></el-icon>
+              <el-dropdown trigger="click" :disabled="!!deleting[scope.row.id]"
+                           @command="(cmd) => moreCommand(cmd, scope.row)">
+                <el-button size="small" type="primary" link data-act="more" :disabled="!!deleting[scope.row.id]">更多<el-icon
+                    class="el-icon--right"><arrow-down/></el-icon>
                 </el-button>
                 <template #dropdown>
                   <el-dropdown-menu>
@@ -434,15 +687,27 @@ onMounted(() => {
         <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
                        :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
                        :total="paging.total"
-                       @current-change="getList" @size-change="getList"/>
+                       @current-change="onPagingChange" @size-change="onPagingChange"/>
       </div>
     </section>
   </div>
-  <Part ref="dialogCreatePart" v-model:showDialog="showDialogCreatePart" @refresh="getList"/>
+  <el-popover v-if="del.anchor" :visible="del.visible" :virtual-ref="del.anchor" virtual-triggering placement="bottom-end" :width="260"
+              popper-class="aps-del-pop" :show-arrow="true">
+    <div class="aps-del" role="alertdialog" aria-label="确认删除" @keydown.esc.stop.prevent="cancelDelete">
+      <div class="aps-del-title">确认删除「{{ del.row ? del.row.partName : '' }}」？</div>
+      <div class="aps-del-actions">
+        <el-button ref="delCancelRef" size="small" @click="cancelDelete">取消</el-button>
+        <el-button size="small" type="danger" @click="confirmDelete">删除</el-button>
+      </div>
+    </div>
+  </el-popover>
+  <Part ref="dialogCreatePart" v-model:showDialog="showDialogCreatePart" @refresh="onPartSaved"
+        @closed="onDrawerClosed"/>
   <PartLabours ref="dialogCreatePartLabours" v-model:showDialog="showDialogCreatePartLabours" @refresh="getList"/>
   <PartParts ref="dialogCreatePartParts" v-model:showDialog="showDialogCreatePartParts" @refresh="getList"/>
   <PartRelation ref="dialogCreatePartRelation" v-model:showDialog="showDialogCreatePartRelation" @refresh="getList"/>
-  <PartLog ref="dialogCreatePartLog" v-model:showDialog="showDialogCreatePartLog"></PartLog>
+  <PartLog ref="dialogCreatePartLog" v-model:showDialog="showDialogCreatePartLog"
+           @closed="onDrawerClosed"></PartLog>
   <PartLabel ref="partLabelRef"></PartLabel>
 </template>
 <style lang="less" scoped>
@@ -484,6 +749,77 @@ onMounted(() => {
   }
 }
 
+.aps-filter-actions {
+  :deep(.el-form-item__content) {
+    gap: 8px;
+  }
+}
+
+.aps-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: #1D4ED8;
+  font-size: 13px;
+  cursor: pointer;
+  border-radius: 6px;
+
+  &:focus-visible {
+    outline: 2px solid var(--aps-focus);
+    outline-offset: 2px;
+  }
+}
+
+.aps-more-badge {
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #1D4ED8;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.aps-more-caret {
+  transition: transform var(--aps-dur-fast) var(--aps-ease-inout);
+
+  &.is-open {
+    transform: rotate(180deg);
+  }
+}
+
+/* 更多筛选：grid-template-rows 0fr↔1fr 折叠（高度过渡 140ms），不动 height */
+.aps-more {
+  width: 100%;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--aps-dur-fast) var(--aps-ease-inout);
+
+  &.is-open {
+    grid-template-rows: 1fr;
+  }
+}
+
+.aps-more-inner {
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-wrap: wrap;
+  visibility: hidden;
+  transition: visibility 0s linear var(--aps-dur-fast);
+}
+
+.aps-more.is-open .aps-more-inner {
+  visibility: visible;
+  overflow: visible;
+  transition: visibility 0s, overflow 0s linear var(--aps-dur-fast);
+}
+
 .aps-applied {
   display: flex;
   flex-wrap: wrap;
@@ -499,6 +835,9 @@ onMounted(() => {
 }
 
 .aps-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 1px 8px;
   font-size: 12px;
   color: #1D4ED8;
@@ -507,10 +846,34 @@ onMounted(() => {
   border-radius: 10px;
 }
 
+.aps-chip-x {
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 16px;
+  cursor: pointer;
+  transition: background-color var(--aps-dur-instant) var(--aps-ease-out);
+
+  &:hover {
+    background: #DBEAFE;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--aps-focus);
+    outline-offset: 1px;
+  }
+}
+
 .aps-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: 56px;
 }
 
 .aps-toolbar-main {
@@ -521,11 +884,44 @@ onMounted(() => {
 }
 
 .aps-selected {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   font-size: 12px;
   color: #1D4ED8;
 }
 
+.aps-link {
+  margin-left: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1D4ED8;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.aps-bar-enter-active {
+  transition: opacity var(--aps-dur-fast) var(--aps-ease-out), transform var(--aps-dur-fast) var(--aps-ease-out);
+}
+
+.aps-bar-leave-active {
+  transition: opacity var(--aps-dur-instant) var(--aps-ease-in);
+}
+
+.aps-bar-enter-from {
+  opacity: 0;
+  transform: translateY(calc(var(--aps-shift-md) * -1));
+}
+
+.aps-bar-leave-to {
+  opacity: 0;
+}
+
 .aps-table {
+  position: relative;
+
   :deep(.aps-th) {
     background: #F8FAFC;
     color: #334155;
@@ -535,6 +931,91 @@ onMounted(() => {
   :deep(.aps-num .cell) {
     font-variant-numeric: tabular-nums;
   }
+
+  :deep(.aps-id .cell) {
+    color: #94A3B8;
+    font-size: 12px;
+  }
+
+  :deep(.el-table__body-wrapper) {
+    transition: opacity var(--aps-dur-fast) var(--aps-ease-out);
+  }
+
+  &.is-loading :deep(.el-table__body-wrapper) {
+    opacity: 0.6;
+  }
+
+  /* 无竖线 */
+  :deep(.el-table__cell) {
+    border-right: 0;
+    transition: background-color var(--aps-dur-instant) var(--aps-ease-out);
+  }
+
+  :deep(.el-table__empty-block) {
+    min-height: 60px;
+    width: 100% !important;
+  }
+
+  :deep(.el-table__empty-text) {
+    width: 100%;
+    line-height: normal;
+  }
+
+  :deep(.el-table__row) {
+    height: 52px;
+  }
+
+  :deep(.el-table__row.is-source > td.el-table__cell) {
+    background-color: var(--aps-primary-8);
+  }
+
+  :deep(.el-table__row.is-flash > td.el-table__cell) {
+    animation: aps-flash var(--aps-dur-flash) var(--aps-ease-out);
+  }
+
+  :deep(.el-table__row.is-shake > td.el-table__cell) {
+    animation: aps-shake-x var(--aps-dur-shake) var(--aps-ease-out);
+  }
+
+  :deep(.el-table__row.is-deleting) {
+    opacity: 0.5;
+  }
+
+  :deep(.el-table__row.is-removing) {
+    opacity: 0;
+    transition: opacity var(--aps-dur-row-exit) var(--aps-ease-inout);
+  }
+}
+
+.aps-main-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.35;
+}
+
+.aps-name,
+.aps-fit1,
+.aps-sub,
+.aps-ellipsis {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aps-name {
+  font-weight: 600;
+  color: #0F172A;
+}
+
+.aps-fit1 {
+  color: #334155;
+}
+
+.aps-sub {
+  font-size: 12px;
+  color: #64748B;
 }
 
 .aps-row-actions {
@@ -561,9 +1042,116 @@ onMounted(() => {
   justify-content: flex-end;
   padding-top: 12px;
 }
+
+/* 状态开关：启用=主色，停用=中性灰（红色只表示危险/失败） */
+.aps-table :deep(.el-switch) {
+  --el-switch-on-color: #1D4ED8;
+  --el-switch-off-color: #CBD5E1;
+}
+
+/* <768px：表格转卡片行（只是呈现，列与数据不变） */
+@media (max-width: 767px) {
+  .aps-part-page {
+    padding: 8px;
+  }
+
+  .aps-filter-form :deep(.el-form-item) {
+    width: 100%;
+    margin-right: 0;
+  }
+
+  .aps-filter-form :deep(.el-select),
+  .aps-filter-form :deep(.el-input) {
+    width: 100%;
+  }
+
+  .aps-table {
+    :deep(.el-table__header-wrapper) {
+      display: none;
+    }
+
+    :deep(.el-table__inner-wrapper::before) {
+      display: none;
+    }
+
+    :deep(table.el-table__body) {
+      display: block;
+      width: 100% !important;
+    }
+
+    :deep(table.el-table__body colgroup) {
+      display: none;
+    }
+
+    :deep(table.el-table__body tbody) {
+      display: block;
+    }
+
+    :deep(.el-table__row) {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+      grid-template-areas: "sel main price" "sel fit status" "ops ops ops";
+      gap: 2px 8px;
+      align-items: center;
+      height: auto;
+      padding: 10px 4px;
+      border-bottom: 1px solid #E2E8F0;
+    }
+
+    :deep(.el-table__row > td.el-table__cell) {
+      display: block;
+      min-width: 0;
+      padding: 0 !important;
+      border: 0 !important;
+      position: static !important;
+      width: auto !important;
+    }
+
+    :deep(.el-table__row > td:nth-child(1)) { grid-area: sel; }
+    :deep(.el-table__row > td:nth-child(2)) { grid-area: main; }
+    :deep(.el-table__row > td:nth-child(3)) { grid-area: fit; }
+    :deep(.el-table__row > td:nth-child(4)),
+    :deep(.el-table__row > td:nth-child(5)),
+    :deep(.el-table__row > td:nth-child(6)) { display: none; }
+    :deep(.el-table__row > td:nth-child(7)) { grid-area: price; text-align: right; }
+    :deep(.el-table__row > td:nth-child(8)) { grid-area: status; justify-self: end; }
+    :deep(.el-table__row > td:nth-child(9)) { grid-area: ops; padding-top: 6px !important; }
+
+    :deep(.el-table__row .cell) {
+      padding: 0 4px;
+    }
+
+    :deep(.el-table__fixed-right-patch),
+    :deep(.el-table-fixed-column--right::before) {
+      display: none;
+    }
+  }
+
+  .paging {
+    justify-content: center;
+    overflow-x: auto;
+  }
+}
 </style>
 <style lang="less">
 .aps-danger.el-dropdown-menu__item {
   color: #B91C1C;
+}
+
+.aps-del-pop.el-popper {
+  padding: 12px;
+}
+
+.aps-del-pop .aps-del-title {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: #0F172A;
+  word-break: break-all;
+}
+
+.aps-del-pop .aps-del-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 </style>
