@@ -107,7 +107,23 @@ const mcSeriesModelTypeNames = (ids) => {
   return ids.map(id => mcSeriesModelTypeMap[id] ? mcSeriesModelTypeMap[id].name : '').filter(Boolean).join('、')
 }
 
+// 已应用筛选 chips（只读展示，数据来自当前 searchForm）
+const appliedFilters = ref([])
+const refreshAppliedFilters = () => {
+  const f = searchForm
+  const chips = []
+  if (f.searchKey) chips.push({key: 'searchKey', text: '配件：' + f.searchKey})
+  if (f.brand !== undefined && f.brand !== null && f.brand !== '') chips.push({key: 'brand', text: '品牌：' + getBrandLabel(f.brand)})
+  if (f.mcSeriesModelId) chips.push({key: 'model', text: '车型：' + (mcSeriesModelMap[f.mcSeriesModelId]?.seriesModel || f.mcSeriesModelId)})
+  if (f.mcSeriesModelTypeId) chips.push({key: 'type', text: '车款：' + (mcSeriesModelTypeMap[f.mcSeriesModelTypeId]?.name || f.mcSeriesModelTypeId)})
+  if (f.categoryId) chips.push({key: 'category', text: '分类：' + (partCategoryMap[f.categoryId]?.categoryName || f.categoryId)})
+  if (f.status !== undefined && f.status !== null && f.status !== '') chips.push({key: 'status', text: '状态：' + (f.status ? '启用' : '停用')})
+  if (f.creditLimit !== undefined && f.creditLimit !== null && f.creditLimit !== '') chips.push({key: 'credit', text: '授信额度购买：' + (f.creditLimit ? '支持' : '不支持')})
+  appliedFilters.value = chips
+}
+
 const getList = async () => {
+  refreshAppliedFilters()
   const params = {
     ...searchForm,
     order: "created_time desc",
@@ -206,17 +222,12 @@ const changeStatus = async (m) => {
 const selectionChange = (val) => {
   multipleSelection.value = val
 }
-const handleRowClick = (row) => {
-  console.log('handleRowClick', row)
-  // 从已选中数据中 判断当前点击的是否被选中
-  const selected = multipleSelection.value.some(item => item.id === row.id)
-  if (!selected) { // 不包含
-    multipleSelection.value.push(row)
-    multipleTableRef.value.toggleRowSelection(row, true);
-  } else {
-    multipleSelection.value = multipleSelection.value.filter((item) => item.id !== row.id)
-    multipleTableRef.value.toggleRowSelection(row, false);
-  }
+// 行点击不再切换选中（B1：仅复选框列选中，避免误触）
+const moreCommand = (command, row) => {
+  if (command === 'parts') editPartParts(row)
+  else if (command === 'relation') editPartRelation(row)
+  else if (command === 'log') openPartLog(row)
+  else if (command === 'delete') delPart(row)
 }
 const printPartLabel = (part) => {
   const partIdList = []
@@ -260,52 +271,65 @@ onMounted(() => {
 
 </script>
 <template>
-  <div class="searchbar">
-    <el-form ref="searchRef" :inline="true" :model="searchForm">
-      <el-form-item label="配件" prop="searchKey">
-        <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" style="width: 270px;"/>
-      </el-form-item>
-      <el-form-item label="品牌" prop="brand">
-        <el-select v-model="searchForm.brand" placeholder="品牌" style="width: 270px;"
-                   @change="changeBrand">
-          <el-option v-for="item in BRAND_OPTIONS" :key="item.id" :label="item.name" :value="item.id"/>
-        </el-select>
-      </el-form-item>
+  <div class="aps-part-page">
+    <section class="aps-card aps-filter">
+      <el-form ref="searchRef" :inline="true" :model="searchForm" class="aps-filter-form">
+        <el-form-item label="配件" prop="searchKey">
+          <el-input v-model="searchForm.searchKey" placeholder="配件名称/配件编号" clearable/>
+        </el-form-item>
+        <el-form-item label="品牌" prop="brand">
+          <el-select v-model="searchForm.brand" placeholder="品牌" @change="changeBrand">
+            <el-option v-for="item in BRAND_OPTIONS" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </el-form-item>
 
-      <el-form-item label="车型" prop="mcSeriesModelId">
-        <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
-                   @change="handleMcSeriesModelChange(searchForm.mcSeriesModelId)">
-          <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="车款" prop="mcSeriesModelTypeId">
-        <el-select v-model="searchForm.mcSeriesModelTypeId" placeholder="选择" clearable filterable>
-          <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="分类" prop="categoryId">
-        <el-select v-model="searchForm.categoryId" placeholder="选择" clearable filterable>
-          <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="状态" prop="status">
-        <el-select v-model="searchForm.status" placeholder="选择" clearable filterable>
-          <el-option label="启用" :value="true"/>
-          <el-option label="停用" :value="false"/>
-        </el-select>
-      </el-form-item>
-      <el-form-item label="授信额度购买" prop="creditLimit">
-        <el-select v-model="searchForm.creditLimit" placeholder="选择" clearable filterable>
-          <el-option label="支持" :value="true"/>
-          <el-option label="不支持" :value="false"/>
-        </el-select>
-      </el-form-item>
+        <el-form-item label="车型" prop="mcSeriesModelId">
+          <el-select v-model="searchForm.mcSeriesModelId" placeholder="选择" clearable filterable
+                     @change="handleMcSeriesModelChange(searchForm.mcSeriesModelId)">
+            <el-option v-for="item in mcSeriesModels" :key="item.id" :label="item.seriesModel" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="车款" prop="mcSeriesModelTypeId">
+          <el-select v-model="searchForm.mcSeriesModelTypeId" :placeholder="searchForm.mcSeriesModelId ? '选择' : '请先选车型'"
+                     clearable filterable :disabled="!searchForm.mcSeriesModelId">
+            <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="分类" prop="categoryId">
+          <el-select v-model="searchForm.categoryId" :placeholder="searchForm.mcSeriesModelId ? '选择' : '请先选车型'"
+                     clearable filterable :disabled="!searchForm.mcSeriesModelId">
+            <el-option v-for="item in partCategorys" :key="item.id" :label="item.categoryName" :value="item.id"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="状态" prop="status">
+          <el-select v-model="searchForm.status" placeholder="选择" clearable filterable>
+            <el-option label="启用" :value="true"/>
+            <el-option label="停用" :value="false"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="授信额度购买" prop="creditLimit">
+          <el-select v-model="searchForm.creditLimit" placeholder="选择" clearable filterable>
+            <el-option label="支持" :value="true"/>
+            <el-option label="不支持" :value="false"/>
+          </el-select>
+        </el-form-item>
 
-      <el-form-item>
-        <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
-        <el-button type="primary" icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
+        <el-form-item class="aps-filter-actions">
+          <el-button type="primary" icon="search" @click="search" v-if="has(p.pageQueryPart)">筛选</el-button>
+          <el-button icon="RefreshRight" @click="reset" v-if="has(p.pageQueryPart)">重置</el-button>
+        </el-form-item>
+      </el-form>
+
+      <div class="aps-applied" v-if="appliedFilters.length">
+        <span class="aps-applied-title">已应用筛选</span>
+        <span class="aps-chip" v-for="chip in appliedFilters" :key="chip.key">{{ chip.text }}</span>
+      </div>
+    </section>
+
+    <section class="aps-card aps-toolbar">
+      <div class="aps-toolbar-main">
         <el-button type="primary" icon="Plus" @click="createPart" v-if="has(p.updatePart)">添加配件</el-button>
-        <el-button type="primary" icon="Printer" @click="printPartLabel" v-if="has(p.printPart)">打印标签</el-button>
+        <el-button icon="Printer" @click="printPartLabel" v-if="has(p.printPart)">打印标签</el-button>
         <el-upload
             class="upload-demo"
             action="action"
@@ -316,88 +340,103 @@ onMounted(() => {
             :http-request="batchPrintPartLabel"
             :show-file-list="false"
         >
-          <el-button style="margin-left: 10px; margin-right: 10px;" slot="trigger" type="primary" icon="Printer"
+          <el-button slot="trigger" icon="Printer"
                      @click="batchPrintPartLabel" v-if="has(p.printPart)">批量打印标签
           </el-button>
         </el-upload>
-        <el-button type="primary" icon="Download" @click="downloadPrintPartLabelTemplate" v-if="has(p.printPart)">
+        <el-button icon="Download" @click="downloadPrintPartLabelTemplate" v-if="has(p.printPart)">
           下载模版
         </el-button>
+      </div>
+      <span class="aps-selected" v-if="multipleSelection.length">已选 {{ multipleSelection.length }} 项</span>
+    </section>
 
-      </el-form-item>
-    </el-form>
-  </div>
-
-  <div class="tablebar" v-if="has(p.pageQueryPart)">
-    <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange"
-              @row-click="handleRowClick">
-      <el-table-column type="selection" width="55" align="center"/>
-      <el-table-column label="配件Id" prop="id"/>
-      <el-table-column label="配件名称" prop="partName"></el-table-column>
-      <el-table-column label="配件编号" prop="partNumber"></el-table-column>
-      <el-table-column label="单价" prop="purchasePriceCny"></el-table-column>
-      <el-table-column label="品牌">
-        <template #default="scope">
-          <span>{{ getBrandLabel(scope.row.brand) }}</span>
-        </template>
-      </el-table-column>
-      <el-table-column label="分类">
-        <template #default="scope">
-          {{ scope.row.partCategory ? scope.row.partCategory.categoryName : "" }}
-        </template>
-      </el-table-column>
-      <el-table-column label="所属车型">
-        <template #default="scope">
-          {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
-        </template>
-      </el-table-column>
-      <el-table-column label="所属车款">
-        <template #default="scope">
-          {{ mcSeriesModelTypeNames(scope.row.mcSeriesModelTypeIds) }}
-        </template>
-      </el-table-column>
-      <el-table-column label="类型">
-        <template #default="scope">
-          {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}
-        </template>
-      </el-table-column>
-      <el-table-column label="图解序号" prop="diagramNum"></el-table-column>
-      <el-table-column label="状态">
-        <template #default="scope">
-          <el-switch
-              v-model="scope.row.status"
-              active-color="#13ce66"
-              inactive-color="#ff4949"
-              @change="changeStatus(scope.row)"
-              :disabled="!has(p.updatePart)"
-          >
-          </el-switch>
-        </template>
-      </el-table-column>
-      <el-table-column label="操作">
-        <template #default="scope" v-if="has(p.updatePart)">
-          <div style="display: flex;flex-direction: column; justify-content: center;align-items: center;">
-            <el-button size="small" style="margin: 2px;" @click="editPart(scope.row)">编辑</el-button>
-            <el-button size="small" style="margin: 2px;" @click="editPartLabours(scope.row)" v-if="false">绑定工时
-            </el-button>
-            <el-button size="small" style="margin: 2px;" @click="editPartParts(scope.row)">配置总成</el-button>
-            <el-button size="small" style="margin: 2px;" @click="editPartRelation(scope.row)">关联配件</el-button>
-            <el-button size="small" style="margin: 2px;" @click="printPartLabel(scope.row)" v-if="has(p.printPart)">
-              打印标签
-            </el-button>
-            <el-button size="small" style="margin: 2px;" @click="delPart(scope.row)">删除</el-button>
-            <el-button size="small" style="margin: 2px;" @click="openPartLog(scope.row)">日志</el-button>
+    <section class="aps-card aps-table" v-if="has(p.pageQueryPart)">
+      <el-table ref="multipleTableRef" :data="tableData" border @selection-change="selectionChange"
+                header-cell-class-name="aps-th">
+        <template #empty>
+          <div class="aps-empty">
+            <div class="aps-empty-title">{{ appliedFilters.length > 1 ? '没有符合条件的配件' : '暂无配件数据' }}</div>
+            <el-button v-if="appliedFilters.length > 1" size="small" @click="reset">清空筛选</el-button>
           </div>
         </template>
-      </el-table-column>
-    </el-table>
-  </div>
+        <el-table-column type="selection" width="55" align="center"/>
+        <el-table-column label="配件Id" prop="id" min-width="80" class-name="aps-num"/>
+        <el-table-column label="配件名称" prop="partName" min-width="140" show-overflow-tooltip></el-table-column>
+        <el-table-column label="配件编号" prop="partNumber" min-width="130" show-overflow-tooltip
+                         class-name="aps-num"></el-table-column>
+        <el-table-column label="单价" prop="purchasePriceCny" min-width="90" align="right"
+                         class-name="aps-num"></el-table-column>
+        <el-table-column label="品牌" min-width="90">
+          <template #default="scope">
+            <span>{{ getBrandLabel(scope.row.brand) }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="分类" min-width="110" show-overflow-tooltip>
+          <template #default="scope">
+            {{ scope.row.partCategory ? scope.row.partCategory.categoryName : "" }}
+          </template>
+        </el-table-column>
+        <el-table-column label="所属车型" min-width="110" show-overflow-tooltip>
+          <template #default="scope">
+            {{ scope.row.mcSeriesModel ? scope.row.mcSeriesModel.seriesModel : "" }}
+          </template>
+        </el-table-column>
+        <el-table-column label="所属车款" min-width="140" show-overflow-tooltip>
+          <template #default="scope">
+            {{ mcSeriesModelTypeNames(scope.row.mcSeriesModelTypeIds) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="类型" min-width="90" show-overflow-tooltip>
+          <template #default="scope">
+            {{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}
+          </template>
+        </el-table-column>
+        <el-table-column label="图解序号" prop="diagramNum" min-width="90" class-name="aps-num"></el-table-column>
+        <el-table-column label="状态" width="80" align="center">
+          <template #default="scope">
+            <el-switch
+                v-model="scope.row.status"
+                active-color="#13ce66"
+                inactive-color="#ff4949"
+                @change="changeStatus(scope.row)"
+                :disabled="!has(p.updatePart)"
+            >
+            </el-switch>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="170" fixed="right">
+          <template #default="scope" v-if="has(p.updatePart)">
+            <div class="aps-row-actions">
+              <el-button size="small" type="primary" link @click="editPart(scope.row)">编辑</el-button>
+              <el-button size="small" type="primary" link @click="printPartLabel(scope.row)" v-if="has(p.printPart)">
+                打印
+              </el-button>
+              <el-dropdown trigger="click" @command="(cmd) => moreCommand(cmd, scope.row)">
+                <el-button size="small" type="primary" link>更多<el-icon class="el-icon--right"><arrow-down/></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="parts">配置总成</el-dropdown-item>
+                    <el-dropdown-item command="relation">关联配件</el-dropdown-item>
+                    <el-dropdown-item command="log">变动日志</el-dropdown-item>
+                    <el-dropdown-item command="delete" divided class="aps-danger">删除配件</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+              <el-button v-if="false" size="small" @click="editPartLabours(scope.row)">绑定工时</el-button>
+            </div>
+          </template>
+        </el-table-column>
+      </el-table>
 
-  <div class="paging" v-if="has(p.pageQueryPart)">
-    <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
-                   :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
-                   :total="paging.total"
-                   @current-change="getList" @size-change="getList"/>
+      <div class="paging" v-if="has(p.pageQueryPart)">
+        <el-pagination v-model:current-page="paging.curPage" v-model:page-size="paging.pageSize" background
+                       :page-sizes="[10, 20, 50, 100]" layout="total, sizes, prev, pager, next, jumper"
+                       :total="paging.total"
+                       @current-change="getList" @size-change="getList"/>
+      </div>
+    </section>
   </div>
   <Part ref="dialogCreatePart" v-model:showDialog="showDialogCreatePart" @refresh="getList"/>
   <PartLabours ref="dialogCreatePartLabours" v-model:showDialog="showDialogCreatePartLabours" @refresh="getList"/>
@@ -406,3 +445,125 @@ onMounted(() => {
   <PartLog ref="dialogCreatePartLog" v-model:showDialog="showDialogCreatePartLog"></PartLog>
   <PartLabel ref="partLabelRef"></PartLabel>
 </template>
+<style lang="less" scoped>
+.aps-part-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  background: #F4F6F9;
+  color: #0F172A;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-size: 13px;
+}
+
+.aps-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+.aps-filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+
+  :deep(.el-form-item) {
+    margin-bottom: 8px;
+    margin-right: 16px;
+  }
+
+  :deep(.el-form-item__label) {
+    color: #334155;
+  }
+
+  :deep(.el-select),
+  :deep(.el-input) {
+    width: 200px;
+  }
+}
+
+.aps-applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed #E2E8F0;
+}
+
+.aps-applied-title {
+  color: #64748B;
+  font-size: 12px;
+}
+
+.aps-chip {
+  padding: 1px 8px;
+  font-size: 12px;
+  color: #1D4ED8;
+  background: #EFF6FF;
+  border: 1px solid #BFDBFE;
+  border-radius: 10px;
+}
+
+.aps-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.aps-toolbar-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.aps-selected {
+  font-size: 12px;
+  color: #1D4ED8;
+}
+
+.aps-table {
+  :deep(.aps-th) {
+    background: #F8FAFC;
+    color: #334155;
+    font-weight: 600;
+  }
+
+  :deep(.aps-num .cell) {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.aps-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+}
+
+.aps-empty {
+  padding: 24px 0;
+  color: #64748B;
+}
+
+.aps-empty-title {
+  margin-bottom: 8px;
+}
+
+.paging {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 12px;
+}
+</style>
+<style lang="less">
+.aps-danger.el-dropdown-menu__item {
+  color: #B91C1C;
+}
+</style>

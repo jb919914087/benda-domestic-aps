@@ -28,7 +28,6 @@ export default {
 
     const part = ref()
     const initData = (data) => {
-      console.log('data', data)
       nextTick(() => {
         resetForm(ruleFormRef.value)
         part.value = data
@@ -169,44 +168,67 @@ export default {
 <template>
   <el-dialog :model-value="showDialog"
              @update:modelValue="$emit('update:showDialog', $event)"
-             title="日志"
+             title="变动日志"
              :before-close="handleClose"
              :fullscreen="false"
-             width="1200px"
+             width="900px"
+             top="5vh"
              :closeOnClickModal="false">
 
-
-    <el-table ref="multipleTableRef" :data="ruleForm.list" border>
-      <el-table-column label="时间" prop="createdTime" width="180">
-        <template #default="scope">       
-            {{ scope.row.createdTime.replace('T', ' ') }}         
+    <el-table ref="multipleTableRef" :data="ruleForm.list" border max-height="60vh" header-cell-class-name="log-th">
+      <template #empty>
+        <div class="log-empty">暂无变动记录</div>
+      </template>
+      <el-table-column label="动作" prop="actionEvent" width="140">
+        <template #default="scope">
+          <el-tag size="small" effect="plain" v-if="scope.row.actionEvent">{{ scope.row.actionEvent }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="人员" prop="remarks" width="100"></el-table-column>
-      <el-table-column label="动作" prop="actionEvent" width="180"></el-table-column>
-      <el-table-column label="内容" prop="actionContent">
+      <el-table-column label="人员 / 时间" width="190">
         <template #default="scope">
-          <el-tooltip :content="scope.row.actionContent" placement="top">
-            <div class="content-cell">
-              {{ scope.row.actionContent }}
-            </div>
-          </el-tooltip>
+          <div class="log-person">{{ scope.row.remarks }}</div>
+          <div class="log-time">{{ (scope.row.createdTime || '').replace('T', ' ') }}</div>
+        </template>
+      </el-table-column>
+      <el-table-column label="变动说明" prop="actionContent">
+        <template #default="scope">
+          <div class="content-cell">{{ scope.row.actionContent }}</div>
         </template>
       </el-table-column>
     </el-table>
 
     <template #footer>
-            <span class="dialog-footer" v-if="has(p.updatePart)">
-                <el-button icon="RefreshRight" @click="handleClose()">关闭</el-button> 
-            </span>
+      <span class="dialog-footer">
+        <el-button @click="handleClose()">关闭</el-button>
+      </span>
     </template>
   </el-dialog>
 </template>
 <style lang="less" scoped>
 .content-cell {
-  max-width: 500px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.log-person {
+  color: #0F172A;
+}
+
+.log-time {
+  font-size: 12px;
+  color: #64748B;
+  font-variant-numeric: tabular-nums;
+}
+
+.log-empty {
+  padding: 24px 0;
+  color: #64748B;
+}
+
+:deep(.log-th) {
+  background: #F8FAFC;
+  color: #334155;
 }
 </style>

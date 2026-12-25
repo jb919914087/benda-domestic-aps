@@ -186,13 +186,15 @@ export default {
              @update:modelValue="$emit('update:showDialog', $event)"
              :title="ruleForm.id ? '编辑配件':'创建配件'"
              width="1000px"
+             top="5vh"
              :before-close="handleClose"
              :fullscreen="false"
              :closeOnClickModal="false">
     <div class="elForm">
       <el-form ref="ruleFormRef" :model="ruleForm" :rules="rules" status-icon label-width="120px">
 
-        <div class="line">
+        <div class="section-title">基本信息</div>
+        <div class="grid">
           <el-form-item label="分类:" prop="categoryId">
             <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable
                        @change="changeCategoryId(ruleForm.categoryId)"
@@ -207,30 +209,23 @@ export default {
               <el-option v-for="item in mcSeriesModelTypes" :key="item.id" :label="item.name" :value="item.id"/>
             </el-select>
           </el-form-item>
-        </div>
-
-        <div class="line">
           <el-form-item label="配件名称:" prop="partName">
             <el-input v-model="ruleForm.partName" placeholder="请输入" :disabled="ruleForm.id>0"/>
           </el-form-item>
-          <div class="unit">&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="配件编号:" prop="partNumber">
             <el-input v-model="ruleForm.partNumber" placeholder="请输入" :disabled="ruleForm.id>0"/>
           </el-form-item>
-        </div>
-
-        <div class="line">
           <el-form-item label="配件类型:" prop="partTypeId">
             <el-select v-model="ruleForm.partTypeId" placeholder="请选择" clearable filterable>
               <el-option v-for="item in partTypes" :key="item.id" :label="item.name" :value="item.id"/>
             </el-select>
           </el-form-item>
-          <div class="unit">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="图解序号:" prop="">
             <el-input v-model="ruleForm.diagramNum" placeholder="请输入"/>
           </el-form-item>
         </div>
 
+        <div class="section-title">图片</div>
         <el-form-item label="主图列表:" prop="mainImageList">
           <el-upload
               class="upload-demo"
@@ -269,121 +264,104 @@ export default {
           <el-button slot="trigger" style="margin-left: 10px" @click="detailImageRef.submit()">上传</el-button>
         </el-form-item>
 
-        <div class="line">
-          <el-form-item label="&nbsp;&nbsp;保修期限:" prop="warrantyDurationMonths">
-            <el-input v-model="ruleForm.warrantyDurationMonths" placeholder="请输入"/>
-          </el-form-item>
-          <div class="unit">&nbsp;个月 &nbsp;&nbsp;</div>
-          <el-form-item label="保修里程:" prop="warrantyMileageKm">
-            <el-input v-model="ruleForm.warrantyMileageKm" placeholder="请输入"/>
-          </el-form-item>
-          <div class="unit">&nbsp;km</div>
-        </div>
-
-        <div class="line">
+        <div class="section-title">价格与采购</div>
+        <div class="grid">
           <el-form-item label="采购单价:" prop="purchasePriceCny">
-            <el-input v-model="ruleForm.purchasePriceCny" placeholder="请输入"/>
+            <el-input v-model="ruleForm.purchasePriceCny" placeholder="请输入"><template #append>元</template></el-input>
           </el-form-item>
-          <div class="unit">&nbsp;元&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-          <el-form-item label="&nbsp;&nbsp;&nbsp;零售价:" prop="retailPriceCny">
-            <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入"/>
+          <el-form-item label="零售价:" prop="retailPriceCny">
+            <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入"><template #append>元</template></el-input>
           </el-form-item>
-          <div class="unit">&nbsp;元</div>
-        </div>
-        <div class="line">
           <el-form-item label="折扣单价:" prop="discountUnitPrice">
-            <el-input v-model="ruleForm.discountUnitPrice" placeholder="请输入"/>
+            <el-input v-model="ruleForm.discountUnitPrice" placeholder="请输入"><template #append>元</template></el-input>
           </el-form-item>
-          <div class="unit">&nbsp;元&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
-          <!--          <el-form-item label="&nbsp;&nbsp;&nbsp;零售价:" prop="retailPriceCny">
-                      <el-input v-model="ruleForm.retailPriceCny" placeholder="请输入"/>
-                    </el-form-item>
-                    <div class="unit">&nbsp;元</div>-->
-        </div>
-
-        <div class="line">
+          <div class="grid-placeholder"></div>
           <el-form-item label="最小采购量:" prop="purchasePriceCny">
-            <el-input v-model="ruleForm.minPurchaseQuantity" placeholder="请输入"/>
+            <el-input v-model="ruleForm.minPurchaseQuantity" placeholder="请输入"><template #append>个</template></el-input>
           </el-form-item>
-          <div class="unit">&nbsp;个&nbsp;&nbsp;</div>
           <el-form-item label="最大采购量:" prop="maxPurchaseQuantity">
-            <el-input v-model="ruleForm.maxPurchaseQuantity" placeholder="请输入"/>
+            <el-input v-model="ruleForm.maxPurchaseQuantity" placeholder="请输入"><template #append>个</template></el-input>
           </el-form-item>
-          <div class="unit">&nbsp;个</div>
-        </div>
-
-        <div class="line">
           <el-form-item label="授信额度购买:" prop="creditLimit">
             <el-radio v-model="ruleForm.creditLimit" :label="true">支持</el-radio>
             <el-radio v-model="ruleForm.creditLimit" :label="false">不支持</el-radio>
           </el-form-item>
-          <div class="unit">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="状态:" prop="status">
             <el-radio v-model="ruleForm.status" :label="true">启用</el-radio>
             <el-radio v-model="ruleForm.status" :label="false">停用</el-radio>
           </el-form-item>
         </div>
 
-        <div class="line">
+        <div class="section-title">售后与默认值</div>
+        <div class="grid">
+          <el-form-item label="保修期限:" prop="warrantyDurationMonths">
+            <el-input v-model="ruleForm.warrantyDurationMonths" placeholder="请输入"><template #append>个月</template></el-input>
+          </el-form-item>
+          <el-form-item label="保修里程:" prop="warrantyMileageKm">
+            <el-input v-model="ruleForm.warrantyMileageKm" placeholder="请输入"><template #append>km</template></el-input>
+          </el-form-item>
           <el-form-item label="默认单车用量:" prop="">
             <el-input v-model="ruleForm.defaultPerVehicleUsage" placeholder="请输入数量"/>
           </el-form-item>
-          <div class="unit">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</div>
           <el-form-item label="默认原配件返厂:" prop="">
             <el-select v-model="ruleForm.defaultRequiresFactoryReturn" placeholder="请选择">
               <el-option label="需要" :value="true"/>
               <el-option label="不需要" :value="false"/>
             </el-select>
           </el-form-item>
+          <el-form-item label="更换工时费：" prop="replaceLabour">
+            <el-input v-model="ruleForm.replaceLabour" type="number" placeholder="请输入"/>
+          </el-form-item>
+          <el-form-item label="维修工时费：" prop="repairLabour">
+            <el-input v-model="ruleForm.repairLabour" type="number" placeholder="请输入"/>
+          </el-form-item>
         </div>
 
-        <div class="line">
-          <el-col :span="12">
-            <el-form-item label="更换工时费：" prop="replaceLabour">
-              <el-input v-model="ruleForm.replaceLabour" type="number" placeholder="请输入"/>
-            </el-form-item>
-          </el-col>
-          <el-col :span="12">
-            <el-form-item label="维修工时费：" prop="repairLabour">
-              <el-input v-model="ruleForm.repairLabour" type="number" placeholder="请输入"/>
-            </el-form-item>
-          </el-col>
-        </div>
-
-        <el-form-item label="&nbsp;&nbsp;&nbsp;备注:" prop="remarks">
+        <el-form-item label="备注:" prop="remarks">
           <el-input v-model="ruleForm.remarks" placeholder="请输入" style="width: 100%;"/>
         </el-form-item>
 
       </el-form>
     </div>
     <template #footer>
-            <span class="dialog-footer" v-if="has(p.updatePart)">
-                <el-button icon="RefreshRight" @click="resetForm(ruleFormRef)">重置</el-button>
-                <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">提交</el-button>
-            </span>
+      <span class="dialog-footer" v-if="has(p.updatePart)">
+        <el-button @click="handleClose()">取消</el-button>
+        <el-button type="primary" icon="Position" @click="submitForm(ruleFormRef)">保存</el-button>
+      </span>
+      <span class="dialog-footer" v-else>
+        <el-button @click="handleClose()">关闭</el-button>
+      </span>
     </template>
   </el-dialog>
 </template>
 <style lang="less" scoped>
 .elForm {
-  padding: 0 30px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding: 0 24px 0 12px;
 }
 
-.line {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
+.section-title {
+  margin: 4px 0 12px;
+  padding-left: 8px;
+  border-left: 3px solid #1D4ED8;
+  font-size: 14px;
+  font-weight: 600;
+  color: #0F172A;
 }
 
-.line .unit {
-  margin-bottom: 18px;
+.section-title:not(:first-child) {
+  margin-top: 8px;
 }
 
-.el-select {
-  width: 200px;
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
 }
 
+.el-select,
 .el-input {
-  width: 200px;
+  width: 100%;
 }
 </style>
