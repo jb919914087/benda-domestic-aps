@@ -1,9 +1,11 @@
 <script setup>
 import zhCn from 'element-plus/dist/locale/zh-cn.mjs'
+import ApsTopProgress from '@/components/Aps/ApsTopProgress.vue'
 </script>
 
 <template>
   <el-config-provider :locale="zhCn">
+    <ApsTopProgress/>
     <router-view></router-view>
   </el-config-provider>
 </template>

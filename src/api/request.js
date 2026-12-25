@@ -4,22 +4,25 @@ import { getToken } from "@/utils/auth";
 import {getDebugId, getTokenFromUrl, getUrlParam} from "@/utils";
 import {useAppStore} from "@/Stores/App";
 
-let loading = null
 let loadingCount = 0
 const loadingConfigs = new WeakSet()
+
+// 全局请求计数写入 Pinia（pending），由 ApsTopProgress 显示顶部进度线；
+// 不再使用 ElLoading 全屏遮罩。silentLoading 与按 config 去重的语义保持不变。
+const syncPending = () => {
+    try {
+        useAppStore().setPending(loadingCount)
+    } catch (e) {
+        // Pinia 未就绪（极早期请求）时忽略，计数仍在本模块维护
+    }
+}
 
 const startLoading = (config) => {
     if (config?.silentLoading === true) return
     if (config && loadingConfigs.has(config)) return
-    if (!loading) {
-        loading = ElLoading.service({
-            lock: true,
-            text: 'Loading',
-            background: 'rgba(0, 0, 0, 0.05)',
-        })
-    }
     if (config) loadingConfigs.add(config)
     loadingCount += 1
+    syncPending()
 }
 
 const stopLoading = (config) => {
@@ -30,10 +33,7 @@ const stopLoading = (config) => {
         return
     }
     loadingCount = Math.max(0, loadingCount - 1)
-    if (loadingCount === 0 && loading) {
-        loading.close()
-        loading = null
-    }
+    syncPending()
 }
 
 // prettier-ignore
