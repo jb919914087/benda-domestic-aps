@@ -68,6 +68,11 @@
   }
 }
 
+/* 滚动条出现/消失不引起横向位移（CLS） */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* 焦点可见：common.less 清掉了 a/div 的 outline，这里只补键盘焦点 */
 a:focus-visible,
 div:focus-visible,
@@ -83,7 +88,16 @@ span:focus-visible,
     transform var(--aps-dur-base) var(--aps-ease-out);
 }
 
+.aps-main {
+  position: relative;
+}
+
 .page-leave-active {
+  position: absolute;
+  top: var(--el-main-padding, 20px);
+  left: var(--el-main-padding, 20px);
+  right: var(--el-main-padding, 20px);
+  pointer-events: none;
   transition: opacity var(--aps-dur-leave) var(--aps-ease-in);
 }
 
