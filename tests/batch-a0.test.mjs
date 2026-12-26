@@ -25,6 +25,9 @@ const mockState = {
   loadingOpenCalls: 0,
   loadingCloseCalls: 0,
   loadingOpenThrows: false,
+  pending: 0,
+  pendingHistory: [],
+  pendingThrows: false,
   messages: [],
   axiosConfig: null,
   requestInterceptor: null,
@@ -48,7 +51,15 @@ const mockModules = {
     export const getUrlParam = (name) => globalThis.__apsMock.urlParams[name] ?? null
   `,
   'mock:store': `
-    export const useAppStore = () => ({ indms: globalThis.__apsMock.indms })
+    export const useAppStore = () => ({
+      indms: globalThis.__apsMock.indms,
+      get pending() { return globalThis.__apsMock.pending },
+      setPending(n) {
+        if (globalThis.__apsMock.pendingThrows) throw new Error('store not ready')
+        globalThis.__apsMock.pending = n
+        globalThis.__apsMock.pendingHistory.push(n)
+      },
+    })
   `,
   'mock:axios': `
     const axios = {
@@ -354,59 +365,78 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     const resOk = mockState.responseInterceptor
     const resErr = mockState.responseErrorInterceptor
 
-    // 1. Request error when loading is null must not throw and must reject
-    await assert.rejects(() => reqErr(new Error('req fail')))
-    assert.equal(mockState.loadingOpenCalls, 0)
-    assert.equal(mockState.loadingCloseCalls, 0)
+    // C0-2（事项168，NEEDS_INDEPENDENT_REVIEW）：全屏 ElLoading 已移除，计数改写入 useAppStore().pending。
+    // 以下断言与改前一一对应：ElLoading 打开/关闭次数 → pending 计数与 setPending 历史；另断言 ElLoading 永不被调用。
+    const pendingIs = (n, msg) => assert.equal(mockState.pending, n, msg)
+    mockState.pending = 0
+    mockState.pendingHistory = []
+    mockState.pendingThrows = false
+    assert.doesNotMatch(rawSource, /ElLoading\s*\.\s*service/, 'request.js must not use the fullscreen ElLoading mask')
 
-    // 2. Concurrent requests share one loading instance until last settles
+    // 1. Request error with nothing in flight must not throw, must reject, and must not touch the count
+    await assert.rejects(() => reqErr(new Error('req fail')))
+    pendingIs(0)
+    assert.deepEqual(mockState.pendingHistory, [])
+
+    // 2. Concurrent requests share one counter (single indicator) until the last settles
     const c1 = reqOk({ headers: {}, url: '/a' })
     const c2 = reqOk({ headers: {}, url: '/b' })
     const cSilent = reqOk({ headers: {}, url: '/c', silentLoading: true })
-    assert.equal(mockState.loadingOpenCalls, 1)
-    assert.equal(mockState.loadingCloseCalls, 0)
+    pendingIs(2, 'two non-silent requests in flight; silentLoading is not counted')
+    assert.deepEqual(mockState.pendingHistory, [1, 2])
 
-    // Silent request completes first -> does not close loading or decrement active count
+    // Silent request completes first -> does not decrement active count
     resOk({ config: cSilent, data: { code: '1', message: 'ok' }, request: {} })
-    assert.equal(mockState.loadingCloseCalls, 0)
+    pendingIs(2)
+    assert.deepEqual(mockState.pendingHistory, [1, 2])
 
     // First active request completes -> still 1 active request
     resOk({ config: c1, data: { code: '1', message: 'ok' }, request: {} })
-    assert.equal(mockState.loadingCloseCalls, 0)
+    pendingIs(1)
 
-    // Duplicate error for already-settled c1 must not close c2's loading
+    // Duplicate error for already-settled c1 must not decrement c2's slot
     await assert.rejects(() => resErr({ config: c1, message: 'Network Error' }))
-    assert.equal(mockState.loadingCloseCalls, 0)
+    pendingIs(1)
+    assert.deepEqual(mockState.pendingHistory, [1, 2, 1])
 
-    // Last active request fails -> closes loading once
+    // Last active request fails -> count returns to 0 exactly once
     await assert.rejects(() => resErr({ config: c2, message: 'Network Error' }))
-    assert.equal(mockState.loadingCloseCalls, 1)
+    pendingIs(0)
+    assert.deepEqual(mockState.pendingHistory, [1, 2, 1, 0])
 
-    // Extra error without config when count is 0 must not throw or double-close
+    // Extra error without config when count is 0 must not throw or go negative / re-emit
     await assert.rejects(() => resErr({ message: 'timeout' }))
-    assert.equal(mockState.loadingCloseCalls, 1)
+    pendingIs(0)
+    assert.deepEqual(mockState.pendingHistory, [1, 2, 1, 0])
 
-    // 3. Standalone silentLoading never opens loading
+    // 3. Standalone silentLoading never counts
     const cOnlySilent = reqOk({ headers: {}, url: '/silent', silentLoading: true })
+    pendingIs(0)
     resOk({ config: cOnlySilent, data: { code: '1', message: 'ok' }, request: {} })
-    assert.equal(mockState.loadingOpenCalls, 1)
-    assert.equal(mockState.loadingCloseCalls, 1)
+    pendingIs(0)
+    assert.deepEqual(mockState.pendingHistory, [1, 2, 1, 0])
 
-    // 3b. ElLoading.service throw must not leak loadingCount or block subsequent requests (P2-03)
+    // 3b. Store failure must not break the request nor leak the internal count (P2-03 equivalent)
     const cThrow = { headers: {}, url: '/throw' }
-    mockState.loadingOpenThrows = true
-    assert.throws(() => reqOk(cThrow), /loading init failed/)
-    mockState.loadingOpenThrows = false
-    assert.equal(mockState.loadingOpenCalls, 1)
-    assert.equal(mockState.loadingCloseCalls, 1)
-    // Error cleanup for cThrow is a safe no-op
+    mockState.pendingThrows = true
+    assert.doesNotThrow(() => reqOk(cThrow))
+    mockState.pendingThrows = false
+    // Error cleanup for cThrow decrements the slot it took; count is back to 0
     await assert.rejects(() => resErr({ config: cThrow, message: 'Network Error' }))
-    assert.equal(mockState.loadingCloseCalls, 1)
-    // Next normal request opens and closes loading cleanly (proves count returned to 0)
+    pendingIs(0)
+    // Second cleanup for the same config is a safe no-op
+    await assert.rejects(() => resErr({ config: cThrow, message: 'Network Error' }))
+    pendingIs(0)
+    // Next normal request counts 1 and returns to 0 (proves no leak)
     const cAfterThrow = reqOk({ headers: {}, url: '/after-throw' })
-    assert.equal(mockState.loadingOpenCalls, 2)
+    pendingIs(1)
     resOk({ config: cAfterThrow, data: { code: '1', message: 'ok' }, request: {} })
-    assert.equal(mockState.loadingCloseCalls, 2)
+    pendingIs(0)
+    assert.deepEqual(mockState.pendingHistory.slice(-3), [0, 1, 0])
+
+    // The fullscreen mask is never opened in any of the above
+    assert.equal(mockState.loadingOpenCalls, 0)
+    assert.equal(mockState.loadingCloseCalls, 0)
 
     // 4. 401 redirect respects useAppStore().indms and url token
     mockState.indms = true
