@@ -98,16 +98,22 @@ export default {
     // 分类数据：与原先一致在组件创建 100ms 后请求一次；改为可等待、可重试，失败时明示（事项168 整改 F3）
     const catState = ref('loading') // loading | ok | error
     let catPromise = null
+    let catLoadSeq = 0
     const loadCategories = () => {
+      const ls = ++catLoadSeq
       catState.value = 'loading'
       catPromise = pageQueryPartCategory({curPage: 0, pageSize: 100000}, {apsNoShield: true}).then((res) => {
+        if (ls !== catLoadSeq) return catPromise // 被更新的一次加载取代，以最新一次为准
         partCategorys.value = res.data.list
+        // QA0930 P2-1：重载时先清空旧映射，已下线的分类不残留
+        for (const k of Object.keys(partCategoryMap)) delete partCategoryMap[k]
         for (const o of partCategorys.value) {
           partCategoryMap[o.id] = o
         }
         catState.value = 'ok'
         return true
       }).catch(() => {
+        if (ls !== catLoadSeq) return catPromise
         catState.value = 'error'
         return false
       })
@@ -118,7 +124,13 @@ export default {
 
     const mcSeriesModelTypes = ref([])
     const changeCategoryId = (categoryId) => {
-      if (!partCategoryMap[categoryId]) return
+      if (!partCategoryMap[categoryId]) {
+        // QA0930 P1-3：清空分类（或分类不可用）时，车款选项与已选车款一并清空，不残留上一分类的车款
+        mcSeriesModelTypes.value = []
+        ruleForm.value.mcSeriesModelTypeIds = []
+        triggerRef(mcSeriesModelTypes)
+        return
+      }
       mcSeriesModelTypes.value = partCategoryMap[categoryId].mcSeriesModel.subList
       // 切换分类时默认选中该分类对应车型下所有车款
       ruleForm.value.mcSeriesModelTypeIds = mcSeriesModelTypes.value.map(t => t.id)
@@ -135,20 +147,39 @@ export default {
       triggerRef(mcSeriesModelTypes)
       return 'ok'
     }
-    const cascadeError = ref('')
+    // 编辑记录的级联状态：none（无分类）| loading | ok | error | missing
+    const cascadeState = ref('none')
+    const retrying = ref(false)
     const applyCascade = async (s) => {
       const id = ruleForm.value && ruleForm.value.categoryId
-      if (!id) return
+      if (!id) {
+        cascadeState.value = 'none'
+        return
+      }
+      cascadeState.value = 'loading'
       const r = await changeCategoryId2(id, s)
       if (r === 'stale') return
-      cascadeError.value = r === 'error' ? '分类与车款数据加载失败，所属车款暂无可选项' : (r === 'missing' ? '未找到该配件所属分类的车款数据' : '')
+      cascadeState.value = r
     }
+    // QA0930 P0-2/P0-3：分类数据加载失败、分类缺失、重试在途时禁止保存（避免提交空的或上一条记录的所属车款），并提示可重试。
+    // 字段规则与业务校验不变；只是在这些状态下不发出保存请求。
+    const saveBlock = computed(() => {
+      if (retrying.value) return '正在重新加载分类与车款数据，完成后才能保存'
+      if (catState.value === 'error' || cascadeState.value === 'error') return '分类与车款数据加载失败：为避免提交错误的所属车款，暂不能保存，请点“重试”'
+      if (cascadeState.value === 'missing') return '未找到该配件所属分类的车款数据：为避免提交错误的所属车款，暂不能保存，可点“重试”重新加载'
+      return ''
+    })
     const retryCascade = async () => {
+      if (retrying.value) return
       const s = ctx.seq
-      cascadeError.value = ''
-      await loadCategories()
-      if (s !== ctx.seq) return
-      await applyCascade(s)
+      retrying.value = true
+      try {
+        await loadCategories()
+        if (s !== ctx.seq) return
+        await applyCascade(s)
+      } finally {
+        retrying.value = false
+      }
     }
 
 
@@ -188,15 +219,15 @@ export default {
       ready.value = false
       ownSaving.value = false
       saveError.value = ''
-      cascadeError.value = ''
+      cascadeState.value = 'none'
       snapshot.value = ''
       mode.value = data && data.id > 0 ? 'edit' : 'create'
       nextTick(async () => {
         if (s !== ctx.seq) return
         resetForm(ruleFormRef.value)
         ruleForm.value = data
-        // 新建（无分类）不沿用上一次编辑的车款可选项
-        if (!data.categoryId) mcSeriesModelTypes.value = []
+        // QA0930 P0-2：任何记录打开时都先清空车款可选项，只用本记录分类加载到的结果，不沿用上一条记录
+        mcSeriesModelTypes.value = []
         setImageList(mainImageList, data.mainImageList)
         setImageList(detailImageList, data.detailImageList)
         if (data.categoryId) await applyCascade(s)
@@ -227,6 +258,10 @@ export default {
     // 同一配件（id）的保存/删除/状态切换共享操作锁（useOpLock）：校验前即加锁，所有分支在 finally 释放。
     const submitForm = async (formEl) => {
       if (!formEl || ownSaving.value || !ready.value) return
+      if (saveBlock.value) {
+        saveError.value = saveBlock.value
+        return
+      }
       const s = ctx.seq
       const key = lockKey.value
       if (!tryLock(key, 'save')) {
@@ -303,6 +338,8 @@ export default {
       resetForm(ruleFormRef.value)
       ready.value = false
       snapshot.value = ''
+      mcSeriesModelTypes.value = []
+      cascadeState.value = 'none'
       emit('closed')
     }
 
@@ -344,7 +381,7 @@ export default {
       submitForm,
       resetForm,
       rules,
-      mode, ready, saving, saveError, dirty, narrow, busyOther, busyNote, cascadeError, retryCascade, catState,
+      mode, ready, saving, saveError, dirty, narrow, busyOther, busyNote, saveBlock, retrying, retryCascade, catState,
       onDrawerModel, onCancel, onClosed, goSection, sections
     }
   },
@@ -373,9 +410,9 @@ export default {
 
         <div class="section-title" data-sec="base">基本信息</div>
         <div class="aps-op-note" v-if="busyNote" role="status">{{ busyNote }}</div>
-        <div class="aps-cascade-error" v-if="cascadeError" role="alert">
-          <span>{{ cascadeError }}</span>
-          <button type="button" class="aps-inline-retry" :disabled="catState === 'loading'" @click="retryCascade">重试</button>
+        <div class="aps-cascade-error" v-if="saveBlock" role="alert">
+          <span>{{ saveBlock }}</span>
+          <button type="button" class="aps-inline-retry" v-if="!retrying" @click="retryCascade">重试</button>
         </div>
         <div class="grid">
           <el-form-item label="分类:" prop="categoryId">
@@ -513,7 +550,7 @@ export default {
           <button type="button" class="aps-inline-retry" @click="submitForm(ruleFormRef)">重试</button>
         </span>
         <el-button @click="onCancel()">取消</el-button>
-        <el-button type="primary" icon="Position" :loading="saving" :disabled="!ready || busyOther"
+        <el-button type="primary" icon="Position" :loading="saving" :disabled="!ready || busyOther || !!saveBlock"
                    @click="submitForm(ruleFormRef)">保存
         </el-button>
       </template>
