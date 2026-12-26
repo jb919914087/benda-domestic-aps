@@ -1,0 +1,92 @@
+// 事项168 C0：request.js 的 silentErrorToast 选项只抑制通用错误 toast，不改变拒绝行为与 401 处理；并接入防重复提交适配器
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import module from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = process.env.APS_TEST_ROOT || path.resolve(__dirname, '..')
+
+const S = (globalThis.__apsSilentMock = { messages: [], adapterSet: null, indms: true, urlParams: {} })
+const mocks = {
+  'mock:auth': 'export const getToken = () => null',
+  'mock:utils': `export const getDebugId = () => null
+    export const getTokenFromUrl = () => null
+    export const getUrlParam = (n) => globalThis.__apsSilentMock.urlParams[n] ?? null`,
+  'mock:store': `export const useAppStore = () => ({ indms: globalThis.__apsSilentMock.indms, setPending() {} })`,
+  'mock:axios': `
+    const base = (cfg) => Promise.resolve({ data: '', config: cfg })
+    const axios = {
+      defaults: { headers: {}, adapter: ['xhr'] },
+      getAdapter: () => base,
+      create() {
+        const inst = { defaults: { adapter: undefined }, interceptors: {
+          request: { use(ok, err) { globalThis.__apsSilentMock.reqOk = ok } },
+          response: { use(ok, err) { globalThis.__apsSilentMock.resOk = ok; globalThis.__apsSilentMock.resErr = err } } } }
+        globalThis.__apsSilentMock.instance = inst
+        return inst
+      }
+    }
+    export default axios`,
+}
+module.registerHooks({
+  resolve(spec, ctx, next) {
+    if (spec === '@/utils/auth') return { url: 'mock:auth', shortCircuit: true }
+    if (spec === '@/utils') return { url: 'mock:utils', shortCircuit: true }
+    if (spec === '@/Stores/App') return { url: 'mock:store', shortCircuit: true }
+    if (spec === 'axios') return { url: 'mock:axios', shortCircuit: true }
+    return next(spec, ctx)
+  },
+  load(url, ctx, next) {
+    if (url.startsWith('mock:')) return { format: 'module', source: mocks[url], shortCircuit: true }
+    if (url.includes('/src/api/request.js')) {
+      const source = fs.readFileSync(fileURLToPath(url), 'utf8').replace('import.meta.env.VITE_APP_BASE_API', '"/test-api"')
+      return { format: 'module', source, shortCircuit: true }
+    }
+    return next(url, ctx)
+  },
+})
+
+globalThis.ElMessage = Object.assign((o) => { S.messages.push(o) }, { error: (m) => { S.messages.push({ type: 'error', message: m }) } })
+
+await import(pathToFileURL(path.join(ROOT, 'src/api/request.js')).href + '?t=' + Date.now())
+
+test('request.js installs the in-flight dedupe adapter on the service instance', () => {
+  assert.equal(typeof S.instance.defaults.adapter, 'function')
+  assert.ok(S.instance.defaults.adapter.inflight instanceof Map)
+})
+
+test('business error (code !== 1): toast by default, suppressed only with silentErrorToast; always rejects', async () => {
+  S.messages = []
+  const c = S.reqOk({ headers: {}, url: '/a' })
+  await assert.rejects(() => S.resOk({ config: c, data: { code: '0', message: '保存失败：配件编号已存在' }, request: {} }), /配件编号已存在/)
+  assert.equal(S.messages.length, 1)
+
+  S.messages = []
+  const cs = S.reqOk({ headers: {}, url: '/a', silentErrorToast: true })
+  await assert.rejects(() => S.resOk({ config: cs, data: { code: '0', message: '保存失败：配件编号已存在' }, request: {} }), /配件编号已存在/)
+  assert.equal(S.messages.length, 0)
+})
+
+test('network error: toast by default, suppressed with silentErrorToast; translated text exposed as apsMessage', async () => {
+  S.messages = []
+  const c = S.reqOk({ headers: {}, url: '/n' })
+  const e1 = await S.resErr({ config: c, message: 'Network Error' }).catch(e => e)
+  assert.equal(S.messages.length, 1)
+  assert.equal(e1.apsMessage, '后端接口连接异常')
+
+  S.messages = []
+  const cs = S.reqOk({ headers: {}, url: '/n', silentErrorToast: true })
+  const e2 = await S.resErr({ config: cs, message: 'Network Error' }).catch(e => e)
+  assert.equal(S.messages.length, 0)
+  assert.equal(e2.apsMessage, '后端接口连接异常')
+})
+
+test('401 handling is unchanged by silentErrorToast (still shows message, still rejects)', async () => {
+  S.messages = []
+  const c = S.reqOk({ headers: {}, url: '/401', silentErrorToast: true })
+  await assert.rejects(() => S.resOk({ config: c, data: { code: '401', message: 'expired' }, request: {} }))
+  assert.equal(S.messages.length, 1)
+})

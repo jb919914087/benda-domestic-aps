@@ -3,6 +3,7 @@ import axios from "axios";
 import { getToken } from "@/utils/auth";
 import {getDebugId, getTokenFromUrl, getUrlParam} from "@/utils";
 import {useAppStore} from "@/Stores/App";
+import {createDedupeAdapter} from "./inflight.js";
 
 let loadingCount = 0
 const loadingConfigs = new WeakSet()
@@ -46,6 +47,11 @@ export const service = axios.create({
     timeout: 1000 * 60 * 10,
 });
 
+// 去掉全屏遮罩后，合并连点产生的“相同且在途”的写请求，防止重复提交（见 api/inflight.js）
+if (typeof axios.getAdapter === 'function' && service.defaults) {
+    service.defaults.adapter = createDedupeAdapter(axios.getAdapter(service.defaults.adapter || axios.defaults.adapter))
+}
+
 // request拦截器
 service.interceptors.request.use(
     (config) => {
@@ -87,10 +93,13 @@ service.interceptors.response.use((res) => {
             // prettier-ignore
             return Promise.reject("权限不足，或者会话已过期，请重新登录。");
         } else if (code !== '1') {
-            ElMessage({
-                message: msg,
-                type: "error"
-            });
+            // silentErrorToast：调用方自己就地展示失败（行内/抽屉内），避免同一错误弹两次 toast
+            if (res.config?.silentErrorToast !== true) {
+                ElMessage({
+                    message: msg,
+                    type: "error"
+                });
+            }
             return Promise.reject(new Error(msg));
         } else {
             return res.data;
@@ -107,11 +116,14 @@ service.interceptors.response.use((res) => {
         } else if (message.includes("Request failed with status code")) {
             message = "系统接口" + message.substr(message.length - 3) + "异常";
         }
-        ElMessage({
-            message: message,
-            type: "error",
-            duration: 5 * 1000
-        });
+        if (error?.config?.silentErrorToast !== true) {
+            ElMessage({
+                message: message,
+                type: "error",
+                duration: 5 * 1000
+            });
+        }
+        if (error && typeof error === 'object') error.apsMessage = message
         return Promise.reject(error);
     }
 )
