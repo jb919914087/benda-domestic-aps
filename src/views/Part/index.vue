@@ -190,6 +190,8 @@ const retryList = () => {
 // 返回 true=已采用本次结果；false=失败（已显示提示）；null=被更新的查询取代
 const getList = async () => {
   const nextChips = refreshAppliedFilters(true)
+  // 首次加载还没有任何结果可“保留”，chips 立即显示（与骨架同时就位，避免数据到位时 chips 行插入造成布局偏移）
+  if (firstLoad.value) appliedFilters.value = nextChips
   const params = {
     ...searchForm,
     order: "created_time desc",
