@@ -36,6 +36,9 @@ const mockState = {
   requestErrorInterceptor: null,
   responseInterceptor: null,
   responseErrorInterceptor: null,
+  // R-1226-25：受控适配器登记的 deferred（config -> {resolve, reject, settled}）
+  deferred: new Map(),
+  instance: null,
 }
 
 const mockModules = {
@@ -71,9 +74,12 @@ const mockModules = {
   'mock:axios': `
     const axios = {
       defaults: { headers: {} },
+      // R-1226-25：受控适配器 harness，测试决定服务器何时、以什么结果返回
+      getAdapter: () => (cfg) => new Promise((resolve, reject) => { globalThis.__apsMock.deferred.set(cfg, { resolve, reject, settled: false }) }),
       create(cfg) {
         globalThis.__apsMock.axiosConfig = cfg
-        return {
+        const inst = {
+          defaults: {},
           interceptors: {
             request: {
               use(ok, err) {
@@ -89,6 +95,8 @@ const mockModules = {
             }
           }
         }
+        globalThis.__apsMock.instance = inst
+        return inst
       }
     }
     export default axios
@@ -372,6 +380,19 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     const resOk = mockState.responseInterceptor
     const resErr = mockState.responseErrorInterceptor
 
+    // R-1226-25（Dot R-1226-26 批准，NEEDS_INDEPENDENT_REVIEW）：计数入口移到适配器（真实派发边界）。
+    // 经真实派发 harness（请求拦截器→适配器→响应拦截器），只换调用方式与 await，断言期望与原用例一致。
+    mockState.deferred.clear()
+    const adapter = mockState.instance.defaults.adapter
+    const flush = async () => { await Promise.resolve(); await Promise.resolve() } // 只用微任务（M3）
+    const settle = (cfg, how, value) => {
+      const d = cfg && mockState.deferred.get(cfg)
+      if (d && !d.settled) { d.settled = true; d[how](value) }
+    }
+    const dispatch = (c) => { const cfg = reqOk(c); adapter(cfg).catch(() => {}); return cfg }
+    const serverOk = async (res) => { settle(res.config, 'resolve', res); await flush(); return resOk(res) }
+    const serverErr = async (err) => { const cfg = err && (err.config || (err.response && err.response.config)); settle(cfg, 'reject', err); await flush(); return resErr(err) } // M2
+
     // C0-2（事项168，NEEDS_INDEPENDENT_REVIEW）：全屏 ElLoading 已移除，计数改写入 useAppStore().pending。
     // 以下断言与改前一一对应：ElLoading 打开/关闭次数 → pending 计数与 setPending 历史；另断言 ElLoading 永不被调用。
     const pendingIs = (n, msg) => assert.equal(mockState.pending, n, msg)
@@ -388,28 +409,28 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     assert.deepEqual(mockState.pendingHistory, [])
 
     // 2. Concurrent requests share one counter (single indicator) until the last settles
-    const c1 = reqOk({ headers: {}, url: '/a' })
-    const c2 = reqOk({ headers: {}, url: '/b' })
-    const cSilent = reqOk({ headers: {}, url: '/c', silentLoading: true })
+    const c1 = dispatch({ headers: {}, url: '/a' })
+    const c2 = dispatch({ headers: {}, url: '/b' })
+    const cSilent = dispatch({ headers: {}, url: '/c', silentLoading: true })
     pendingIs(2, 'two non-silent requests in flight; silentLoading is not counted')
     assert.deepEqual(mockState.pendingHistory, [1, 2])
 
     // Silent request completes first -> does not decrement active count
-    resOk({ config: cSilent, data: { code: '1', message: 'ok' }, request: {} })
+    await serverOk({ config: cSilent, data: { code: '1', message: 'ok' }, request: {} })
     pendingIs(2)
     assert.deepEqual(mockState.pendingHistory, [1, 2])
 
     // First active request completes -> still 1 active request
-    resOk({ config: c1, data: { code: '1', message: 'ok' }, request: {} })
+    await serverOk({ config: c1, data: { code: '1', message: 'ok' }, request: {} })
     pendingIs(1)
 
     // Duplicate error for already-settled c1 must not decrement c2's slot
-    await assert.rejects(() => resErr({ config: c1, message: 'Network Error' }))
+    await assert.rejects(() => serverErr({ config: c1, message: 'Network Error' }))
     pendingIs(1)
     assert.deepEqual(mockState.pendingHistory, [1, 2, 1])
 
     // Last active request fails -> count returns to 0 exactly once
-    await assert.rejects(() => resErr({ config: c2, message: 'Network Error' }))
+    await assert.rejects(() => serverErr({ config: c2, message: 'Network Error' }))
     pendingIs(0)
     assert.deepEqual(mockState.pendingHistory, [1, 2, 1, 0])
 
@@ -419,27 +440,27 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     assert.deepEqual(mockState.pendingHistory, [1, 2, 1, 0])
 
     // 3. Standalone silentLoading never counts
-    const cOnlySilent = reqOk({ headers: {}, url: '/silent', silentLoading: true })
+    const cOnlySilent = dispatch({ headers: {}, url: '/silent', silentLoading: true })
     pendingIs(0)
-    resOk({ config: cOnlySilent, data: { code: '1', message: 'ok' }, request: {} })
+    await serverOk({ config: cOnlySilent, data: { code: '1', message: 'ok' }, request: {} })
     pendingIs(0)
     assert.deepEqual(mockState.pendingHistory, [1, 2, 1, 0])
 
     // 3b. Store failure must not break the request nor leak the internal count (P2-03 equivalent)
     const cThrow = { headers: {}, url: '/throw' }
     mockState.pendingThrows = true
-    assert.doesNotThrow(() => reqOk(cThrow))
+    assert.doesNotThrow(() => dispatch(cThrow))
     mockState.pendingThrows = false
     // Error cleanup for cThrow decrements the slot it took; count is back to 0
-    await assert.rejects(() => resErr({ config: cThrow, message: 'Network Error' }))
+    await assert.rejects(() => serverErr({ config: cThrow, message: 'Network Error' }))
     pendingIs(0)
     // Second cleanup for the same config is a safe no-op
-    await assert.rejects(() => resErr({ config: cThrow, message: 'Network Error' }))
+    await assert.rejects(() => serverErr({ config: cThrow, message: 'Network Error' }))
     pendingIs(0)
     // Next normal request counts 1 and returns to 0 (proves no leak)
-    const cAfterThrow = reqOk({ headers: {}, url: '/after-throw' })
+    const cAfterThrow = dispatch({ headers: {}, url: '/after-throw' })
     pendingIs(1)
-    resOk({ config: cAfterThrow, data: { code: '1', message: 'ok' }, request: {} })
+    await serverOk({ config: cAfterThrow, data: { code: '1', message: 'ok' }, request: {} })
     pendingIs(0)
     assert.deepEqual(mockState.pendingHistory.slice(-3), [0, 1, 0])
     // 审核 a3d656a P2-1：校验完整轨迹，能发现第二次 resErr(cThrow) 误写 setPending(0)（slice(-3) 发现不了）
@@ -455,20 +476,20 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     // 4. 401 redirect respects useAppStore().indms and url token
     mockState.indms = true
     hrefValue = 'https://aps.example.com/#/part'
-    const c401Indms = reqOk({ headers: {}, url: '/401-indms' })
-    await assert.rejects(() => resOk({ config: c401Indms, data: { code: '401', message: 'expired' }, request: {} }))
+    const c401Indms = dispatch({ headers: {}, url: '/401-indms' })
+    await assert.rejects(() => serverOk({ config: c401Indms, data: { code: '401', message: 'expired' }, request: {} }))
     assert.equal(hrefValue, 'https://aps.example.com/#/part')
 
     mockState.indms = false
     mockState.urlParams = { token: 'dms-tok' }
-    const c401Tok = reqOk({ headers: {}, url: '/401-tok' })
-    await assert.rejects(() => resOk({ config: c401Tok, data: { code: '401', message: 'expired' }, request: {} }))
+    const c401Tok = dispatch({ headers: {}, url: '/401-tok' })
+    await assert.rejects(() => serverOk({ config: c401Tok, data: { code: '401', message: 'expired' }, request: {} }))
     assert.equal(hrefValue, 'https://aps.example.com/#/part')
 
     mockState.indms = false
     mockState.urlParams = {}
-    const c401Normal = reqOk({ headers: {}, url: '/401-normal' })
-    await assert.rejects(() => resOk({ config: c401Normal, data: { code: '401', message: 'expired' }, request: {} }))
+    const c401Normal = dispatch({ headers: {}, url: '/401-normal' })
+    await assert.rejects(() => serverOk({ config: c401Normal, data: { code: '401', message: 'expired' }, request: {} }))
     assert.equal(hrefValue, 'https://aps.example.com/#/login')
     // 审核 a3d656a P2-2：401 路径同样归零
     pendingIs(0)

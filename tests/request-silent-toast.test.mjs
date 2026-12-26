@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = process.env.APS_TEST_ROOT || path.resolve(__dirname, '..')
 
-const S = (globalThis.__apsSilentMock = { messages: [], adapterSet: null, indms: true, urlParams: {} })
+const S = (globalThis.__apsSilentMock = { messages: [], adapterSet: null, indms: true, urlParams: {}, deferredOf: new Map() })
 const mocks = {
   'mock:auth': 'export const getToken = () => null',
   'mock:utils': `export const getDebugId = () => null
@@ -18,7 +18,8 @@ const mocks = {
   // 审核 a3d656a P2-2：补 setShieldPending，避免 request.js 的 syncShield 抛 TypeError 后被吞掉
   'mock:store': `export const useAppStore = () => ({ indms: globalThis.__apsSilentMock.indms, setPending() {}, setShieldPending(n) { globalThis.__apsSilentMock.shield = n } })`,
   'mock:axios': `
-    const base = (cfg) => Promise.resolve({ data: '', config: cfg })
+    // R-1226-25：受控适配器（S3），测试决定何时返回，能证明 401 用例确实入过槽
+    const base = (cfg) => new Promise((resolve, reject) => { globalThis.__apsSilentMock.deferredOf.set(cfg, { resolve, reject, settled: false }) })
     const axios = {
       defaults: { headers: {}, adapter: ['xhr'] },
       getAdapter: () => base,
@@ -54,12 +55,21 @@ globalThis.ElMessage = Object.assign((o) => { S.messages.push(o) }, { error: (m)
 
 await import(pathToFileURL(path.join(ROOT, 'src/api/request.js')).href + '?t=' + Date.now())
 
+// R-1226-25：真实派发 harness（请求拦截器→适配器→响应拦截器）；flushThen 只用微任务（M3）
+const flushThen = async (fn) => { await Promise.resolve(); await Promise.resolve(); return fn() }
+const dispatch = (config) => { const cfg = S.reqOk(config); S.instance.defaults.adapter(cfg).catch(() => {}); return cfg }
+const serverOk = (res) => {
+  const d = S.deferredOf.get(res.config); if (d && !d.settled) { d.settled = true; d.resolve({ ...res }) }
+  return flushThen(() => S.resOk(res))
+}
+
 test('request.js installs the in-flight dedupe adapter on the service instance', () => {
   assert.equal(typeof S.instance.defaults.adapter, 'function')
   assert.ok(S.instance.defaults.adapter.inflight instanceof Map)
 })
 
 test('business error (code !== 1): toast by default, suppressed only with silentErrorToast; always rejects', async () => {
+  // 只断言 toast 与 apsMessage：直接调用拦截器，不经适配器（config 没有 adapter 键，拦截器不会误调 getAdapter，M1）
   S.messages = []
   const c = S.reqOk({ headers: {}, url: '/a' })
   await assert.rejects(() => S.resOk({ config: c, data: { code: '0', message: '保存失败：配件编号已存在' }, request: {} }), /配件编号已存在/)
@@ -72,6 +82,7 @@ test('business error (code !== 1): toast by default, suppressed only with silent
 })
 
 test('network error: toast by default, suppressed with silentErrorToast; translated text exposed as apsMessage', async () => {
+  // 同上：只断言 toast 与 apsMessage，直接调用拦截器
   S.messages = []
   const c = S.reqOk({ headers: {}, url: '/n' })
   const e1 = await S.resErr({ config: c, message: 'Network Error' }).catch(e => e)
@@ -87,8 +98,10 @@ test('network error: toast by default, suppressed with silentErrorToast; transla
 
 test('401 handling is unchanged by silentErrorToast (still shows message, still rejects)', async () => {
   S.messages = []
-  const c = S.reqOk({ headers: {}, url: '/401', silentErrorToast: true })
-  await assert.rejects(() => S.resOk({ config: c, data: { code: '401', message: 'expired' }, request: {} }))
+  // R-1226-25：经真实派发 harness，断言期望与原用例一致；结算前加一拍 shield 1（S3，证明确实入过槽）
+  const c = dispatch({ headers: {}, url: '/401', silentErrorToast: true })
+  assert.equal(S.shield, 1, 'request took a page-lock slot at dispatch')
+  await assert.rejects(() => serverOk({ config: c, data: { code: '401', message: 'expired' }, request: {} }))
   assert.equal(S.messages.length, 1)
   assert.equal(S.shield, 0, 'page lock released after the 401 path')
 })

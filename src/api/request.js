@@ -10,20 +10,21 @@ import {createDedupeAdapter} from "./inflight.js";
 // 它们自己用按钮禁用与操作锁（useOpLock）防连点。
 //
 // R-1226-13 / R-1226-14 / R-1226-19：计数按“每次 attempt 的独立身份”真实结算，不做全局盲减、不做强制结算。
-// - 请求拦截器为每次发出（attempt）创建一个独立身份对象，以不可枚举属性挂在 config 上（不参与 mergeConfig / 序列化）；
-//   同一个 config 被复用或重试时，每次进入拦截器都是新的 attempt。
-// - 适配器边界（apsAdapter）在派发时捕获当次 attempt，并在真实的 resolve / reject（含 abort、axios timeout）之后结算这一个 attempt；
-//   旧 attempt 晚到的响应只会结算它自己，不会结算新 attempt。
-// - 没有到达适配器的 attempt（请求在派发前就失败，例如被拦截器或取消信号提前中止）由响应错误拦截器按 config 上当前 attempt 兜底结算；
-//   已派发的 attempt 只认适配器的结算，拦截器的重复/错位调用一律忽略。
-// - 拿不到 config 的异常无法归属：不扣减任何计数。
+// R-1226-25（R3-P1-1）：入槽只发生在真实派发边界——axios dispatchRequest 调用适配器的那一刻。
+// - 拦截器不参与计数。getToken / getTokenFromUrl / getDebugId、预取消（CancelToken / AbortSignal）、transformRequest
+//   （BigInt、toJSON、自定义转换）、非法 adapter 名都在调用适配器之前失败：请求没有发出，也就不入槽、不会遗留槽位。
+// - 适配器（apsAdapter）每次被调用都新建一个 attempt（同一个 config 被复用或重试，每次都是新身份），
+//   并在真实的 resolve / reject（含 abort、axios timeout、网络错误、HTTP 非 2xx）或同步抛错之后结算这一个 attempt。
+// - 拿不到 config 的异常无法归属：不扣减任何计数（拦截器本就不计数）。
 // - 看门狗只做诊断：超过该请求 timeout + 10s（timeout 为 0 时按 10 分钟 + 10s）仍未结算，标记为“长时间未返回”并通知界面，
-//   不结算、不清除在途请求、不重试；真实结算后清除标记。
+//   不结算、不清除在途请求、不重试；真实结算后清除标记。只统计参与整页锁屏的 attempt（R3-P2-3）。
+// - 请求拦截器必须保持同步（不得改成 async 或在里面 await），否则入槽之前会插入异步等待，锁屏会晚于用户的下一次操作。
 // loadingCount / shieldCount 始终由在途 attempt 重新计算，只有数值变化时才写 store。
 const STUCK_EXTRA_MS = 10000
 const DEFAULT_TIMEOUT_MS = 1000 * 60 * 10
-const ATTEMPT = '__apsAttempt'
 const inflightAttempts = new Set()
+// 已包装的适配器（apsAdapter 与延迟解析包装），模块私有，不在函数上挂公开属性（S1）
+const wrappedAdapters = new WeakSet()
 let loadingCount = 0
 let shieldCount = 0
 let stuckCount = 0
@@ -55,7 +56,7 @@ const recount = () => {
     let stuck = 0
     for (const at of inflightAttempts) {
         if (at.shield) shields += 1
-        if (at.stuck) stuck += 1
+        if (at.shield && at.stuck) stuck += 1
     }
     const nextLoading = inflightAttempts.size
     if (nextLoading !== loadingCount) {
@@ -80,20 +81,9 @@ const settleAttempt = (at) => {
     recount()
 }
 
-// 拦截器路径的兜底结算：只处理尚未派发到适配器的 attempt
-const stopLoading = (config) => {
-    if (!config || typeof config !== 'object') return
-    const at = config[ATTEMPT]
-    if (!at || at.dispatched) return
-    settleAttempt(at)
-}
-
-const startLoading = (config) => {
-    if (!config || typeof config !== 'object') return
-    if (config.silentLoading === true) return
-    const cur = config[ATTEMPT]
-    if (cur && !cur.settled && !cur.dispatched) return // 同一次 attempt 重复进入拦截器不重复计数
-    const at = {shield: config.apsNoShield !== true, dispatched: false, settled: false, stuck: false, timer: null}
+// 只由适配器调用：每次派发新建一个 attempt 并入槽
+const enterAttempt = (config) => {
+    const at = {shield: config.apsNoShield !== true, settled: false, stuck: false, timer: null}
     const timeout = Number(config.timeout)
     const ms = (timeout > 0 ? timeout : DEFAULT_TIMEOUT_MS) + STUCK_EXTRA_MS
     at.timer = setTimeout(() => {
@@ -101,6 +91,7 @@ const startLoading = (config) => {
         if (at.settled) return
         at.stuck = true
         recount()
+        if (!at.shield) return // 不锁屏的请求没有“page lock”可言，也不触发提示（R3-P2-3）
         try {
             console.warn('[aps] request has not settled after ' + ms + 'ms; page lock kept', config.url)
         } catch (e) {
@@ -108,16 +99,16 @@ const startLoading = (config) => {
         }
     }, ms)
     if (at.timer && typeof at.timer.unref === 'function') at.timer.unref()
-    Object.defineProperty(config, ATTEMPT, {value: at, enumerable: false, configurable: true, writable: true})
     inflightAttempts.add(at)
     recount()
+    return at
 }
 
-// 适配器边界：按派发当次的 attempt 在真实结果之后结算
+// 适配器边界：派发时入槽，在真实结果（含同步抛错）之后结算这一次 attempt
 const wrapAdapter = (base) => {
     const apsAdapter = (config) => {
-        const at = config && typeof config === 'object' ? config[ATTEMPT] : null
-        if (at && !at.settled) at.dispatched = true
+        if (config && config.silentLoading === true) return base(config) // silentLoading 不计数（原语义）
+        const at = enterAttempt(config && typeof config === 'object' ? config : {})
         let p
         try {
             p = base(config)
@@ -134,10 +125,23 @@ const wrapAdapter = (base) => {
         })
     }
     if (base && base.inflight) apsAdapter.inflight = base.inflight
+    wrappedAdapters.add(apsAdapter)
     return apsAdapter
 }
-// 从错误对象里找出它所属的请求（AxiosError 带 config；部分错误只在 response 上带）
-const configOf = (error) => (error && typeof error === 'object' ? (error.config || (error.response && error.response.config) || null) : null)
+
+// 调用方自带 config.adapter（函数 / 名称 / 名称数组）：换成延迟解析的包装（M1）。
+// 解析放在 dispatchRequest 真正调用适配器的那一刻，与 axios dispatchRequest 的 getAdapter 一致，
+// 所以 axios 的报错先后不变：预取消、transformRequest 先报，非法名称随后在这里报出，且此时尚未入槽。
+// 自带 adapter 只经过 wrapAdapter 计数，不经过 createDedupeAdapter（与原来一致；目前全仓没有自带 adapter）。
+const lazyWrap = (orig) => {
+    const lazy = (cfg) => {
+        const base = typeof orig === 'function' ? orig : axios.getAdapter(orig)
+        // 数组里含已包装的适配器（如 [service.defaults.adapter]）时不重复包装、不重复入槽
+        return (wrappedAdapters.has(base) ? base : wrapAdapter(base))(cfg)
+    }
+    wrappedAdapters.add(lazy)
+    return lazy
+}
 
 // prettier-ignore
 axios.defaults.headers["Content-Type"] = "application/json;charset=utf-8";
@@ -162,14 +166,26 @@ service.interceptors.request.use(
         const debugId = getDebugId(config);
         if(debugId && debugId > 0) config.headers['DebugId'] = debugId
 
-        startLoading(config)
+        // R-1226-25：拦截器不计数，入槽只在适配器调用时发生。本拦截器必须保持同步（见文件头）。
+        // M1：调用方自带 config.adapter 时显式分流，保证任何形态都在派发边界计数，且不改变 axios 的报错先后。
+        if (config && 'adapter' in config) {
+            const orig = config.adapter
+            if (orig === undefined) {
+                // 不处理：真实链路上 mergeConfig 已填为 service.defaults.adapter
+            } else if (!orig) {
+                // null / false / ''：改走 service 默认适配器链（计数 + dedupe optIn），不回退到 axios 全局默认适配器形成计数旁路
+                if (service.defaults && service.defaults.adapter) config.adapter = service.defaults.adapter
+            } else if (!wrappedAdapters.has(orig)) {
+                // 函数、名称字符串、名称数组：延迟到派发时解析与入槽
+                config.adapter = lazyWrap(orig)
+            }
+        }
         if (getToken()) config.headers["token"] = getToken(); // 让每个请求携带自定义token
         if (getTokenFromUrl()) config.headers["token"] = getTokenFromUrl(); // 让每个请求携带自定义token
 
         return config;
     },
     (error) => {
-        stopLoading(configOf(error))
         console.log(error);
         return Promise.reject(error);
     }
@@ -181,7 +197,6 @@ service.interceptors.response.use((res) => {
         // 未设置状态码则默认成功状态
         const code = res.data.code || 200;
         const msg = res.data.message
-        stopLoading(res.config)
         // 获取错误信息
         // prettier-ignore
         if (res.request.responseType === "blob" || res.request.responseType === "arraybuffer") {
@@ -210,7 +225,6 @@ service.interceptors.response.use((res) => {
     },
     error => {
         console.log("err", error);
-        stopLoading(configOf(error))
         let { message } = error;
         if (message == "Network Error") {
             message = "后端接口连接异常";
