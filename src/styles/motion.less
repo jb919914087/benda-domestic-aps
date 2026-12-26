@@ -38,12 +38,58 @@
   --aps-text-2: #334155;
   --aps-text-3: #64748b;
   --aps-danger: #b91c1c;
+  --aps-danger-bg: #fef2f2;
+  --aps-info-bg: #eff6ff;
+  --aps-info-text: #1e40af;
+  --aps-warn-bg: #fff7ed;
+  --aps-warn-border: #fed7aa;
+  --aps-warn-text: #9a3412;
+  --aps-surface: #ffffff;
+  --aps-surface-2: #f8fafc;
+  --aps-hover: #f1f5f9;
+  --aps-page-bg: #f4f6f9;
+  --aps-skeleton: #e2e8f0;
+  --aps-chip-bg: #eff6ff;
+  --aps-chip-border: #bfdbfe;
+  --aps-text-4: #94a3b8;
 
   /* Element Plus 走同一套 */
   --el-transition-duration: var(--aps-dur-base);
   --el-transition-duration-fast: var(--aps-dur-instant);
   --el-transition-function-ease-in-out-bezier: var(--aps-ease-inout);
   --el-transition-function-fast-bezier: var(--aps-ease-out);
+}
+
+/*
+ * 深色：产品目前没有深色开关（无 html.dark / data-theme / prefers-color-scheme 接入，EP dark css 也未引入）。
+ * 这里只按 Element Plus 官方约定（html.dark）为 APS 新增组件准备变量；宿主日后加 html.dark 时这些组件随之变深，
+ * 现有页面不受影响。本批不启用深色、不改其它页面。
+ */
+html.dark {
+  --aps-scrim: rgba(2, 6, 23, 0.6);
+  --aps-focus: #93c5fd;
+  --aps-primary: #60a5fa;
+  --aps-primary-8: rgba(96, 165, 250, 0.12);
+  --aps-primary-12: rgba(96, 165, 250, 0.2);
+  --aps-border: #334155;
+  --aps-text: #e2e8f0;
+  --aps-text-2: #cbd5e1;
+  --aps-text-3: #94a3b8;
+  --aps-text-4: #64748b;
+  --aps-danger: #fca5a5;
+  --aps-danger-bg: rgba(248, 113, 113, 0.12);
+  --aps-info-bg: rgba(96, 165, 250, 0.12);
+  --aps-info-text: #bfdbfe;
+  --aps-warn-bg: rgba(251, 146, 60, 0.12);
+  --aps-warn-border: rgba(251, 146, 60, 0.4);
+  --aps-warn-text: #fdba74;
+  --aps-surface: #0f172a;
+  --aps-surface-2: #1e293b;
+  --aps-hover: #1e293b;
+  --aps-page-bg: #020617;
+  --aps-skeleton: #1e293b;
+  --aps-chip-bg: rgba(96, 165, 250, 0.12);
+  --aps-chip-border: rgba(96, 165, 250, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -152,7 +198,7 @@ span:focus-visible,
   display: block;
   height: 12px;
   border-radius: 4px;
-  background: #e2e8f0;
+  background: var(--aps-skeleton);
   animation: aps-pulse 1.4s var(--aps-ease-inout) infinite;
 }
 

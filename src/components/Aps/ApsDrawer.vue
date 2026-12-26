@@ -113,7 +113,100 @@ watch(() => props.loading, (now, was) => {
 
 watch(() => props.modelValue, (v) => {
   if (!v) confirmOpen.value = false
+  else if (!drag) clearInline()
 })
+
+// ---- 头部拖拽关闭（原型 §9）：按住头部向右拖，抽屉与遮罩 1:1 跟手（拖动中无过渡，只改 transform）；
+// 松手距离 > 30% 宽或速度 > 0.6px/ms 则关闭（有未保存修改时回弹并出现确认条），否则按原曲线回弹。可被再次按下打断。
+const headRef = ref(null)
+let drag = null
+let settleTimer = null
+const drawerEl = () => (rootRef.value ? rootRef.value.closest('.el-drawer') : null)
+const parseAlpha = (c) => {
+  const m = /rgba?\(([^)]+)\)/.exec(c || '')
+  if (!m) return null
+  const p = m[1].split(',').map(s => s.trim())
+  return {rgb: p.slice(0, 3).join(', '), a: p.length > 3 ? parseFloat(p[3]) : 1}
+}
+const clearInline = () => {
+  clearTimeout(settleTimer)
+  const el = drawerEl()
+  if (el) {
+    el.style.transition = ''
+    el.style.transform = ''
+    if (el.parentElement) {
+      el.parentElement.style.transition = ''
+      el.parentElement.style.backgroundColor = ''
+    }
+  }
+}
+const onHeadDown = (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return
+  if (e.target && e.target.closest && e.target.closest('button, a, input, textarea, select, [role="button"]')) return
+  const el = drawerEl()
+  if (!el || !el.parentElement) return
+  clearTimeout(settleTimer)
+  const ov = el.parentElement
+  // 打断回弹：从当前位置继续
+  const cur = new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m41 || 0
+  const scrim = parseAlpha(getComputedStyle(ov).backgroundColor)
+  drag = {id: e.pointerId, x0: e.clientX - cur, last: e.clientX, lastT: e.timeStamp, v: 0, w: el.getBoundingClientRect().width, el, ov, scrim, moved: cur > 0}
+  if (headRef.value && headRef.value.setPointerCapture) {
+    try {
+      headRef.value.setPointerCapture(e.pointerId)
+    } catch (err) {
+      // 合成事件等无法捕获时忽略，move/up 仍在头部内可达
+    }
+  }
+}
+const onHeadMove = (e) => {
+  if (!drag || e.pointerId !== drag.id) return
+  const dx = Math.max(0, e.clientX - drag.x0)
+  if (!drag.moved && dx < 4) return
+  drag.moved = true
+  const dt = e.timeStamp - drag.lastT
+  if (dt > 0) drag.v = (e.clientX - drag.last) / dt
+  drag.last = e.clientX
+  drag.lastT = e.timeStamp
+  drag.el.style.transition = 'none'
+  drag.el.style.transform = 'translateX(' + dx + 'px)'
+  if (drag.scrim) {
+    drag.ov.style.transition = 'none'
+    drag.ov.style.backgroundColor = 'rgba(' + drag.scrim.rgb + ', ' + (drag.scrim.a * Math.max(0, 1 - dx / drag.w)).toFixed(3) + ')'
+  }
+}
+const onHeadUp = (e) => {
+  if (!drag || e.pointerId !== drag.id) return
+  const d = drag
+  drag = null
+  if (!d.moved) return
+  const dx = Math.max(0, e.clientX - d.x0)
+  const wantClose = dx > d.w * 0.3 || d.v > 0.6
+  if (wantClose && !props.dirty) {
+    d.el.style.transition = 'transform var(--aps-dur-drawer-exit) var(--aps-ease-inout)'
+    d.el.style.transform = 'translateX(100%)'
+    d.ov.style.transition = 'background-color var(--aps-dur-drawer-exit) var(--aps-ease-inout)'
+    d.ov.style.backgroundColor = 'transparent'
+    requestClose()
+    return
+  }
+  // 回弹（含：脏表单拦截）
+  d.el.style.transition = 'transform var(--aps-dur-base) var(--aps-ease-out)'
+  d.el.style.transform = 'translateX(0px)'
+  d.ov.style.transition = 'background-color var(--aps-dur-base) var(--aps-ease-out)'
+  d.ov.style.backgroundColor = ''
+  settleTimer = setTimeout(clearInline, 400)
+  if (wantClose) requestClose()
+}
+const onHeadCancel = (e) => {
+  if (!drag || e.pointerId !== drag.id) return
+  drag = null
+  clearInline()
+}
+const onClosed = () => {
+  clearInline()
+  emit('closed')
+}
 
 const innerStyle = computed(() => ({}))
 
@@ -133,11 +226,12 @@ defineExpose({requestClose, shake, bodyRef})
       modal-class="aps-scrim"
       @opened="onOpened"
       @open-auto-focus="onAutoFocus"
-      @closed="emit('closed')"
+      @closed="onClosed"
   >
     <div ref="rootRef" class="aps-drawer-root" :class="{'is-shaking': shaking}" tabindex="-1" :style="innerStyle"
          @animationend="shaking = false">
-      <header class="aps-drawer-head">
+      <header ref="headRef" class="aps-drawer-head" @pointerdown="onHeadDown" @pointermove="onHeadMove"
+              @pointerup="onHeadUp" @pointercancel="onHeadCancel">
         <div class="aps-drawer-titles">
           <h2 class="aps-drawer-title">{{ title }}</h2>
           <div class="aps-drawer-sub" v-if="subtitle">{{ subtitle }}</div>
@@ -150,7 +244,8 @@ defineExpose({requestClose, shake, bodyRef})
       </header>
       <slot name="nav"></slot>
       <div ref="bodyRef" class="aps-drawer-body" :aria-busy="loading ? 'true' : 'false'">
-        <div class="aps-drawer-content" :class="{'is-loading': loading}">
+        <!-- 骨架期间内容不可见也不可聚焦（inert），避免 Tab 进入隐形表单 -->
+        <div class="aps-drawer-content" :class="{'is-loading': loading}" :inert="loading ? '' : undefined">
           <slot></slot>
         </div>
         <div class="aps-drawer-skeleton" v-if="loading" aria-hidden="true">
@@ -182,7 +277,7 @@ defineExpose({requestClose, shake, bodyRef})
   max-width: 100vw;
   outline: 0;
   contain: layout paint;
-  background: #fff;
+  background: var(--aps-surface);
 }
 
 .aps-scrim .el-drawer__body {
@@ -206,6 +301,8 @@ defineExpose({requestClose, shake, bodyRef})
 }
 
 .aps-drawer-head {
+  touch-action: pan-y;
+  user-select: none;
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -250,7 +347,7 @@ defineExpose({requestClose, shake, bodyRef})
   transition: background-color var(--aps-dur-instant) var(--aps-ease-out), color var(--aps-dur-instant) var(--aps-ease-out);
 
   &:hover {
-    background: #f1f5f9;
+    background: var(--aps-hover);
     color: var(--aps-text);
   }
 
@@ -300,7 +397,7 @@ defineExpose({requestClose, shake, bodyRef})
   gap: 8px;
   padding: 12px 20px;
   border-top: 1px solid var(--aps-border);
-  background: #fff;
+  background: var(--aps-surface);
 }
 
 .aps-drawer-confirm {
@@ -324,9 +421,9 @@ defineExpose({requestClose, shake, bodyRef})
   justify-content: space-between;
   gap: 8px;
   padding: 0 20px;
-  background: #fff7ed;
-  border-top: 1px solid #fed7aa;
-  color: #9a3412;
+  background: var(--aps-warn-bg);
+  border-top: 1px solid var(--aps-warn-border);
+  color: var(--aps-warn-text);
   font-size: 13px;
   transition: visibility 0s linear var(--aps-dur-fast);
 }
@@ -348,18 +445,18 @@ defineExpose({requestClose, shake, bodyRef})
   padding: 0 12px;
   border: 1px solid var(--aps-border);
   border-radius: 6px;
-  background: #fff;
+  background: var(--aps-surface);
   color: var(--aps-text-2);
   font-size: 13px;
   cursor: pointer;
   transition: background-color var(--aps-dur-instant) var(--aps-ease-out);
 
   &:hover {
-    background: #f8fafc;
+    background: var(--aps-surface-2);
   }
 
   &.is-danger {
-    border-color: #fecaca;
+    border-color: var(--aps-danger);
     color: var(--aps-danger);
   }
 
