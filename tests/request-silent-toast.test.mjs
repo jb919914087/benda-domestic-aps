@@ -15,7 +15,8 @@ const mocks = {
   'mock:utils': `export const getDebugId = () => null
     export const getTokenFromUrl = () => null
     export const getUrlParam = (n) => globalThis.__apsSilentMock.urlParams[n] ?? null`,
-  'mock:store': `export const useAppStore = () => ({ indms: globalThis.__apsSilentMock.indms, setPending() {} })`,
+  // 审核 a3d656a P2-2：补 setShieldPending，避免 request.js 的 syncShield 抛 TypeError 后被吞掉
+  'mock:store': `export const useAppStore = () => ({ indms: globalThis.__apsSilentMock.indms, setPending() {}, setShieldPending(n) { globalThis.__apsSilentMock.shield = n } })`,
   'mock:axios': `
     const base = (cfg) => Promise.resolve({ data: '', config: cfg })
     const axios = {
@@ -89,4 +90,5 @@ test('401 handling is unchanged by silentErrorToast (still shows message, still 
   const c = S.reqOk({ headers: {}, url: '/401', silentErrorToast: true })
   await assert.rejects(() => S.resOk({ config: c, data: { code: '401', message: 'expired' }, request: {} }))
   assert.equal(S.messages.length, 1)
+  assert.equal(S.shield, 0, 'page lock released after the 401 path')
 })

@@ -21,7 +21,10 @@ const mocks = {
   'mock:store': `export const useAppStore = () => ({
       indms: true,
       setPending(n) { globalThis.__apsShieldMock.pending = n },
-      setShieldPending(n) { globalThis.__apsShieldMock.shield = n; globalThis.__apsShieldMock.shieldHistory.push(n) },
+      setShieldPending(n) {
+        if (globalThis.__apsShieldMock.shieldThrows) throw new Error('store not ready')
+        globalThis.__apsShieldMock.shield = n; globalThis.__apsShieldMock.shieldHistory.push(n)
+      },
     })`,
   'mock:axios': `
     const base = (cfg) => {
@@ -157,4 +160,109 @@ test('P1-1: a config-less error during plain + apsNoShield concurrency does not 
   assert.equal(S.shield, 0)
   assert.equal(S.shieldHistory.length, before, 'no extra setShieldPending writes after settling to 0')
   assert.deepEqual(S.shieldHistory, [1, 0])
+})
+// ---------- 审核 a3d656a P1-2：锁屏功能级覆盖（清单第 1-6 项） ----------
+const fresh = () => { S.shield = 0; S.shieldHistory = []; S.pending = 0; S.shieldThrows = false }
+const ok = (config) => S.resOk({ config, data: { code: '1', message: 'ok' }, request: {} })
+
+test('P1-2 #1: concurrent plain requests share one lock until the last settles (exact trajectory, success and failure)', async () => {
+  fresh()
+  const c1 = S.reqOk({ headers: {}, url: '/a', method: 'post' })
+  const c2 = S.reqOk({ headers: {}, url: '/b', method: 'post' })
+  assert.equal(S.shield, 2)
+  ok(c1)
+  assert.equal(S.shield, 1, 'first one done -> still locked')
+  await assert.rejects(() => S.resErr({ config: c1, message: 'Network Error' }))
+  assert.equal(S.shield, 1, 'duplicate settle of c1 does not unlock c2')
+  await assert.rejects(() => S.resErr({ config: c2, message: 'Network Error' }))
+  assert.equal(S.shield, 0)
+  assert.deepEqual(S.shieldHistory, [1, 2, 1, 0])
+  // success path
+  fresh()
+  const d1 = S.reqOk({ headers: {}, url: '/a', method: 'post' })
+  const d2 = S.reqOk({ headers: {}, url: '/b', method: 'post' })
+  ok(d2); ok(d1)
+  assert.deepEqual(S.shieldHistory, [1, 2, 1, 0])
+})
+
+test('P1-2 #2: a plain request finishing before an apsNoShield one unlocks at once while the progress line stays', () => {
+  fresh()
+  const cLegacy = S.reqOk({ headers: {}, url: '/co/coAudit', method: 'get' })
+  const cNo = S.reqOk({ headers: {}, url: '/part/pageQueryPart', method: 'get', apsNoShield: true })
+  ok(cLegacy)
+  assert.equal(S.shield, 0)
+  assert.equal(S.pending, 1, 'top progress still running for the batch-1 request')
+  ok(cNo)
+  assert.equal(S.pending, 0)
+  assert.deepEqual(S.shieldHistory, [1, 0], 'settling the apsNoShield request writes nothing to the lock')
+})
+
+test('P1-2 #3: reqErr with a config releases exactly that request; config-less reqErr is a no-op when idle', async () => {
+  fresh()
+  await assert.rejects(() => S.reqErr(new Error('idle failure')))
+  assert.deepEqual(S.shieldHistory, [], 'idle config-less error writes nothing')
+  const c1 = S.reqOk({ headers: {}, url: '/a', method: 'post' })
+  const c2 = S.reqOk({ headers: {}, url: '/b', method: 'post' })
+  await assert.rejects(() => S.reqErr({ config: c1 }))
+  assert.equal(S.shield, 1)
+  await assert.rejects(() => S.reqErr({ config: c1 }))
+  assert.equal(S.shield, 1, 'duplicate')
+  ok(c2)
+  assert.deepEqual(S.shieldHistory, [1, 2, 1, 0])
+})
+
+test('P1-2 #4: the lock is released on success, business error, 401, blob responses and network errors', async () => {
+  const cases = [
+    ['ok', (c) => S.resOk({ config: c, data: { code: '1' }, request: {} })],
+    ['business error', (c) => assert.rejects(() => S.resOk({ config: c, data: { code: '0', message: 'x' }, request: {} }))],
+    ['401', (c) => assert.rejects(() => S.resOk({ config: c, data: { code: '401', message: 'expired' }, request: {} }))],
+    ['blob', (c) => S.resOk({ config: c, data: new Uint8Array(1), request: { responseType: 'blob' } })],
+    ['arraybuffer', (c) => S.resOk({ config: c, data: new Uint8Array(1), request: { responseType: 'arraybuffer' } })],
+    ['network', (c) => assert.rejects(() => S.resErr({ config: c, message: 'Network Error' }))],
+    ['timeout', (c) => assert.rejects(() => S.resErr({ config: c, message: 'timeout of 1ms exceeded' }))],
+  ]
+  for (const [name, settle] of cases) {
+    fresh()
+    const c = S.reqOk({ headers: {}, url: '/x/' + name, method: 'post' })
+    assert.equal(S.shield, 1, name + ': locked')
+    await settle(c)
+    assert.equal(S.shield, 0, name + ': unlocked')
+    assert.equal(S.pending, 0, name + ': progress done')
+    assert.deepEqual(S.shieldHistory, [1, 0], name + ': exact trajectory')
+  }
+})
+
+test('P1-2 #5: standalone apsNoShield and standalone silentLoading never touch the lock (ok and error)', async () => {
+  fresh()
+  const a = S.reqOk({ headers: {}, url: '/n1', apsNoShield: true })
+  assert.equal(S.pending, 1)
+  ok(a)
+  const b = S.reqOk({ headers: {}, url: '/n2', apsNoShield: true })
+  await assert.rejects(() => S.resErr({ config: b, message: 'Network Error' }))
+  assert.equal(S.pending, 0)
+  const s1 = S.reqOk({ headers: {}, url: '/s1', silentLoading: true })
+  assert.equal(S.pending, 0, 'silent is not counted')
+  ok(s1)
+  const s2 = S.reqOk({ headers: {}, url: '/s2', silentLoading: true })
+  await assert.rejects(() => S.resErr({ config: s2, message: 'Network Error' }))
+  assert.equal(S.shield, 0)
+  assert.deepEqual(S.shieldHistory, [])
+})
+
+test('P1-2 #6: setShieldPending throwing (store not ready) neither breaks the request nor leaks the lock count', async () => {
+  fresh()
+  S.shieldThrows = true
+  const cThrow = S.reqOk({ headers: {}, url: '/t', method: 'post' })
+  assert.ok(cThrow, 'request still goes out')
+  S.shieldThrows = false
+  await assert.rejects(() => S.resErr({ config: cThrow, message: 'Network Error' }))
+  assert.equal(S.shield, 0)
+  const lenAfterFirst = S.shieldHistory.length
+  await assert.rejects(() => S.resErr({ config: cThrow, message: 'Network Error' }))
+  assert.equal(S.shieldHistory.length, lenAfterFirst, 'second settle of the same config is a no-op')
+  const cNext = S.reqOk({ headers: {}, url: '/next', method: 'post' })
+  assert.equal(S.shield, 1, 'count did not leak to 2')
+  ok(cNext)
+  assert.equal(S.shield, 0)
+  assert.deepEqual(S.shieldHistory, [0, 1, 0])
 })

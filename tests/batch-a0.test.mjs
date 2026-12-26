@@ -28,6 +28,8 @@ const mockState = {
   pending: 0,
   pendingHistory: [],
   pendingThrows: false,
+  shield: 0,
+  shieldHistory: [],
   messages: [],
   axiosConfig: null,
   requestInterceptor: null,
@@ -58,6 +60,11 @@ const mockModules = {
         if (globalThis.__apsMock.pendingThrows) throw new Error('store not ready')
         globalThis.__apsMock.pending = n
         globalThis.__apsMock.pendingHistory.push(n)
+      },
+      // 审核 a3d656a P2-2：e67b4ae 之后 request.js 会同步整页锁屏计数，mock 必须提供，不能靠 try/catch 吞掉 TypeError
+      setShieldPending(n) {
+        globalThis.__apsMock.shield = n
+        globalThis.__apsMock.shieldHistory.push(n)
       },
     })
   `,
@@ -371,6 +378,8 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     mockState.pending = 0
     mockState.pendingHistory = []
     mockState.pendingThrows = false
+    mockState.shield = 0
+    mockState.shieldHistory = []
     assert.doesNotMatch(rawSource, /ElLoading\s*\.\s*service/, 'request.js must not use the fullscreen ElLoading mask')
 
     // 1. Request error with nothing in flight must not throw, must reject, and must not touch the count
@@ -433,6 +442,11 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     resOk({ config: cAfterThrow, data: { code: '1', message: 'ok' }, request: {} })
     pendingIs(0)
     assert.deepEqual(mockState.pendingHistory.slice(-3), [0, 1, 0])
+    // 审核 a3d656a P2-1：校验完整轨迹，能发现第二次 resErr(cThrow) 误写 setPending(0)（slice(-3) 发现不了）
+    assert.deepEqual(mockState.pendingHistory, [1, 2, 1, 0, 0, 1, 0])
+    // 整页锁屏计数轨迹（silentLoading 不计；store 的 setPending 抛错不影响锁屏计数）
+    assert.deepEqual(mockState.shieldHistory, [1, 2, 1, 0, 1, 0, 1, 0])
+    assert.equal(mockState.shield, 0)
 
     // The fullscreen mask is never opened in any of the above
     assert.equal(mockState.loadingOpenCalls, 0)
@@ -456,6 +470,9 @@ test('request.js uses ref-counted loading, supports silentLoading, guards errors
     const c401Normal = reqOk({ headers: {}, url: '/401-normal' })
     await assert.rejects(() => resOk({ config: c401Normal, data: { code: '401', message: 'expired' }, request: {} }))
     assert.equal(hrefValue, 'https://aps.example.com/#/login')
+    // 审核 a3d656a P2-2：401 路径同样归零
+    pendingIs(0)
+    assert.equal(mockState.shield, 0)
   } finally {
     if (origLocation === undefined) delete globalThis.location
     else Object.defineProperty(globalThis, 'location', { configurable: true, value: origLocation })
