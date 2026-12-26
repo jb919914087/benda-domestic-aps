@@ -43,17 +43,22 @@ const startLoading = (config) => {
 }
 
 const stopLoading = (config) => {
+    let wasShielded = false
     if (config) {
         if (!loadingConfigs.has(config)) return
         loadingConfigs.delete(config)
+        wasShielded = shieldConfigs.delete(config)
     } else if (loadingCount === 0) {
         return
     }
     loadingCount = Math.max(0, loadingCount - 1)
     syncPending()
-    if (!config || shieldConfigs.has(config)) {
-        if (config) shieldConfigs.delete(config)
-        shieldCount = Math.max(0, Math.min(shieldCount - 1, loadingCount))
+    // 审核 a3d656a P1-1：只有确认计入锁屏的请求结算时才扣减锁屏数。
+    // 无 config 的异常（超时/取消/拦截器错误）不知道属于哪个请求，只做上界收紧（锁屏数不超过在途数）：
+    // 绝不提前解除仍在途的普通请求的整页锁定；全部请求结束时（在途数为 0）锁屏必然归零，不会死锁。
+    const next = Math.max(0, Math.min(wasShielded ? shieldCount - 1 : shieldCount, loadingCount))
+    if (next !== shieldCount) {
+        shieldCount = next
         syncShield()
     }
 }

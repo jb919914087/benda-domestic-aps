@@ -33,7 +33,7 @@ const mocks = {
       getAdapter: () => base,
       create() {
         const inst = { defaults: { adapter: undefined }, interceptors: {
-          request: { use(ok) { globalThis.__apsShieldMock.reqOk = ok } },
+          request: { use(ok, err) { globalThis.__apsShieldMock.reqOk = ok; globalThis.__apsShieldMock.reqErr = err } },
           response: { use(ok, err) { globalThis.__apsShieldMock.resOk = ok; globalThis.__apsShieldMock.resErr = err } } } }
         globalThis.__apsShieldMock.instance = inst
         return inst
@@ -134,4 +134,27 @@ test('useOpLock: a second action on the same entity is refused until the first r
   assert.equal(lock.isLocked(101), false)
   assert.equal(lock.tryLock(101, 'delete'), true)
   lock.release(101, true); lock.release(102, false)
+})
+
+// 审核 a3d656a P1-1：无 config 的异常（超时/取消/拦截器错误）只在不知道属于谁的情况下发生，
+// 不能把仍在途的普通请求的整页锁定提前解除。
+test('P1-1: a config-less error during plain + apsNoShield concurrency does not unlock the page early', async () => {
+  S.shield = 0; S.shieldHistory = []; S.pending = 0
+  const cLegacy = S.reqOk({ headers: {}, url: '/part/updateParts', method: 'post' })
+  const cNo = S.reqOk({ headers: {}, url: '/part/pageQueryPart', method: 'get', apsNoShield: true })
+  assert.equal(S.shield, 1)
+  assert.equal(S.pending, 2)
+  await assert.rejects(() => S.resErr({ message: 'timeout of 600000ms exceeded' }))
+  assert.equal(S.pending, 1)
+  assert.equal(S.shield, 1, 'legacy request still in flight -> page must stay locked')
+  await assert.rejects(() => S.reqErr(new Error('interceptor failure')))
+  assert.equal(S.shield, 0, 'once nothing is in flight the lock is released (no dead lock)')
+  assert.equal(S.pending, 0)
+  // 真实请求晚到的结算不会让计数变负或再次写入
+  const before = S.shieldHistory.length
+  S.resOk({ config: cLegacy, data: { code: '1' }, request: {} })
+  S.resOk({ config: cNo, data: { code: '1' }, request: {} })
+  assert.equal(S.shield, 0)
+  assert.equal(S.shieldHistory.length, before, 'no extra setShieldPending writes after settling to 0')
+  assert.deepEqual(S.shieldHistory, [1, 0])
 })
