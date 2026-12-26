@@ -71,6 +71,11 @@ const mainImageUpload = async (params) => {
 const loading = ref(false) // 查询中：保留旧行，表体半透明 + 顶部进度线（全局）
 const firstLoad = ref(true) // 首次数据到位前，表体显示 8 行骨架
 let listSeq = 0
+// QA0930 P1-1/P1-2：最后一次成功的分页（失败时回滚页码与每页条数）；total 每次被成功的列表请求设置时递增 totalStamp
+const lastOk = {curPage: 1, pageSize: 10}
+let totalStamp = 0
+// 本页内已确认删除成功的配件 id：任何后续操作（状态切换等）一律拒绝，避免回写复活
+const deletedIds = new Set()
 const moreOpen = ref(false) // 更多筛选展开
 const sourceId = ref(null) // 被抽屉打开的来源行
 let sourceTimer = null
@@ -210,12 +215,18 @@ const getList = async () => {
     if (s !== listSeq) return null // 只采用最新一次查询的结果，避免快速翻页时旧响应覆盖
     tableData.value = data.list || []
     paging.total = +data.total || 0
+    totalStamp++
+    lastOk.curPage = curPage
+    lastOk.pageSize = pageSize
     appliedFilters.value = nextChips
     listError.value = ''
     listRetry = null
     return true
   } catch (e) {
     if (s !== listSeq) return null
+    // 页码/每页条数回滚到与仍在显示的旧结果一致（只改 v-model 绑定值，分页组件不会因此再发请求）
+    paging.curPage = lastOk.curPage
+    paging.pageSize = lastOk.pageSize
     listError.value = '配件列表加载失败：' + errText(e) + '。当前显示的是上一次成功加载的结果'
     listRetry = getList
     return false
@@ -403,6 +414,7 @@ const cancelDelete = () => {
 }
 const busyMessage = (id) => '该配件的' + (OP_LABEL[lockedBy(id)] || '上一次操作') + '仍在进行，请稍候'
 const delPart = async (m) => {
+  if (deletedIds.has(m.id)) return
   if (!tryLock(m.id, 'delete')) {
     ElMessage({message: busyMessage(m.id), type: 'warning', duration: 3000})
     return
@@ -422,17 +434,32 @@ const delPart = async (m) => {
     focusRowAct(m.id, 'more')
     return
   }
-  // 删除已成功：先在本地移除该行（不能再被当作正常行操作），再刷新列表；刷新失败只提示刷新，不再报“删除失败”
-  release(m.id, true)
+  // 删除已成功（QA0930 P0-4/P1-2）：
+  // - 淡出与本地移除完成前保持操作锁与 deleting（状态开关等全部禁用），并记入 deletedIds，之后对该行的任何操作都拒绝；
+  // - 作废删除成功前发出、仍在途的列表请求（它们可能仍含已删行，晚到会把行“复活”或覆盖 total）；
+  // - 只有删除后没有新的列表结果设置过 total 时才本地扣减 1，避免与并发筛选重复扣减；
+  // - 本页删空且不在第 1 页时先回到前一页再刷新，页码与 total 保持一致；刷新失败只提示刷新，不再报“删除失败”。
+  deletedIds.add(m.id)
+  const stamp = totalStamp
+  listSeq++
+  loading.value = false
   removing[m.id] = true
   await sleep(prefersReduce() ? 0 : 180)
+  const had = tableData.value.some(x => x.id === m.id)
   tableData.value = tableData.value.filter(x => x.id !== m.id)
-  paging.total = Math.max(0, paging.total - 1)
-  delete deleting[m.id]
+  if (had && totalStamp === stamp) {
+    if (tableData.value.length === 0 && paging.curPage > 1) {
+      paging.curPage -= 1
+      lastOk.curPage = paging.curPage
+    }
+    paging.total = Math.max(0, paging.total - 1)
+  }
   delete removing[m.id]
+  delete deleting[m.id]
+  release(m.id, true)
   ElMessage.success({message: '已删除：' + label, duration: 2000})
   const refreshed = await getList()
-  if (refreshed === false) listError.value = '已删除「' + label + '」，但列表刷新失败：当前列表可能不是最新'
+  if (refreshed === false) listError.value = '已删除「' + label + '」，但列表刷新失败：当前列表可能不是最新，可重试'
   await nextTick()
   const rows = tableData.value
   const target = rows[Math.min(idx, rows.length - 1)]
@@ -452,6 +479,8 @@ const confirmDelete = () => {
 // 同一配件的保存/删除进行中时拒绝切换（避免用旧行快照覆盖刚保存的数据）
 const beforeStatusChange = (row) => {
   if (switching[row.id]) return Promise.resolve(false)
+  // QA0930 P0-4：删除中、淡出中或已删除的行不允许切换（避免以 deleted:false 的旧行回写使记录复活）
+  if (deleting[row.id] || removing[row.id] || deletedIds.has(row.id)) return Promise.resolve(false)
   if (!tryLock(row.id, 'status')) {
     rf.shake('s' + row.id)
     ElMessage({message: busyMessage(row.id), type: 'warning', duration: 3000})
@@ -668,6 +697,10 @@ onBeforeUnmount(() => {
                 @selection-change="selectionChange" header-cell-class-name="aps-th">
         <template #empty>
           <ApsSkeletonRows v-if="firstLoad" :rows="8"/>
+          <div class="aps-empty" v-else-if="listError">
+            <div class="aps-empty-title">列表未能加载，请重试</div>
+            <el-button size="small" @click="retryList">重试</el-button>
+          </div>
           <div class="aps-empty" v-else>
             <div class="aps-empty-title">{{ appliedFilters.length > 1 ? '没有符合条件的配件' : '暂无配件数据' }}</div>
             <el-button v-if="appliedFilters.length > 1" size="small" @click="reset">清空筛选</el-button>
@@ -706,7 +739,7 @@ onBeforeUnmount(() => {
                 :loading="!!switching[scope.row.id]"
                 :before-change="() => beforeStatusChange(scope.row)"
                 :class="{'aps-shake': rf.isShaking('s' + scope.row.id)}"
-                :disabled="!has(p.updatePart)"
+                :disabled="!has(p.updatePart) || !!deleting[scope.row.id] || !!removing[scope.row.id]"
             >
             </el-switch>
           </template>
@@ -1052,10 +1085,12 @@ onBeforeUnmount(() => {
   }
 
   :deep(.el-table__row.is-deleting) {
+    pointer-events: none;
     opacity: 0.5;
   }
 
   :deep(.el-table__row.is-removing) {
+    pointer-events: none;
     opacity: 0;
     transition: opacity var(--aps-dur-row-exit) var(--aps-ease-inout);
   }
