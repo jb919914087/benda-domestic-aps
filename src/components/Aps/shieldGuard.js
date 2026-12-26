@@ -1,7 +1,8 @@
 /**
  * ApsRequestShield 的键盘与滚动拦截（审核 a3d656a P1-3）。
  * 整页锁定期间：
- * - 拦截会“激活”控件的按键：Enter / NumpadEnter（任何位置，含输入框回车提交），Space（文本输入框与多行文本内除外，
+激活控件的按键：Enter / NumpadEnter（任何位置，含输入框回车提交），Space（文本输入框与多行文本内除外，
+ *   这样已聚焦的按钮、链接、开关、复选框不会被键盘重复触发）；其他按键（输入文字、Tab 等）不受影响，和原遮罩一致。“激活”控件的按键：Enter / NumpadEnter（任何位置，含输入框回车提交），Space（文本输入框与多行文本内除外，
  *   这样已聚焦的按钮、链接、开关、复选框不会被键盘重复触发）；其他按键（输入文字、Tab 等）不受影响，和原遮罩一致。
  * - 锁定文档滚动（与原 ElLoading lock: true 给 body 加 overflow hidden 的做法一致）。
  * 纯函数 + 可注入 document，便于单测。
@@ -16,10 +17,26 @@ export const isTextEntry = (el) => {
     return el.isContentEditable === true
 }
 
+// 多行文本与富文本：Enter 是换行，不是提交（R2-P1-2）
+export const isEditableArea = (el) => {
+    if (!el || !el.tagName) return false
+    if (String(el.tagName).toUpperCase() === 'TEXTAREA') return true
+    if (el.isContentEditable === true) return true
+    if (typeof el.closest === 'function' && el.closest('[contenteditable=""],[contenteditable="true"],[contenteditable="plaintext-only"]')) return true
+    return false
+}
+
+// 输入法正在选字（中文 IME 回车确认候选词）
+export const isImeKey = (e) => !!(e && (e.isComposing === true || e.keyCode === 229 || e.key === 'Process'))
+
 export const shouldBlockKey = (e) => {
     if (!e) return false
+    // R2-P1-2：输入法选字、多行文本、contenteditable 一律放行
+    if (isImeKey(e)) return false
+    if (isEditableArea(e.target)) return false
     const key = e.key
     const code = e.code
+    // 单行输入框的隐式提交 / 已聚焦控件的激活
     if (key === 'Enter' || code === 'Enter' || code === 'NumpadEnter') return true
     if (key === ' ' || key === 'Spacebar' || code === 'Space') return !isTextEntry(e.target)
     return false
@@ -47,8 +64,27 @@ export const keyHandler = (e) => {
 let active = false
 let savedFocus = null
 let savedScroll = null
+let scrollWin = null
 
 const winOf = (doc) => (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null)
+
+// R2-P1-2：锁屏期间的滚动事件如果发生时原位置仍然可达，说明是业务主动定位（scrollTo / scrollIntoView），解锁后不回滚；
+// 原位置已不可达（内容变短被浏览器钳制）的滚动不算业务定位，解锁后仍恢复。
+const docMaxY = (doc, win) => {
+    const se = doc && (doc.scrollingElement || doc.documentElement)
+    if (!se || typeof se.scrollHeight !== 'number') return null
+    const vh = (win && win.innerHeight) || se.clientHeight || 0
+    return se.scrollHeight - vh
+}
+const onScroll = (e) => {
+    if (!active || !savedScroll || savedScroll.business) return
+    const doc = scrollWin && scrollWin.document ? scrollWin.document : savedScroll.doc
+    const target = e && e.target
+    const isDocument = !target || target === doc || target === (doc && doc.documentElement) || target === (doc && doc.body) || target === scrollWin
+    if (!isDocument) return
+    const maxY = docMaxY(savedScroll.doc, scrollWin)
+    if (maxY === null || maxY >= savedScroll.y) savedScroll.business = true
+}
 
 /**
  * 开启/关闭拦截；只在整页锁屏实际生效期间开启（由 ApsRequestShield 按 shieldPending > 0 调用）。
@@ -66,8 +102,10 @@ export const setGuard = (on, doc = typeof document !== 'undefined' ? document : 
         const win = winOf(doc)
         const ae = doc.activeElement
         savedFocus = ae && ae !== doc.body ? ae : null
-        savedScroll = win ? {x: win.scrollX || 0, y: win.scrollY || 0} : null
+        savedScroll = win ? {x: win.scrollX || 0, y: win.scrollY || 0, business: false, doc} : null
         for (const t of types) doc.addEventListener(t, keyHandler, true)
+        scrollWin = win && typeof win.addEventListener === 'function' ? win : null
+        if (scrollWin) scrollWin.addEventListener('scroll', onScroll, true)
         lockScroll(doc)
         return true
     }
@@ -75,8 +113,10 @@ export const setGuard = (on, doc = typeof document !== 'undefined' ? document : 
     active = false
     for (const t of types) doc.removeEventListener(t, keyHandler, true)
     unlockScroll(doc)
+    if (scrollWin) scrollWin.removeEventListener('scroll', onScroll, true)
+    scrollWin = null
     const win = winOf(doc)
-    if (win && savedScroll && ((win.scrollX || 0) !== savedScroll.x || (win.scrollY || 0) !== savedScroll.y) && typeof win.scrollTo === 'function') {
+    if (win && savedScroll && !savedScroll.business && ((win.scrollX || 0) !== savedScroll.x || (win.scrollY || 0) !== savedScroll.y) && typeof win.scrollTo === 'function') {
         win.scrollTo(savedScroll.x, savedScroll.y)
     }
     const now = doc.activeElement
