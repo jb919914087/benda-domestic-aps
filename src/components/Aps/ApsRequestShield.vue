@@ -10,6 +10,8 @@ import {setGuard} from '@/components/Aps/shieldGuard'
 
 const store = useAppStore()
 const on = computed(() => store.shieldPending > 0)
+// 诊断：有请求超过 timeout + 10s 仍未返回时只提示，不解锁（R-1226-14）
+const stuck = computed(() => store.shieldStuck > 0)
 
 watch(on, (v) => {
   setGuard(v)
@@ -23,7 +25,9 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="on" class="aps-request-shield" aria-busy="true" aria-label="正在处理，请稍候"
        @click.stop.prevent @mousedown.stop.prevent @pointerdown.stop.prevent @dblclick.stop.prevent
-       @contextmenu.stop.prevent @wheel.stop.prevent @touchmove.stop.prevent></div>
+       @contextmenu.stop.prevent @wheel.stop.prevent @touchmove.stop.prevent>
+    <p v-if="stuck" class="aps-request-shield-note" role="status">请求长时间未返回，请勿重复操作；如持续无响应，请刷新页面后核对结果</p>
+  </div>
 </template>
 
 <style lang="less" scoped>
@@ -33,6 +37,19 @@ onBeforeUnmount(() => {
   z-index: 9998;
   background: rgba(0, 0, 0, 0.05);
   cursor: progress;
+}
+
+.aps-request-shield-note {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 6px;
+  background: var(--aps-warn-bg, #fff7ed);
+  color: var(--aps-warn-text, #9a3412);
+  font-size: 13px;
 }
 </style>
 

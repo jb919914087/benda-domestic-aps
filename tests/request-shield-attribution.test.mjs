@@ -20,6 +20,7 @@ const mocks = {
       indms: true,
       setPending(n) { globalThis.__apsAttrMock.pending = n; globalThis.__apsAttrMock.pendingHistory.push(n) },
       setShieldPending(n) { globalThis.__apsAttrMock.shield = n; globalThis.__apsAttrMock.shieldHistory.push(n) },
+      setShieldStuck(n) { globalThis.__apsAttrMock.stuck = n },
     })`,
   'mock:axios': `
     const axios = {
@@ -123,6 +124,8 @@ test('re-entering the request interceptor with an in-flight config does not doub
   assert.deepEqual(S.shieldHistory, [1, 0, 1, 0])
 })
 
+// 第 3 次修复：Dot R-1226-14 #1 否决“看门狗强制结算”。本用例原断言“timeout+10s 时被看门狗释放”，
+// 与已批准决策相反，改为断言相反（更严）的行为：看门狗只标记“长时间未返回”，锁屏与进度线保持到真实结算。
 test('no permanent lock: a slot that is never settled is released by its watchdog (timeout + 10s)', () => {
   mock.timers.enable({ apis: ['setTimeout'] })
   try {
@@ -132,11 +135,14 @@ test('no permanent lock: a slot that is never settled is released by its watchdo
     assert.equal(S.shield, 1)
     mock.timers.tick(1000 + 9999)
     assert.equal(S.shield, 1, 'not before timeout + 10s')
+    assert.notEqual(S.stuck, 1, 'not marked before timeout + 10s')
     mock.timers.tick(1)
-    assert.equal(S.shield, 0, 'released by the watchdog')
-    assert.equal(S.pending, 1, 'the other request is untouched')
+    assert.equal(S.shield, 1, 'R-1226-14: the watchdog never force-settles; the page stays locked')
+    assert.equal(S.stuck, 1, 'R-1226-14: only marked as not returning (diagnostic)')
+    assert.equal(S.pending, 2, 'progress line not closed by the watchdog either')
     ok(other)
-    ok(lost) // a late real settle after the watchdog is ignored
+    ok(lost) // the real settle releases it
+    assert.equal(S.stuck, 0)
     assert.deepEqual(S.shieldHistory, [1, 0])
     assert.deepEqual(S.pendingHistory, [1, 2, 1, 0])
   } finally {
@@ -153,6 +159,7 @@ test('settling clears the watchdog (no late release of a new request)', () => {
     const b = S.reqOk({ headers: {}, url: '/b', method: 'post', timeout: 60000 })
     mock.timers.tick(11000) // a's watchdog would have fired here if it were still armed
     assert.equal(S.shield, 1, 'b is still locked')
+    assert.notEqual(S.stuck, 1, 'a settled, so it is not reported as stuck')
     ok(b)
     assert.deepEqual(S.shieldHistory, [1, 0, 1, 0])
   } finally {

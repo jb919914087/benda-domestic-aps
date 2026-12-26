@@ -9,18 +9,24 @@ import {createDedupeAdapter} from "./inflight.js";
 // 由 ApsRequestShield 订阅 shieldPending 呈现。只有第一批配件三页的调用点显式传 apsNoShield: true 才不锁屏，
 // 它们自己用按钮禁用与操作锁（useOpLock）防连点。
 //
-// R-1226-13：计数按“可归因的请求身份”结算，不做全局盲减。
-// - 每个计入的请求以其 config 对象为身份占一个槽位（是否计入整页锁屏随槽位记录），结算一次即清除并记入 settledConfigs；
-//   同一请求重复报错/重复结算一律忽略；同一 config 被重新发出（重试）时按新请求计数。
-// - 拿不到 config 的异常无法归因：不扣减任何计数（避免提前关闭别的请求的锁屏或进度线）。
-// - 防永久锁死：每个槽位带看门狗，超过该请求的 timeout 再加 10s 仍未结算则自动释放（正常情况下 axios 会先以超时错误结算）。
-// loadingCount / shieldCount 始终由在途槽位重新计算，只有数值变化时才写 store。
-const WATCHDOG_EXTRA_MS = 10000
+// R-1226-13 / R-1226-14 / R-1226-19：计数按“每次 attempt 的独立身份”真实结算，不做全局盲减、不做强制结算。
+// - 请求拦截器为每次发出（attempt）创建一个独立身份对象，以不可枚举属性挂在 config 上（不参与 mergeConfig / 序列化）；
+//   同一个 config 被复用或重试时，每次进入拦截器都是新的 attempt。
+// - 适配器边界（apsAdapter）在派发时捕获当次 attempt，并在真实的 resolve / reject（含 abort、axios timeout）之后结算这一个 attempt；
+//   旧 attempt 晚到的响应只会结算它自己，不会结算新 attempt。
+// - 没有到达适配器的 attempt（请求在派发前就失败，例如被拦截器或取消信号提前中止）由响应错误拦截器按 config 上当前 attempt 兜底结算；
+//   已派发的 attempt 只认适配器的结算，拦截器的重复/错位调用一律忽略。
+// - 拿不到 config 的异常无法归属：不扣减任何计数。
+// - 看门狗只做诊断：超过该请求 timeout + 10s（timeout 为 0 时按 10 分钟 + 10s）仍未结算，标记为“长时间未返回”并通知界面，
+//   不结算、不清除在途请求、不重试；真实结算后清除标记。
+// loadingCount / shieldCount 始终由在途 attempt 重新计算，只有数值变化时才写 store。
+const STUCK_EXTRA_MS = 10000
 const DEFAULT_TIMEOUT_MS = 1000 * 60 * 10
-const inflightLoads = new Map() // config -> {shield: boolean, timer}
-const settledConfigs = new WeakSet()
+const ATTEMPT = '__apsAttempt'
+const inflightAttempts = new Set()
 let loadingCount = 0
 let shieldCount = 0
+let stuckCount = 0
 
 // 全局请求计数写入 Pinia（pending），由 ApsTopProgress 显示顶部进度线。silentLoading 不计数的语义保持不变。
 const syncPending = () => {
@@ -37,10 +43,21 @@ const syncShield = () => {
         // 同上
     }
 }
+const syncStuck = () => {
+    try {
+        useAppStore().setShieldStuck(stuckCount)
+    } catch (e) {
+        // 同上（诊断信息，失败不影响请求）
+    }
+}
 const recount = () => {
     let shields = 0
-    for (const slot of inflightLoads.values()) if (slot.shield) shields += 1
-    const nextLoading = inflightLoads.size
+    let stuck = 0
+    for (const at of inflightAttempts) {
+        if (at.shield) shields += 1
+        if (at.stuck) stuck += 1
+    }
+    const nextLoading = inflightAttempts.size
     if (nextLoading !== loadingCount) {
         loadingCount = nextLoading
         syncPending()
@@ -49,30 +66,76 @@ const recount = () => {
         shieldCount = shields
         syncShield()
     }
+    if (stuck !== stuckCount) {
+        stuckCount = stuck
+        syncStuck()
+    }
 }
 
+const settleAttempt = (at) => {
+    if (!at || at.settled) return
+    at.settled = true
+    if (at.timer) clearTimeout(at.timer)
+    inflightAttempts.delete(at)
+    recount()
+}
+
+// 拦截器路径的兜底结算：只处理尚未派发到适配器的 attempt
 const stopLoading = (config) => {
     if (!config || typeof config !== 'object') return
-    const slot = inflightLoads.get(config)
-    if (!slot) return
-    if (slot.timer) clearTimeout(slot.timer)
-    inflightLoads.delete(config)
-    settledConfigs.add(config)
-    recount()
+    const at = config[ATTEMPT]
+    if (!at || at.dispatched) return
+    settleAttempt(at)
 }
 
 const startLoading = (config) => {
     if (!config || typeof config !== 'object') return
     if (config.silentLoading === true) return
-    if (inflightLoads.has(config)) return // 同一请求在途时重复进入拦截器不重复计数
-    settledConfigs.delete(config) // 已结算的 config 被重新发出（重试）时按新请求计数
-    const ms = (Number(config.timeout) > 0 ? Number(config.timeout) : DEFAULT_TIMEOUT_MS) + WATCHDOG_EXTRA_MS
-    const timer = setTimeout(() => stopLoading(config), ms)
-    if (timer && typeof timer.unref === 'function') timer.unref()
-    inflightLoads.set(config, {shield: config.apsNoShield !== true, timer})
+    const cur = config[ATTEMPT]
+    if (cur && !cur.settled && !cur.dispatched) return // 同一次 attempt 重复进入拦截器不重复计数
+    const at = {shield: config.apsNoShield !== true, dispatched: false, settled: false, stuck: false, timer: null}
+    const timeout = Number(config.timeout)
+    const ms = (timeout > 0 ? timeout : DEFAULT_TIMEOUT_MS) + STUCK_EXTRA_MS
+    at.timer = setTimeout(() => {
+        // 只诊断：标记长时间未返回，不结算
+        if (at.settled) return
+        at.stuck = true
+        recount()
+        try {
+            console.warn('[aps] request has not settled after ' + ms + 'ms; page lock kept', config.url)
+        } catch (e) {
+            // ignore
+        }
+    }, ms)
+    if (at.timer && typeof at.timer.unref === 'function') at.timer.unref()
+    Object.defineProperty(config, ATTEMPT, {value: at, enumerable: false, configurable: true, writable: true})
+    inflightAttempts.add(at)
     recount()
 }
 
+// 适配器边界：按派发当次的 attempt 在真实结果之后结算
+const wrapAdapter = (base) => {
+    const apsAdapter = (config) => {
+        const at = config && typeof config === 'object' ? config[ATTEMPT] : null
+        if (at && !at.settled) at.dispatched = true
+        let p
+        try {
+            p = base(config)
+        } catch (e) {
+            settleAttempt(at)
+            throw e
+        }
+        return Promise.resolve(p).then((res) => {
+            settleAttempt(at)
+            return res
+        }, (err) => {
+            settleAttempt(at)
+            throw err
+        })
+    }
+    if (base && base.inflight) apsAdapter.inflight = base.inflight
+    return apsAdapter
+}
 // 从错误对象里找出它所属的请求（AxiosError 带 config；部分错误只在 response 上带）
 const configOf = (error) => (error && typeof error === 'object' ? (error.config || (error.response && error.response.config) || null) : null)
 
@@ -89,7 +152,7 @@ export const service = axios.create({
 // 在途写请求合并只对显式 config.dedupe === true 的调用生效（默认不合并任何请求，见 api/inflight.js）。
 // 目前没有调用点启用；启用前须按调用上下文证实接口幂等。
 if (typeof axios.getAdapter === 'function' && service.defaults) {
-    service.defaults.adapter = createDedupeAdapter(axios.getAdapter(service.defaults.adapter || axios.defaults.adapter), undefined, {optIn: true})
+    service.defaults.adapter = wrapAdapter(createDedupeAdapter(axios.getAdapter(service.defaults.adapter || axios.defaults.adapter), undefined, {optIn: true}))
 }
 
 // request拦截器
