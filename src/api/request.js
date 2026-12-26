@@ -7,14 +7,25 @@ import {createDedupeAdapter} from "./inflight.js";
 
 let loadingCount = 0
 const loadingConfigs = new WeakSet()
+// 事项168 QA0930/R-1226-01：第一批以外的页面保留旧语义——请求在途时整页不可点击（等价于原 ElLoading 锁屏遮罩），
+// 由 ApsRequestShield 订阅 shieldPending 呈现。只有第一批配件三页的调用点显式传 apsNoShield: true 才不锁屏，
+// 它们自己用按钮禁用与操作锁（useOpLock）防连点。
+let shieldCount = 0
+const shieldConfigs = new WeakSet()
 
-// 全局请求计数写入 Pinia（pending），由 ApsTopProgress 显示顶部进度线；
-// 不再使用 ElLoading 全屏遮罩。silentLoading 与按 config 去重的语义保持不变。
+// 全局请求计数写入 Pinia（pending），由 ApsTopProgress 显示顶部进度线。silentLoading 与按 config 去重的语义保持不变。
 const syncPending = () => {
     try {
         useAppStore().setPending(loadingCount)
     } catch (e) {
         // Pinia 未就绪（极早期请求）时忽略，计数仍在本模块维护
+    }
+}
+const syncShield = () => {
+    try {
+        useAppStore().setShieldPending(shieldCount)
+    } catch (e) {
+        // 同上
     }
 }
 
@@ -24,6 +35,11 @@ const startLoading = (config) => {
     if (config) loadingConfigs.add(config)
     loadingCount += 1
     syncPending()
+    if (config?.apsNoShield !== true) {
+        if (config) shieldConfigs.add(config)
+        shieldCount += 1
+        syncShield()
+    }
 }
 
 const stopLoading = (config) => {
@@ -35,6 +51,11 @@ const stopLoading = (config) => {
     }
     loadingCount = Math.max(0, loadingCount - 1)
     syncPending()
+    if (!config || shieldConfigs.has(config)) {
+        if (config) shieldConfigs.delete(config)
+        shieldCount = Math.max(0, Math.min(shieldCount - 1, loadingCount))
+        syncShield()
+    }
 }
 
 // prettier-ignore
@@ -47,9 +68,10 @@ export const service = axios.create({
     timeout: 1000 * 60 * 10,
 });
 
-// 去掉全屏遮罩后，合并连点产生的“相同且在途”的写请求，防止重复提交（见 api/inflight.js）
+// 在途写请求合并只对显式 config.dedupe === true 的调用生效（默认不合并任何请求，见 api/inflight.js）。
+// 目前没有调用点启用；启用前须按调用上下文证实接口幂等。
 if (typeof axios.getAdapter === 'function' && service.defaults) {
-    service.defaults.adapter = createDedupeAdapter(axios.getAdapter(service.defaults.adapter || axios.defaults.adapter))
+    service.defaults.adapter = createDedupeAdapter(axios.getAdapter(service.defaults.adapter || axios.defaults.adapter), undefined, {optIn: true})
 }
 
 // request拦截器

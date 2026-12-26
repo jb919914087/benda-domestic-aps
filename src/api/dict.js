@@ -1,14 +1,17 @@
 import request from "./request";
 
-export const listMcSeriesModels = async (params) => {
+// config：仅前端请求选项（如 apsNoShield），不改变 URL/方法/参数
+export const listMcSeriesModels = async (params, config = {}) => {
 	return await request({
+		...config,
 		url: "/dict/listMcSeriesModels",
 		method: "get",
 		params,
 	})
 }
-export const listPartTypes = async (params) => {
+export const listPartTypes = async (params, config = {}) => {
 	return await request({
+		...config,
 		url: "/dict/listPartTypes",
 		method: "get",
 		params,

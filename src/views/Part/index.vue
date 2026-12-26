@@ -92,7 +92,7 @@ const changeBrand = async (brand) => {
 }
 
 const loadMcSeriesModels = async (brand) => {
-  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false, brand})).data
+  mcSeriesModels.value = (await listMcSeriesModels({includeCommon: true, "filterOnline": false, brand}, {apsNoShield: true})).data
   for (const o of mcSeriesModels.value) {
     mcSeriesModelMap[o.id] = o
     for (const t of (o.subList || [])) {
@@ -107,7 +107,7 @@ async function getPartCategory(mcSeriesModelId) {
     pageSize: 1000000,
     brand: searchForm.brand,
     mcSeriesModelId: mcSeriesModelId
-  })).data.list
+  }, {apsNoShield: true})).data.list
   for (const o of partCategorys.value) {
     partCategoryMap[o.id] = o
   }
@@ -206,7 +206,7 @@ const getList = async () => {
       ...params,
       curPage,
       pageSize
-    }, {silentErrorToast: true})
+    }, {silentErrorToast: true, apsNoShield: true})
     if (s !== listSeq) return null // 只采用最新一次查询的结果，避免快速翻页时旧响应覆盖
     tableData.value = data.list || []
     paging.total = +data.total || 0
@@ -235,7 +235,8 @@ const onPagingChange = async () => {
   if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({block: 'start', behavior: 'auto'})
 }
 
-const getByPartId = async (id, type, type2, type3, type4) => {
+// reqConfig：第一批抽屉（变动日志）传 {apsNoShield: true}；仍是对话框的总成/关联/工时保持旧的锁屏语义
+const getByPartId = async (id, type, type2, type3, type4, reqConfig) => {
   const params = {
     //...searchForm,
     //order: "created_time desc",
@@ -248,7 +249,7 @@ const getByPartId = async (id, type, type2, type3, type4) => {
             .replaceAll(type4, "ignore")
   }
   params.includeIds = [id].join(",")
-  const {data} = await pageQueryPart({...params, curPage: 1, pageSize: 1})
+  const {data} = await pageQueryPart({...params, curPage: 1, pageSize: 1}, reqConfig || {})
   return data.list[0]
 }
 
@@ -358,7 +359,7 @@ const openPartLog = async (m) => {
   dialogCreatePartLog.value.setLoading(m.partName)
   showDialogCreatePartLog.value = true
   try {
-    let part = await getByPartId(m.id, "PartLog");
+    let part = await getByPartId(m.id, "PartLog", undefined, undefined, undefined, {apsNoShield: true});
     if (s !== logSeq || !showDialogCreatePartLog.value) return
     dialogCreatePartLog.value.initData(JSON.parse(JSON.stringify(part)))
   } catch (e) {
@@ -411,7 +412,7 @@ const delPart = async (m) => {
   deleting[m.id] = true
   try {
     // 与原逻辑一致：提交 deleted=true 的整行；不修改本地行对象，失败时原行保持原样
-    await updatePart({...m, deleted: true}, {silentErrorToast: true})
+    await updatePart({...m, deleted: true}, {silentErrorToast: true, apsNoShield: true})
   } catch (e) {
     release(m.id, false)
     delete deleting[m.id]
@@ -459,7 +460,7 @@ const beforeStatusChange = (row) => {
   const next = !row.status
   switching[row.id] = true
   let ok = false
-  return updatePart({...row, status: next}, {silentErrorToast: true}).then((res) => {
+  return updatePart({...row, status: next}, {silentErrorToast: true, apsNoShield: true}).then((res) => {
     ok = true
     row.status = next
     ElMessage.success({message: res && res.message ? res.message : '操作成功', duration: 2000})
@@ -525,7 +526,7 @@ const batchPrintPartLabel = async (params) => {
 
 const initData = async () => {
   try {
-    partTypes.value = (await listPartTypes()).data
+    partTypes.value = (await listPartTypes(undefined, {apsNoShield: true})).data
     for (const o of partTypes.value) {
       partTypeMap[o.id] = o
     }

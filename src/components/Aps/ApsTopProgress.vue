@@ -49,7 +49,7 @@ onBeforeUnmount(() => {
   left: 0;
   right: 0;
   height: 2px;
-  z-index: 3000;
+  z-index: 9999;
   overflow: hidden;
   pointer-events: none;
   opacity: 0;

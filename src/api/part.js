@@ -1,7 +1,8 @@
 import request from "./request";
 
-export const pageQueryPartCategory = async (params) => {
+export const pageQueryPartCategory = async (params, config = {}) => {
     return await request({
+        ...config,
         url: "/part/pageQueryPartCategory",
         method: "get",
         params,

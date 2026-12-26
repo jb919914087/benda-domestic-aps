@@ -1,11 +1,10 @@
 /**
- * 事项168 C0：取消全屏锁屏遮罩后，旧页面不再被遮罩挡住“连点提交”。
- * 这里在 axios 适配器层合并“完全相同且仍在途”的写请求（非 GET/HEAD/OPTIONS，method+url+params+data 一致）：
- * 第二次及以后的调用不再发出网络请求，而是共享第一次的结果（各自拿到独立的 response / error 副本）。
- * - 只合并同时在途的请求；前一个结束后再发相同请求会正常发送。
- * - FormData / Blob 等无法序列化比较的请求体不合并（如文件上传），保持原样。
- * - config.allowDuplicate === true 时不合并。
- * 不改变任何接口、参数或业务规则；只防止同一请求因连点被重复提交。
+ * 在途写请求合并（事项168）。
+ * QA0930 P0-1 后：request.js 以 optIn 模式安装，只有调用方显式传 config.dedupe === true 才合并，默认一律不合并。
+ * 合并条件（全部满足才合并）：非 GET/HEAD/OPTIONS；method、baseURL、url、params、data 相同；
+ * 身份相同（headers.token / Authorization / DebugId）；responseType 相同；双方都没有 signal / cancelToken。
+ * FormData / Blob 等无法比较的请求体、allowDuplicate === true 一律不合并。
+ * 注意：被合并的调用方仍会各自收到结果并执行自己的回调；只能用于按调用上下文证实幂等、且重复回调无副作用的接口。
  */
 
 const SAFE_METHODS = ['get', 'head', 'options']
@@ -23,14 +22,27 @@ const serialize = (v) => {
     }
 }
 
-export const requestKey = (config) => {
+const headerOf = (headers, name) => {
+    if (!headers) return ''
+    if (typeof headers.get === 'function') {
+        const v = headers.get(name)
+        return v === undefined || v === null ? '' : String(v)
+    }
+    const hit = Object.keys(headers).find(k => k.toLowerCase() === name.toLowerCase())
+    return hit ? String(headers[hit]) : ''
+}
+
+export const requestKey = (config, opts = {}) => {
     if (!config || config.allowDuplicate === true) return null
+    if (opts.optIn && config.dedupe !== true) return null
+    if (config.signal || config.cancelToken) return null
     const method = String(config.method || 'get').toLowerCase()
     if (SAFE_METHODS.includes(method)) return null
     const data = serialize(config.data)
     const params = serialize(config.params)
     if (data === null || params === null) return null
-    return method + ' ' + (config.baseURL || '') + '|' + (config.url || '') + '|' + params + '|' + data
+    const identity = [headerOf(config.headers, 'token'), headerOf(config.headers, 'Authorization'), headerOf(config.headers, 'DebugId')].join('/')
+    return method + ' ' + (config.baseURL || '') + '|' + (config.url || '') + '|' + params + '|' + data + '|' + (config.responseType || '') + '|' + identity
 }
 
 const cloneResponse = (res, config) => (res && typeof res === 'object' ? {...res, config} : res)
@@ -49,10 +61,11 @@ const cloneError = (err, config) => {
 /**
  * @param {(config: object) => Promise<object>} baseAdapter 原始适配器
  * @param {Map} [inflight] 可注入，便于测试
+ * @param {{optIn?: boolean}} [opts] optIn=true 时只合并 config.dedupe === true 的请求
  */
-export function createDedupeAdapter(baseAdapter, inflight = new Map()) {
+export function createDedupeAdapter(baseAdapter, inflight = new Map(), opts = {}) {
     const adapter = (config) => {
-        const key = requestKey(config)
+        const key = requestKey(config, opts)
         if (key === null) return baseAdapter(config)
         const hit = inflight.get(key)
         if (hit) {

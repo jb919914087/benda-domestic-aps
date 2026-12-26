@@ -1,0 +1,137 @@
+// 事项168 QA0930 P0-1 / R-1226-01：
+// - request.js 默认不合并任何写请求（独立的相同写请求必须真的发两次）；只有 config.dedupe === true 才合并，且不跨身份、不合并带取消信号的请求。
+// - 第一批以外页面保留旧锁屏语义：普通请求在途时 shieldPending > 0；第一批调用点 apsNoShield: true 不锁屏；silentLoading 两者都不计。
+// - 第一批配件三页的“真实连点只发一次”由 useOpLock 保证。
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import path from 'node:path'
+import module from 'node:module'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const ROOT = process.env.APS_TEST_ROOT || path.resolve(__dirname, '..')
+
+const S = (globalThis.__apsShieldMock = { calls: [], pending: 0, shield: 0, shieldHistory: [], defers: [] })
+const mocks = {
+  'mock:auth': 'export const getToken = () => null',
+  'mock:utils': `export const getDebugId = () => null
+    export const getTokenFromUrl = () => null
+    export const getUrlParam = () => null`,
+  'mock:store': `export const useAppStore = () => ({
+      indms: true,
+      setPending(n) { globalThis.__apsShieldMock.pending = n },
+      setShieldPending(n) { globalThis.__apsShieldMock.shield = n; globalThis.__apsShieldMock.shieldHistory.push(n) },
+    })`,
+  'mock:axios': `
+    const base = (cfg) => {
+      globalThis.__apsShieldMock.calls.push(cfg)
+      return new Promise((resolve, reject) => globalThis.__apsShieldMock.defers.push({ cfg, resolve, reject }))
+    }
+    const axios = {
+      defaults: { headers: {}, adapter: ['xhr'] },
+      getAdapter: () => base,
+      create() {
+        const inst = { defaults: { adapter: undefined }, interceptors: {
+          request: { use(ok) { globalThis.__apsShieldMock.reqOk = ok } },
+          response: { use(ok, err) { globalThis.__apsShieldMock.resOk = ok; globalThis.__apsShieldMock.resErr = err } } } }
+        globalThis.__apsShieldMock.instance = inst
+        return inst
+      }
+    }
+    export default axios`,
+}
+module.registerHooks({
+  resolve(spec, ctx, next) {
+    if (spec === '@/utils/auth') return { url: 'mock:auth', shortCircuit: true }
+    if (spec === '@/utils') return { url: 'mock:utils', shortCircuit: true }
+    if (spec === '@/Stores/App') return { url: 'mock:store', shortCircuit: true }
+    if (spec === 'axios') return { url: 'mock:axios', shortCircuit: true }
+    return next(spec, ctx)
+  },
+  load(url, ctx, next) {
+    if (url.startsWith('mock:')) return { format: 'module', source: mocks[url], shortCircuit: true }
+    if (url.includes('/src/api/request.js')) {
+      const source = fs.readFileSync(fileURLToPath(url), 'utf8').replace('import.meta.env.VITE_APP_BASE_API', '"/test-api"')
+      return { format: 'module', source, shortCircuit: true }
+    }
+    return next(url, ctx)
+  },
+})
+globalThis.ElMessage = Object.assign(() => {}, { error: () => {} })
+
+await import(pathToFileURL(path.join(ROOT, 'src/api/request.js')).href + '?t=' + Date.now())
+const adapter = S.instance.defaults.adapter
+const flush = () => new Promise(r => setTimeout(r, 0))
+const settleAll = () => { for (const d of S.defers.splice(0)) d.resolve({ data: '{"code":"1"}', status: 200, config: d.cfg }) }
+
+test('default: two independent identical POSTs are both sent (no global merge)', async () => {
+  S.calls = []
+  const mk = () => ({ method: 'post', url: '/partLabel/print', data: '{"partIdList":[1]}', headers: { token: 'A' } })
+  const p = [adapter(mk()), adapter(mk())]
+  await flush()
+  assert.equal(S.calls.length, 2, 'each independent business action must reach the server')
+  settleAll()
+  const r = await Promise.all(p)
+  assert.equal(r.length, 2)
+})
+
+test('opt-in dedupe merges only same identity / same responseType / no AbortSignal', async () => {
+  S.calls = []
+  const mk = (token, extra = {}) => ({ method: 'post', url: '/x', data: '{}', headers: { token }, dedupe: true, ...extra })
+  const a = [adapter(mk('A')), adapter(mk('A'))]
+  await flush()
+  assert.equal(S.calls.length, 1, 'opted-in identical request with same token is merged')
+  settleAll(); await Promise.all(a)
+  const b = [adapter(mk('A')), adapter(mk('B'))]
+  await flush()
+  assert.equal(S.calls.length, 3, 'different token must not share a response')
+  const c = [adapter(mk('A', { responseType: 'blob' })), adapter(mk('A', { responseType: 'json' }))]
+  await flush()
+  assert.equal(S.calls.length, 5, 'different responseType must not be merged')
+  const ac1 = new AbortController(); const ac2 = new AbortController()
+  const d = [adapter(mk('A', { signal: ac1.signal })), adapter(mk('A', { signal: ac2.signal }))]
+  await flush()
+  assert.equal(S.calls.length, 7, 'requests carrying an AbortSignal are never merged')
+  // 每个请求拿到的是发给它自己的身份的响应
+  for (const x of S.defers) x.resolve({ data: x.cfg.headers.token, status: 200, config: x.cfg })
+  S.defers.length = 0
+  const rb = await Promise.all(b)
+  assert.equal(rb[0].data, 'A')
+  assert.equal(rb[1].data, 'B')
+  await Promise.all([...c, ...d])
+})
+
+test('shield: plain requests lock the page (old mask semantics); apsNoShield and silentLoading do not', async () => {
+  S.shield = 0; S.shieldHistory = []
+  const c1 = S.reqOk({ headers: {}, url: '/co/coAudit', method: 'get' })
+  assert.equal(S.shield, 1, 'legacy request in flight -> page locked')
+  const cNo = S.reqOk({ headers: {}, url: '/part/pageQueryPart', method: 'get', apsNoShield: true })
+  assert.equal(S.shield, 1, 'batch-1 request does not add to the lock')
+  assert.equal(S.pending, 2, 'but still counted for the top progress line')
+  const cSilent = S.reqOk({ headers: {}, url: '/s', silentLoading: true })
+  assert.equal(S.shield, 1)
+  S.resOk({ config: cNo, data: { code: '1' }, request: {} })
+  assert.equal(S.shield, 1, 'finishing a batch-1 request must not unlock a legacy request')
+  S.resOk({ config: cSilent, data: { code: '1' }, request: {} })
+  assert.equal(S.shield, 1)
+  await assert.rejects(() => S.resErr({ config: c1, message: 'Network Error' }))
+  assert.equal(S.shield, 0, 'unlocked once the legacy request settles')
+  await assert.rejects(() => S.resErr({ config: c1, message: 'Network Error' }))
+  assert.equal(S.shield, 0, 'duplicate settle does not go negative')
+  await assert.rejects(() => S.resErr({ message: 'timeout' }))
+  assert.equal(S.shield, 0)
+  assert.ok(S.shieldHistory.every(n => n >= 0))
+})
+
+test('useOpLock: a second action on the same entity is refused until the first releases', async () => {
+  const lock = await import(pathToFileURL(path.join(ROOT, 'src/components/Aps/useOpLock.js')).href)
+  assert.equal(lock.tryLock(101, 'save'), true)
+  assert.equal(lock.tryLock(101, 'status'), false, 'rapid second click / other op on the same part is refused')
+  assert.equal(lock.lockedBy(101), 'save')
+  assert.equal(lock.tryLock(102, 'save'), true, 'other parts are independent')
+  lock.release(101, true)
+  assert.equal(lock.isLocked(101), false)
+  assert.equal(lock.tryLock(101, 'delete'), true)
+  lock.release(101, true); lock.release(102, false)
+})

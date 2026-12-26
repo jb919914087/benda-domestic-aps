@@ -77,7 +77,7 @@ export default {
         ...params,
         curPage,
         pageSize
-      })
+      }, {apsNoShield: true})
       tableData.value = data.list || []
       paging.total = +data.total || 0
 

@@ -7,8 +7,9 @@ export const pageQueryLabour = async (params) => {
 		params,
 	})
 }
-export const pageQueryLabourDetail = async (params) => {
+export const pageQueryLabourDetail = async (params, config = {}) => {
 	return await request({
+		...config,
 		url: "/labour/pageQueryLabourDetail",
 		method: "get",
 		params,

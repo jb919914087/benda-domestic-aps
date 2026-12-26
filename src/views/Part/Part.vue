@@ -100,7 +100,7 @@ export default {
     let catPromise = null
     const loadCategories = () => {
       catState.value = 'loading'
-      catPromise = pageQueryPartCategory({curPage: 0, pageSize: 100000}).then((res) => {
+      catPromise = pageQueryPartCategory({curPage: 0, pageSize: 100000}, {apsNoShield: true}).then((res) => {
         partCategorys.value = res.data.list
         for (const o of partCategorys.value) {
           partCategoryMap[o.id] = o
@@ -154,7 +154,7 @@ export default {
 
     const partTypes = ref([])
     setTimeout(async () => {
-      partTypes.value = (await listPartTypes()).data
+      partTypes.value = (await listPartTypes(undefined, {apsNoShield: true})).data
     }, 100)
 
     const mainImageList = ref([])
@@ -255,7 +255,7 @@ export default {
         const label = payload.partName || ''
         try {
           // 失败信息由本组件就地展示（当前抽屉：行内；已关闭：一条提示），不再叠加全局 toast
-          const {message} = await updatePart(payload, {silentErrorToast: true})
+          const {message} = await updatePart(payload, {silentErrorToast: true, apsNoShield: true})
           ok = true
           if (s === ctx.seq) {
             ElMessage.success({message, duration: 2000})
