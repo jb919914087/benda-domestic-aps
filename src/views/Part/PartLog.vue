@@ -274,7 +274,7 @@ export default {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--aps-surface);
   border: 2px solid var(--aps-primary);
 }
 
@@ -310,9 +310,9 @@ export default {
 
 .log-error {
   padding: 16px;
-  border: 1px solid #fecaca;
+  border: 1px solid var(--aps-danger);
   border-radius: 8px;
-  background: #fef2f2;
+  background: var(--aps-danger-bg);
   color: var(--aps-danger);
   display: flex;
   align-items: center;

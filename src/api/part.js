@@ -51,15 +51,18 @@ export const updatePartCategoryDiagram = async (data) => {
     })
 }
 
-export const pageQueryPart = async (params) => {
+// config：仅前端请求选项（如 silentErrorToast），不改变 URL/方法/参数
+export const pageQueryPart = async (params, config = {}) => {
     return await request({
+        ...config,
         url: "/part/pageQueryPart",
         method: "get",
         params,
     })
 }
-export const updatePart = async (data) => {
+export const updatePart = async (data, config = {}) => {
     return await request({
+        ...config,
         url: "/part/updatePart",
         method: "post",
         data,

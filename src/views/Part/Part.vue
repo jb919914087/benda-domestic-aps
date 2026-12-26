@@ -6,6 +6,7 @@ import {pageQueryPartCategory, updatePart} from "@/api/part";
 import {getImageList, previewFile2, removeFile2, setImageList, uploadFile2} from "@/api/file";
 import {Select} from "@element-plus/icons-vue";
 import ApsDrawer from "@/components/Aps/ApsDrawer.vue";
+import {isLocked, lockedBy, OP_LABEL, release, tryLock} from "@/components/Aps/useOpLock";
 
 export default {
   components: {Select, ApsDrawer},
@@ -70,9 +71,14 @@ export default {
     const ctx = {seq: 0}
     const mode = ref('create') // create | edit，同步设置，避免标题在回填前闪成上一次的内容
     const ready = ref(false) // 数据回填并确认级联选项可用之后才显示表单，之前显示骨架
-    const saving = ref(false)
+    const ownSaving = ref(false) // 本代抽屉发起的保存进行中
     const saveError = ref('')
     const snapshot = ref('')
+    // 同一配件的操作锁（新建用固定 key，防止“关闭再新建”重复创建）
+    const lockKey = computed(() => (ruleForm.value && ruleForm.value.id > 0 ? ruleForm.value.id : 'part:create'))
+    const busyOther = computed(() => !ownSaving.value && isLocked(lockKey.value))
+    const busyNote = computed(() => (busyOther.value ? '该配件的' + (OP_LABEL[lockedBy(lockKey.value)] || '上一次操作') + '仍在进行，完成前不能保存' : ''))
+    const saving = computed(() => ownSaving.value)
     const narrow = ref(false)
     let mql = null
     const onMql = (e) => {
@@ -89,36 +95,61 @@ export default {
 
     const partCategorys = ref([])
     const partCategoryMap = {}
-    setTimeout(async () => {
-      partCategorys.value = (await pageQueryPartCategory({curPage: 0, pageSize: 100000})).data.list
-      for (const o of partCategorys.value) {
-        partCategoryMap[o.id] = o
-      }
-    }, 100)
+    // 分类数据：与原先一致在组件创建 100ms 后请求一次；改为可等待、可重试，失败时明示（事项168 整改 F3）
+    const catState = ref('loading') // loading | ok | error
+    let catPromise = null
+    const loadCategories = () => {
+      catState.value = 'loading'
+      catPromise = pageQueryPartCategory({curPage: 0, pageSize: 100000}).then((res) => {
+        partCategorys.value = res.data.list
+        for (const o of partCategorys.value) {
+          partCategoryMap[o.id] = o
+        }
+        catState.value = 'ok'
+        return true
+      }).catch(() => {
+        catState.value = 'error'
+        return false
+      })
+      return catPromise
+    }
+    const catStarted = new Promise((resolve) => setTimeout(() => resolve(loadCategories()), 100))
+    const waitCategories = () => (catPromise || catStarted)
 
     const mcSeriesModelTypes = ref([])
     const changeCategoryId = (categoryId) => {
+      if (!partCategoryMap[categoryId]) return
       mcSeriesModelTypes.value = partCategoryMap[categoryId].mcSeriesModel.subList
       // 切换分类时默认选中该分类对应车型下所有车款
       ruleForm.value.mcSeriesModelTypeIds = mcSeriesModelTypes.value.map(t => t.id)
       triggerRef(mcSeriesModelTypes)
     }
-    // 编辑：等分类数据到位后填充车款可选项（不改变已选车款）。返回 Promise，最长等待 8s。
-    const changeCategoryId2 = (categoryId) => new Promise((resolve) => {
-      const startedAt = Date.now()
-      const tick = () => {
-        if (partCategoryMap[categoryId]) {
-          mcSeriesModelTypes.value = partCategoryMap[categoryId].mcSeriesModel.subList
-          triggerRef(mcSeriesModelTypes)
-          resolve(true)
-        } else if (Date.now() - startedAt > 8000) {
-          resolve(false)
-        } else {
-          setTimeout(tick, 50)
-        }
-      }
-      tick()
-    })
+    // 编辑：等分类数据到位后填充车款可选项（不改变已选车款）。只作用于发起它的那一代抽屉（s === ctx.seq）。
+    // 返回 'ok' | 'stale' | 'error' | 'missing'
+    const changeCategoryId2 = async (categoryId, s) => {
+      const okLoad = await waitCategories()
+      if (s !== ctx.seq) return 'stale'
+      if (!okLoad) return 'error'
+      if (!partCategoryMap[categoryId]) return 'missing'
+      mcSeriesModelTypes.value = partCategoryMap[categoryId].mcSeriesModel.subList
+      triggerRef(mcSeriesModelTypes)
+      return 'ok'
+    }
+    const cascadeError = ref('')
+    const applyCascade = async (s) => {
+      const id = ruleForm.value && ruleForm.value.categoryId
+      if (!id) return
+      const r = await changeCategoryId2(id, s)
+      if (r === 'stale') return
+      cascadeError.value = r === 'error' ? '分类与车款数据加载失败，所属车款暂无可选项' : (r === 'missing' ? '未找到该配件所属分类的车款数据' : '')
+    }
+    const retryCascade = async () => {
+      const s = ctx.seq
+      cascadeError.value = ''
+      await loadCategories()
+      if (s !== ctx.seq) return
+      await applyCascade(s)
+    }
 
 
     const partTypes = ref([])
@@ -155,17 +186,20 @@ export default {
     const initData = (data) => {
       const s = ++ctx.seq
       ready.value = false
-      saving.value = false
+      ownSaving.value = false
       saveError.value = ''
+      cascadeError.value = ''
       snapshot.value = ''
       mode.value = data && data.id > 0 ? 'edit' : 'create'
       nextTick(async () => {
         if (s !== ctx.seq) return
         resetForm(ruleFormRef.value)
         ruleForm.value = data
+        // 新建（无分类）不沿用上一次编辑的车款可选项
+        if (!data.categoryId) mcSeriesModelTypes.value = []
         setImageList(mainImageList, data.mainImageList)
         setImageList(detailImageList, data.detailImageList)
-        if (data.categoryId) await changeCategoryId2(data.categoryId)
+        if (data.categoryId) await applyCascade(s)
         if (s !== ctx.seq) return
         snapshot.value = snap()
         ready.value = true
@@ -173,7 +207,7 @@ export default {
     }
 
     const errText = (e) => {
-      const m = e && (e.message || (typeof e === 'string' ? e : ''))
+      const m = e && (e.apsMessage || e.message || (typeof e === 'string' ? e : ''))
       return m || '保存失败，请重试'
     }
 
@@ -190,47 +224,58 @@ export default {
     }
 
     // 请求发出后不可撤回：允许关闭，请求在后台完成；旧代回调不碰当前抽屉/表单/按钮/焦点。
+    // 同一配件（id）的保存/删除/状态切换共享操作锁（useOpLock）：校验前即加锁，所有分支在 finally 释放。
     const submitForm = async (formEl) => {
-      if (!formEl || saving.value || !ready.value) return
+      if (!formEl || ownSaving.value || !ready.value) return
       const s = ctx.seq
-
-      ruleForm.value.mainImageList = getImageList(mainImageList)
-      ruleForm.value.detailImageList = getImageList(detailImageList)
-
-      let valid = false
-      try {
-        valid = await formEl.validate()
-      } catch (e) {
-        valid = false
-      }
-      if (s !== ctx.seq) return
-      if (!valid) {
-        scrollToFirstError()
+      const key = lockKey.value
+      if (!tryLock(key, 'save')) {
+        saveError.value = '该配件的' + (OP_LABEL[lockedBy(key)] || '上一次操作') + '仍在进行，请稍候再保存'
         return
       }
-      saving.value = true
+      ownSaving.value = true
       saveError.value = ''
-      const payload = {...ruleForm.value}
-      const label = payload.partName || ''
+      let ok
       try {
-        const {message} = await updatePart(payload)
-        if (s === ctx.seq) {
-          saving.value = false
-          ElMessage.success({message, duration: 2000})
-          closeDrawer()
-          emit('refresh', payload.id)
-        } else {
-          ElMessage.success({message: '已保存：' + label + '（关闭前已提交，后台完成）', duration: 2000})
-          emit('refresh', payload.id)
+        ruleForm.value.mainImageList = getImageList(mainImageList)
+        ruleForm.value.detailImageList = getImageList(detailImageList)
+
+        let valid = false
+        try {
+          valid = await formEl.validate()
+        } catch (e) {
+          valid = false
         }
-      } catch (e) {
-        if (s === ctx.seq) {
-          saving.value = false
-          saveError.value = errText(e)
-          if (drawerRef.value) drawerRef.value.shake()
-        } else {
-          ElMessage({message: '保存失败：' + label + '（关闭前已提交，修改未保存）', type: 'warning', duration: 6000})
+        if (s !== ctx.seq) return
+        if (!valid) {
+          scrollToFirstError()
+          return
         }
+        const payload = {...ruleForm.value}
+        const label = payload.partName || ''
+        try {
+          // 失败信息由本组件就地展示（当前抽屉：行内；已关闭：一条提示），不再叠加全局 toast
+          const {message} = await updatePart(payload, {silentErrorToast: true})
+          ok = true
+          if (s === ctx.seq) {
+            ElMessage.success({message, duration: 2000})
+            closeDrawer()
+          } else {
+            ElMessage.success({message: '已保存：' + label + '（关闭前已提交，后台完成）', duration: 2000})
+          }
+          emit('refresh', payload.id, payload)
+        } catch (e) {
+          ok = false
+          if (s === ctx.seq) {
+            saveError.value = errText(e)
+            if (drawerRef.value) drawerRef.value.shake()
+          } else {
+            ElMessage({message: '保存失败：' + label + '（关闭前已提交，修改未保存）' + (errText(e) ? '：' + errText(e) : ''), type: 'warning', duration: 6000})
+          }
+        }
+      } finally {
+        release(key, ok)
+        if (s === ctx.seq) ownSaving.value = false
       }
     }
     const resetForm = (formEl) => {
@@ -239,7 +284,7 @@ export default {
     }
     const closeDrawer = () => {
       ctx.seq++
-      saving.value = false
+      ownSaving.value = false
       saveError.value = ''
       emit('update:showDialog', false)
     }
@@ -299,7 +344,7 @@ export default {
       submitForm,
       resetForm,
       rules,
-      mode, ready, saving, saveError, dirty, narrow,
+      mode, ready, saving, saveError, dirty, narrow, busyOther, busyNote, cascadeError, retryCascade, catState,
       onDrawerModel, onCancel, onClosed, goSection, sections
     }
   },
@@ -327,6 +372,11 @@ export default {
                :label-position="narrow ? 'top' : 'right'">
 
         <div class="section-title" data-sec="base">基本信息</div>
+        <div class="aps-op-note" v-if="busyNote" role="status">{{ busyNote }}</div>
+        <div class="aps-cascade-error" v-if="cascadeError" role="alert">
+          <span>{{ cascadeError }}</span>
+          <button type="button" class="aps-inline-retry" :disabled="catState === 'loading'" @click="retryCascade">重试</button>
+        </div>
         <div class="grid">
           <el-form-item label="分类:" prop="categoryId">
             <el-select v-model="ruleForm.categoryId" placeholder="请选择" clearable filterable
@@ -463,7 +513,7 @@ export default {
           <button type="button" class="aps-inline-retry" @click="submitForm(ruleFormRef)">重试</button>
         </span>
         <el-button @click="onCancel()">取消</el-button>
-        <el-button type="primary" icon="Position" :loading="saving" :disabled="!ready"
+        <el-button type="primary" icon="Position" :loading="saving" :disabled="!ready || busyOther"
                    @click="submitForm(ruleFormRef)">保存
         </el-button>
       </template>
@@ -510,10 +560,10 @@ export default {
 .section-title {
   margin: 4px 0 12px;
   padding-left: 8px;
-  border-left: 3px solid #1D4ED8;
+  border-left: 3px solid var(--aps-primary);
   font-size: 14px;
   font-weight: 600;
-  color: #0F172A;
+  color: var(--aps-text);
   scroll-margin-top: 4px;
 }
 
@@ -551,6 +601,27 @@ export default {
   color: var(--aps-danger);
   font-size: 13px;
   line-height: 1.4;
+}
+
+.aps-op-note,
+.aps-cascade-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.aps-op-note {
+  background: var(--aps-info-bg);
+  color: var(--aps-info-text);
+}
+
+.aps-cascade-error {
+  background: var(--aps-danger-bg);
+  color: var(--aps-danger);
 }
 
 .aps-inline-retry {

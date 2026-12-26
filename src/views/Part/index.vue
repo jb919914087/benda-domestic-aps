@@ -16,6 +16,7 @@ import PartLog from "@/views/Part/PartLog.vue";
 import ApsSkeletonRows from "@/components/Aps/ApsSkeletonRows.vue";
 import ApsNumber from "@/components/Aps/ApsNumber.vue";
 import {useRowFlash} from "@/components/Aps/useRowFlash";
+import {isLocked, lockedBy, OP_LABEL, release, tryLock} from "@/components/Aps/useOpLock";
 
 const router = useRouter()
 
@@ -133,7 +134,8 @@ const fitLine2 = (row) => [getBrandLabel(row.brand), row.partCategory ? row.part
 
 // 已应用筛选 chips（数据来自当前 searchForm；可点 × 移除，等价于清除该条件后重新查询）
 const appliedFilters = ref([])
-const refreshAppliedFilters = () => {
+// pendingOnly=true：只计算不应用（列表请求成功后才替换 chips，失败时 chips 与仍在显示的旧结果一致）
+const refreshAppliedFilters = (pendingOnly) => {
   const f = searchForm
   const chips = []
   if (f.searchKey) chips.push({key: 'searchKey', text: '配件：' + f.searchKey, removable: true})
@@ -144,7 +146,8 @@ const refreshAppliedFilters = () => {
   if (f.categoryId) chips.push({key: 'category', text: '分类：' + (partCategoryMap[f.categoryId]?.categoryName || f.categoryId), removable: true})
   if (f.status !== undefined && f.status !== null && f.status !== '') chips.push({key: 'status', text: '状态：' + (f.status ? '启用' : '停用'), removable: true})
   if (f.creditLimit !== undefined && f.creditLimit !== null && f.creditLimit !== '') chips.push({key: 'credit', text: '授信额度购买：' + (f.creditLimit ? '支持' : '不支持'), removable: true})
-  appliedFilters.value = chips
+  if (!pendingOnly) appliedFilters.value = chips
+  return chips
 }
 
 // 折叠区内已生效的条件数（徽标）
@@ -172,8 +175,21 @@ const removeChip = (chip) => {
   search()
 }
 
+// 列表加载失败：保留最后一次成功的行与 chips，表格上方显示可重试的失败提示（事项168 整改 F6）
+const listError = ref('')
+let listRetry = null
+const errText = (e, fallback) => {
+  const m = e && (e.apsMessage || e.message || (typeof e === 'string' ? e : ''))
+  return m || fallback || '请求失败'
+}
+const retryList = () => {
+  const fn = listRetry || getList
+  fn()
+}
+
+// 返回 true=已采用本次结果；false=失败（已显示提示）；null=被更新的查询取代
 const getList = async () => {
-  refreshAppliedFilters()
+  const nextChips = refreshAppliedFilters(true)
   const params = {
     ...searchForm,
     order: "created_time desc",
@@ -188,10 +204,19 @@ const getList = async () => {
       ...params,
       curPage,
       pageSize
-    })
-    if (s !== listSeq) return // 只采用最新一次查询的结果，避免快速翻页时旧响应覆盖
+    }, {silentErrorToast: true})
+    if (s !== listSeq) return null // 只采用最新一次查询的结果，避免快速翻页时旧响应覆盖
     tableData.value = data.list || []
     paging.total = +data.total || 0
+    appliedFilters.value = nextChips
+    listError.value = ''
+    listRetry = null
+    return true
+  } catch (e) {
+    if (s !== listSeq) return null
+    listError.value = '配件列表加载失败：' + errText(e) + '。当前显示的是上一次成功加载的结果'
+    listRetry = getList
+    return false
   } finally {
     if (s === listSeq) {
       loading.value = false
@@ -222,7 +247,6 @@ const getByPartId = async (id, type, type2, type3, type4) => {
   }
   params.includeIds = [id].join(",")
   const {data} = await pageQueryPart({...params, curPage: 1, pageSize: 1})
-  console.log(data)
   return data.list[0]
 }
 
@@ -297,7 +321,10 @@ const editPart = (m) => {
   dialogCreatePart.value.initData(JSON.parse(JSON.stringify(m)))
   showDialogCreatePart.value = true
 }
-const onPartSaved = async (id) => {
+const onPartSaved = async (id, payload) => {
+  // 先把刚保存的内容合并进当前行，避免列表刷新完成前再次打开时拿到旧快照
+  const row = (id !== undefined && id !== null) ? tableData.value.find(x => x.id === id) : null
+  if (row && payload) Object.assign(row, payload)
   await getList()
   await nextTick()
   if (id !== undefined && id !== null) rf.flash(id)
@@ -371,30 +398,42 @@ const cancelDelete = () => {
   closeDeletePop()
   if (row) nextTick(() => focusRowAct(row.id, 'more'))
 }
+const busyMessage = (id) => '该配件的' + (OP_LABEL[lockedBy(id)] || '上一次操作') + '仍在进行，请稍候'
 const delPart = async (m) => {
+  if (!tryLock(m.id, 'delete')) {
+    ElMessage({message: busyMessage(m.id), type: 'warning', duration: 3000})
+    return
+  }
   const idx = tableData.value.findIndex(x => x.id === m.id)
+  const label = m.partName || ''
   deleting[m.id] = true
   try {
-    // 与原逻辑一致：提交 deleted=true 的整行；不再修改本地行对象，失败时原行保持原样
-    await updatePart({...m, deleted: true})
-    removing[m.id] = true
-    await sleep(prefersReduce() ? 0 : 180)
-    delete deleting[m.id]
-    ElMessage.success({message: '已删除：' + (m.partName || ''), duration: 2000})
-    await getList()
-    delete removing[m.id]
-    await nextTick()
-    const rows = tableData.value
-    const target = rows[Math.min(idx, rows.length - 1)]
-    if (!(target && focusRowAct(target.id, 'edit'))) restoreFocusToAdd()
+    // 与原逻辑一致：提交 deleted=true 的整行；不修改本地行对象，失败时原行保持原样
+    await updatePart({...m, deleted: true}, {silentErrorToast: true})
   } catch (e) {
+    release(m.id, false)
     delete deleting[m.id]
-    delete removing[m.id]
     rf.shake(m.id)
-    ElMessage({message: '删除失败：' + (m.partName || '') + '，已保留原行', type: 'warning', duration: 6000})
+    ElMessage({message: '删除失败：' + label + '，已保留原行。' + errText(e, ''), type: 'warning', duration: 6000})
     await nextTick()
     focusRowAct(m.id, 'more')
+    return
   }
+  // 删除已成功：先在本地移除该行（不能再被当作正常行操作），再刷新列表；刷新失败只提示刷新，不再报“删除失败”
+  release(m.id, true)
+  removing[m.id] = true
+  await sleep(prefersReduce() ? 0 : 180)
+  tableData.value = tableData.value.filter(x => x.id !== m.id)
+  paging.total = Math.max(0, paging.total - 1)
+  delete deleting[m.id]
+  delete removing[m.id]
+  ElMessage.success({message: '已删除：' + label, duration: 2000})
+  const refreshed = await getList()
+  if (refreshed === false) listError.value = '已删除「' + label + '」，但列表刷新失败：当前列表可能不是最新'
+  await nextTick()
+  const rows = tableData.value
+  const target = rows[Math.min(idx, rows.length - 1)]
+  if (!(target && focusRowAct(target.id, 'edit'))) restoreFocusToAdd()
 }
 const restoreFocusToAdd = () => {
   const el = addBtnRef.value && (addBtnRef.value.$el || addBtnRef.value)
@@ -407,19 +446,29 @@ const confirmDelete = () => {
 }
 
 // ---- 状态开关：before-change + loading；成功才切换（行高亮），失败保持原位并抖动
+// 同一配件的保存/删除进行中时拒绝切换（避免用旧行快照覆盖刚保存的数据）
 const beforeStatusChange = (row) => {
   if (switching[row.id]) return Promise.resolve(false)
+  if (!tryLock(row.id, 'status')) {
+    rf.shake('s' + row.id)
+    ElMessage({message: busyMessage(row.id), type: 'warning', duration: 3000})
+    return Promise.resolve(false)
+  }
   const next = !row.status
   switching[row.id] = true
-  return updatePart({...row, status: next}).then((res) => {
+  let ok = false
+  return updatePart({...row, status: next}, {silentErrorToast: true}).then((res) => {
+    ok = true
     row.status = next
     ElMessage.success({message: res && res.message ? res.message : '操作成功', duration: 2000})
     rf.flash(row.id)
     return true
-  }).catch(() => {
+  }).catch((e) => {
     rf.shake('s' + row.id)
+    ElMessage({message: '状态切换失败：' + (row.partName || '') + '。' + errText(e, ''), type: 'warning', duration: 6000})
     return false
   }).finally(() => {
+    release(row.id, ok)
     delete switching[row.id]
   })
 }
@@ -482,7 +531,9 @@ const initData = async () => {
     await loadMcSeriesModels(BRAND_OPTIONS[0].id)
   } catch (e) {
     firstLoad.value = false
-    throw e
+    listError.value = '配件页初始化失败：' + errText(e) + '。可重试'
+    listRetry = initData
+    return
   }
   getList()
 }
@@ -606,7 +657,11 @@ onBeforeUnmount(() => {
 
     <section ref="tableCardRef" class="aps-card aps-table" :class="{'is-loading': loading && !firstLoad}"
              v-if="has(p.pageQueryPart)" :aria-busy="loading ? 'true' : 'false'">
-      <el-table ref="multipleTableRef" :data="tableData" row-key="id" :row-class-name="rowClass"
+      <div class="aps-list-error" v-if="listError" role="alert">
+        <span>{{ listError }}</span>
+        <el-button size="small" @click="retryList">重试</el-button>
+      </div>
+      <el-table ref="multipleTableRef" :data="tableData" :row-class-name="rowClass"
                 @selection-change="selectionChange" header-cell-class-name="aps-th">
         <template #empty>
           <ApsSkeletonRows v-if="firstLoad" :rows="8"/>
@@ -654,9 +709,12 @@ onBeforeUnmount(() => {
           </template>
         </el-table-column>
         <el-table-column label="操作" width="170" fixed="right">
-          <template #default="scope" v-if="has(p.updatePart)">
-            <div class="aps-row-actions" :aria-busy="deleting[scope.row.id] ? 'true' : 'false'">
-              <el-button size="small" type="primary" link data-act="edit" :disabled="!!deleting[scope.row.id]"
+          <!-- 权限判断放进插槽内部：插槽本身保持稳定，列表页其它状态变化时不强制整表重渲染（事项168 性能整改） -->
+          <template #default="scope">
+            <div class="aps-row-actions" v-if="has(p.updatePart)" :aria-busy="deleting[scope.row.id] ? 'true' : 'false'">
+              <el-button size="small" type="primary" link data-act="edit"
+                         :disabled="!!deleting[scope.row.id] || isLocked(scope.row.id)"
+                         :title="isLocked(scope.row.id) ? busyMessage(scope.row.id) : undefined"
                          @click="editPart(scope.row)">编辑
               </el-button>
               <el-button size="small" type="primary" link @click="printPartLabel(scope.row)" v-if="has(p.printPart)"
@@ -716,15 +774,15 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 12px;
   padding: 12px;
-  background: #F4F6F9;
-  color: #0F172A;
+  background: var(--aps-page-bg);
+  color: var(--aps-text);
   font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   font-size: 13px;
 }
 
 .aps-card {
-  background: #FFFFFF;
-  border: 1px solid #E2E8F0;
+  background: var(--aps-surface);
+  border: 1px solid var(--aps-border);
   border-radius: 8px;
   padding: 12px 16px;
 }
@@ -740,7 +798,7 @@ onBeforeUnmount(() => {
   }
 
   :deep(.el-form-item__label) {
-    color: #334155;
+    color: var(--aps-text-2);
   }
 
   :deep(.el-select),
@@ -763,7 +821,7 @@ onBeforeUnmount(() => {
   padding: 0 6px;
   border: 0;
   background: transparent;
-  color: #1D4ED8;
+  color: var(--aps-primary);
   font-size: 13px;
   cursor: pointer;
   border-radius: 6px;
@@ -778,8 +836,8 @@ onBeforeUnmount(() => {
   min-width: 16px;
   padding: 0 4px;
   border-radius: 8px;
-  background: #1D4ED8;
-  color: #fff;
+  background: var(--aps-primary);
+  color: var(--aps-surface);
   font-size: 11px;
   line-height: 16px;
   text-align: center;
@@ -826,11 +884,11 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   padding-top: 8px;
-  border-top: 1px dashed #E2E8F0;
+  border-top: 1px dashed var(--aps-border);
 }
 
 .aps-applied-title {
-  color: #64748B;
+  color: var(--aps-text-3);
   font-size: 12px;
 }
 
@@ -840,9 +898,9 @@ onBeforeUnmount(() => {
   gap: 2px;
   padding: 1px 8px;
   font-size: 12px;
-  color: #1D4ED8;
-  background: #EFF6FF;
-  border: 1px solid #BFDBFE;
+  color: var(--aps-primary);
+  background: var(--aps-chip-bg);
+  border: 1px solid var(--aps-chip-border);
   border-radius: 10px;
 }
 
@@ -860,7 +918,7 @@ onBeforeUnmount(() => {
   transition: background-color var(--aps-dur-instant) var(--aps-ease-out);
 
   &:hover {
-    background: #DBEAFE;
+    background: var(--aps-primary-12);
   }
 
   &:focus-visible {
@@ -888,7 +946,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 4px;
   font-size: 12px;
-  color: #1D4ED8;
+  color: var(--aps-primary);
 }
 
 .aps-link {
@@ -896,7 +954,7 @@ onBeforeUnmount(() => {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #1D4ED8;
+  color: var(--aps-primary);
   font-size: 12px;
   cursor: pointer;
   text-decoration: underline;
@@ -919,12 +977,25 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 
+.aps-list-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: var(--aps-danger-bg);
+  color: var(--aps-danger);
+  font-size: 13px;
+}
+
 .aps-table {
   position: relative;
 
   :deep(.aps-th) {
-    background: #F8FAFC;
-    color: #334155;
+    background: var(--aps-surface-2);
+    color: var(--aps-text-2);
     font-weight: 600;
   }
 
@@ -933,7 +1004,7 @@ onBeforeUnmount(() => {
   }
 
   :deep(.aps-id .cell) {
-    color: #94A3B8;
+    color: var(--aps-text-4);
     font-size: 12px;
   }
 
@@ -1006,16 +1077,16 @@ onBeforeUnmount(() => {
 
 .aps-name {
   font-weight: 600;
-  color: #0F172A;
+  color: var(--aps-text);
 }
 
 .aps-fit1 {
-  color: #334155;
+  color: var(--aps-text-2);
 }
 
 .aps-sub {
   font-size: 12px;
-  color: #64748B;
+  color: var(--aps-text-3);
 }
 
 .aps-row-actions {
@@ -1030,7 +1101,7 @@ onBeforeUnmount(() => {
 
 .aps-empty {
   padding: 24px 0;
-  color: #64748B;
+  color: var(--aps-text-3);
 }
 
 .aps-empty-title {
@@ -1045,8 +1116,8 @@ onBeforeUnmount(() => {
 
 /* 状态开关：启用=主色，停用=中性灰（红色只表示危险/失败） */
 .aps-table :deep(.el-switch) {
-  --el-switch-on-color: #1D4ED8;
-  --el-switch-off-color: #CBD5E1;
+  --el-switch-on-color: var(--aps-primary);
+  --el-switch-off-color: var(--aps-text-4);
 }
 
 /* <768px：表格转卡片行（只是呈现，列与数据不变） */
@@ -1095,7 +1166,7 @@ onBeforeUnmount(() => {
       align-items: center;
       height: auto;
       padding: 10px 4px;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--aps-border);
     }
 
     :deep(.el-table__row > td.el-table__cell) {
@@ -1135,7 +1206,7 @@ onBeforeUnmount(() => {
 </style>
 <style lang="less">
 .aps-danger.el-dropdown-menu__item {
-  color: #B91C1C;
+  color: var(--aps-danger);
 }
 
 .aps-del-pop.el-popper {
@@ -1145,7 +1216,7 @@ onBeforeUnmount(() => {
 .aps-del-pop .aps-del-title {
   margin-bottom: 10px;
   font-size: 13px;
-  color: #0F172A;
+  color: var(--aps-text);
   word-break: break-all;
 }
 
