@@ -8,6 +8,9 @@
  * 纯函数 + 可注入 document，便于单测。
  */
 const TEXT_INPUT_TYPES = ['text', 'search', 'email', 'number', 'password', 'tel', 'url', '']
+const SCROLL_KEYS = ['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown']
+// 需要一并锁定与恢复的内部滚动容器（主布局 Layout/components/Main.vue 的 el-main）
+const INNER_SCROLLERS = '.el-main'
 
 export const isTextEntry = (el) => {
     if (!el || !el.tagName) return false
@@ -39,6 +42,11 @@ export const shouldBlockKey = (e) => {
     // 单行输入框的隐式提交 / 已聚焦控件的激活
     if (key === 'Enter' || code === 'Enter' || code === 'NumpadEnter') return true
     if (key === ' ' || key === 'Spacebar' || code === 'Space') return !isTextEntry(e.target)
+    // P2（R2-P2-2）：主内容区 .el-main 是内部滚动容器，body 锁不住它；锁屏期间拦截键盘滚动键（文本框、下拉内除外，保留光标移动）
+    if (SCROLL_KEYS.includes(key)) {
+        const tag = e.target && e.target.tagName ? String(e.target.tagName).toUpperCase() : ''
+        return !isTextEntry(e.target) && tag !== 'SELECT'
+    }
     return false
 }
 
@@ -65,6 +73,7 @@ let active = false
 let savedFocus = null
 let savedScroll = null
 let scrollWin = null
+let savedInner = []
 
 const winOf = (doc) => (doc && doc.defaultView) || (typeof window !== 'undefined' ? window : null)
 
@@ -77,9 +86,18 @@ const docMaxY = (doc, win) => {
     return se.scrollHeight - vh
 }
 const onScroll = (e) => {
-    if (!active || !savedScroll || savedScroll.business) return
+    if (!active || !savedScroll) return
     const doc = scrollWin && scrollWin.document ? scrollWin.document : savedScroll.doc
     const target = e && e.target
+    const inner = savedInner.find(s => s.el === target)
+    if (inner) {
+        if (inner.business) return
+        const el = inner.el
+        const maxTop = typeof el.scrollHeight === 'number' && typeof el.clientHeight === 'number' ? el.scrollHeight - el.clientHeight : null
+        if (maxTop === null || maxTop >= inner.top) inner.business = true
+        return
+    }
+    if (savedScroll.business) return
     const isDocument = !target || target === doc || target === (doc && doc.documentElement) || target === (doc && doc.body) || target === scrollWin
     if (!isDocument) return
     const maxY = docMaxY(savedScroll.doc, scrollWin)
@@ -102,7 +120,9 @@ export const setGuard = (on, doc = typeof document !== 'undefined' ? document : 
         const win = winOf(doc)
         const ae = doc.activeElement
         savedFocus = ae && ae !== doc.body ? ae : null
-        savedScroll = win ? {x: win.scrollX || 0, y: win.scrollY || 0, business: false, doc} : null
+        savedScroll = win ? {x: win.scrollX || 0, y: win.scrollY || 0, business: false, doc} : {x: 0, y: 0, business: true, doc}
+        const inner = typeof doc.querySelectorAll === 'function' ? Array.from(doc.querySelectorAll(INNER_SCROLLERS) || []) : []
+        savedInner = inner.map(el => ({el, top: el.scrollTop || 0, left: el.scrollLeft || 0, business: false}))
         for (const t of types) doc.addEventListener(t, keyHandler, true)
         scrollWin = win && typeof win.addEventListener === 'function' ? win : null
         if (scrollWin) scrollWin.addEventListener('scroll', onScroll, true)
@@ -119,8 +139,16 @@ export const setGuard = (on, doc = typeof document !== 'undefined' ? document : 
     if (win && savedScroll && !savedScroll.business && ((win.scrollX || 0) !== savedScroll.x || (win.scrollY || 0) !== savedScroll.y) && typeof win.scrollTo === 'function') {
         win.scrollTo(savedScroll.x, savedScroll.y)
     }
+    for (const s of savedInner) {
+        if (s.business) continue
+        if ((s.el.scrollTop || 0) !== s.top) s.el.scrollTop = s.top
+        if ((s.el.scrollLeft || 0) !== s.left) s.el.scrollLeft = s.left
+    }
+    savedInner = []
     const now = doc.activeElement
-    if (savedFocus && savedFocus.isConnected !== false && (!now || now === doc.body) && typeof savedFocus.focus === 'function') {
+    // 已隐藏的控件（v-show 关闭的弹窗等，getClientRects 为空）不再聚焦
+    const visible = !(savedFocus && typeof savedFocus.getClientRects === 'function' && savedFocus.getClientRects().length === 0)
+    if (savedFocus && visible && savedFocus.isConnected !== false && (!now || now === doc.body) && typeof savedFocus.focus === 'function') {
         savedFocus.focus({preventScroll: true})
     }
     savedFocus = null
