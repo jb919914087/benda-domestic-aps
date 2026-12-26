@@ -129,5 +129,5 @@ test('#9 guardrail: apsNoShield: true appears only at batch-1 Part call sites', 
   assert.doesNotMatch(labours[0], /apsNoShield/)
   // the request layer must not opt out by default
   const req = read('src/api/request.js')
-  assert.match(req, /if \(config\?\.apsNoShield !== true\)/, 'opt-out is per call, default is locked')
+  assert.match(req, /shield: config\.apsNoShield !== true/, 'opt-out is per call, default is locked')
 })

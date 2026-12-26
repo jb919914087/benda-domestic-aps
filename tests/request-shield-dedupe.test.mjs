@@ -147,17 +147,27 @@ test('P1-1: a config-less error during plain + apsNoShield concurrency does not 
   const cNo = S.reqOk({ headers: {}, url: '/part/pageQueryPart', method: 'get', apsNoShield: true })
   assert.equal(S.shield, 1)
   assert.equal(S.pending, 2)
+  // R-1226-13：无法归因的异常不扣减任何计数——既不提前解除整页锁屏，也不提前关闭顶部进度线
   await assert.rejects(() => S.resErr({ message: 'timeout of 600000ms exceeded' }))
-  assert.equal(S.pending, 1)
+  assert.equal(S.pending, 2, 'progress line not closed early by an unattributable error')
   assert.equal(S.shield, 1, 'legacy request still in flight -> page must stay locked')
   await assert.rejects(() => S.reqErr(new Error('interceptor failure')))
-  assert.equal(S.shield, 0, 'once nothing is in flight the lock is released (no dead lock)')
+  assert.equal(S.pending, 2)
+  assert.equal(S.shield, 1)
+  assert.deepEqual(S.shieldHistory, [1], 'nothing written for unattributable errors')
+  // 各自按身份结算：noShield 先结束不解屏，普通请求结束才解屏
+  S.resOk({ config: cNo, data: { code: '1' }, request: {} })
+  assert.equal(S.pending, 1)
+  assert.equal(S.shield, 1)
+  S.resOk({ config: cLegacy, data: { code: '1' }, request: {} })
   assert.equal(S.pending, 0)
-  // 真实请求晚到的结算不会让计数变负或再次写入
+  assert.equal(S.shield, 0)
+  // 同一请求重复结算不会让计数变负或再次写入
   const before = S.shieldHistory.length
   S.resOk({ config: cLegacy, data: { code: '1' }, request: {} })
-  S.resOk({ config: cNo, data: { code: '1' }, request: {} })
+  await assert.rejects(() => S.resErr({ config: cNo, message: 'Network Error' }))
   assert.equal(S.shield, 0)
+  assert.equal(S.pending, 0)
   assert.equal(S.shieldHistory.length, before, 'no extra setShieldPending writes after settling to 0')
   assert.deepEqual(S.shieldHistory, [1, 0])
 })
