@@ -646,6 +646,7 @@ onBeforeUnmount(() => {
         </div>
       </el-form>
 
+      <!-- 事项168 B-1（CLS）：首次加载时先占住 chips 行的位置，chips 到位不再把下方工具栏和表格顶下去 -->
       <div class="aps-applied" v-if="appliedFilters.length">
         <span class="aps-applied-title">已应用筛选</span>
         <span class="aps-chip" v-for="chip in appliedFilters" :key="chip.key">
@@ -653,6 +654,9 @@ onBeforeUnmount(() => {
           <button v-if="chip.removable" type="button" class="aps-chip-x" :aria-label="'移除筛选：' + chip.text"
                   @click="removeChip(chip)">×</button>
         </span>
+      </div>
+      <div class="aps-applied aps-applied-reserve" v-else-if="firstLoad" aria-hidden="true">
+        <span class="aps-chip">&nbsp;</span>
       </div>
     </section>
 
@@ -696,7 +700,8 @@ onBeforeUnmount(() => {
       <el-table ref="multipleTableRef" :data="tableData" :row-class-name="rowClass"
                 @selection-change="selectionChange" header-cell-class-name="aps-th">
         <template #empty>
-          <ApsSkeletonRows v-if="firstLoad" :rows="8"/>
+          <!-- 事项168 B-1（CLS）：骨架行数与行高对齐首屏真实表格（默认每页 10 行、行高 52px），数据到位时分页条不再被顶下去 -->
+          <ApsSkeletonRows v-if="firstLoad" :rows="paging.pageSize" :row-height="52"/>
           <div class="aps-empty" v-else-if="listError">
             <div class="aps-empty-title">列表未能加载，请重试</div>
             <el-button size="small" @click="retryList">重试</el-button>
@@ -926,6 +931,11 @@ onBeforeUnmount(() => {
 .aps-applied-title {
   color: var(--aps-text-3);
   font-size: 12px;
+}
+
+/* 首次加载占位：与真实 chips 行同高（含上边框与内边距），但不可见 */
+.aps-applied-reserve {
+  visibility: hidden;
 }
 
 .aps-chip {
