@@ -511,7 +511,36 @@ const selectionChange = (val) => {
 const clearSelection = () => {
   if (multipleTableRef.value) multipleTableRef.value.clearSelection()
 }
-// 行点击不再切换选中（B1：仅复选框列选中，避免误触）
+// 事项168 B-1：行内“更多”菜单按需挂载（只挂当前用过的那一行），见模板注释。
+// moreMounted 是按 id 的响应式表：只有被改动的那一行重新渲染，其它 99 行不受影响。
+const moreMounted = reactive({})
+let moreMountedId = null
+let moreDropdown = null
+const setMoreDropdown = (el) => { if (el) moreDropdown = el }
+// 与 el-dropdown 默认 trigger-keys 一致：Enter / NumpadEnter / Space / ArrowDown
+const MORE_KEYS = ['Enter', 'NumpadEnter', 'Space', 'ArrowDown']
+const openMore = async (row, keyCode) => {
+  if (deleting[row.id]) return
+  if (moreMountedId !== null && moreMountedId !== row.id) delete moreMounted[moreMountedId]
+  moreMountedId = row.id
+  moreDropdown = null
+  moreMounted[row.id] = true
+  await nextTick()
+  // 新挂上的触发器替换了刚才的按钮：焦点放回触发器（与原来点击后焦点在“更多”上一致），再打开菜单
+  focusRowAct(row.id, 'more')
+  if (keyCode) {
+    // 键盘打开：把同一个按键交给 el-dropdown 自己的触发器处理（打开并把焦点移进菜单），与原来完全一致
+    const el = document.querySelector('.aps-row-' + row.id + ' [data-act="more"]')
+    if (el) el.dispatchEvent(new KeyboardEvent('keydown', {key: keyCode === 'Space' ? ' ' : keyCode, code: keyCode, bubbles: true, cancelable: true}))
+    return
+  }
+  if (moreDropdown && typeof moreDropdown.handleOpen === 'function') moreDropdown.handleOpen()
+}
+const moreKeydown = (e, row) => {
+  if (!MORE_KEYS.includes(e.code)) return
+  e.preventDefault()
+  openMore(row, e.code)
+}// 行点击不再切换选中（B1：仅复选框列选中，避免误触）
 const moreCommand = (command, row) => {
   if (command === 'parts') editPartParts(row)
   else if (command === 'relation') editPartRelation(row)
@@ -762,9 +791,11 @@ onBeforeUnmount(() => {
                          :disabled="!!deleting[scope.row.id]">
                 打印
               </el-button>
-              <!-- 事项168 B-1：:persistent="false"，菜单内容（popper + el-scrollbar + 4 个菜单项）只在打开时才渲染；
-                   之前每行都常驻一份，100 行翻页时占了大部分补丁时间 -->
-              <el-dropdown trigger="click" :persistent="false" :disabled="!!deleting[scope.row.id]"
+              <!-- 事项168 B-1：每行常驻一个 el-dropdown（tooltip + popper + 触发器 + 菜单）是 100 行翻页补丁的最大头。
+                   平时只放一个外观相同的“更多”按钮；第一次点击（或键盘 Enter/Space）时才为这一行挂上 el-dropdown 并立即打开。
+                   菜单项、命令、禁用条件与原来一致；:persistent="false" 让菜单内容只在打开时渲染 -->
+              <el-dropdown v-if="moreMounted[scope.row.id]" :ref="setMoreDropdown" trigger="click" :persistent="false"
+                           :disabled="!!deleting[scope.row.id]"
                            @command="(cmd) => moreCommand(cmd, scope.row)">
                 <el-button size="small" type="primary" link data-act="more" :disabled="!!deleting[scope.row.id]">更多<el-icon
                     class="el-icon--right"><arrow-down/></el-icon>
@@ -778,6 +809,10 @@ onBeforeUnmount(() => {
                   </el-dropdown-menu>
                 </template>
               </el-dropdown>
+              <el-button v-else size="small" type="primary" link data-act="more" :disabled="!!deleting[scope.row.id]"
+                         aria-haspopup="menu" @click="openMore(scope.row)" @keydown="(e) => moreKeydown(e, scope.row)">更多<el-icon
+                  class="el-icon--right"><arrow-down/></el-icon>
+              </el-button>
               <el-button v-if="false" size="small" @click="editPartLabours(scope.row)">绑定工时</el-button>
             </div>
           </template>
