@@ -762,7 +762,9 @@ onBeforeUnmount(() => {
                          :disabled="!!deleting[scope.row.id]">
                 打印
               </el-button>
-              <el-dropdown trigger="click" :disabled="!!deleting[scope.row.id]"
+              <!-- 事项168 B-1：:persistent="false"，菜单内容（popper + el-scrollbar + 4 个菜单项）只在打开时才渲染；
+                   之前每行都常驻一份，100 行翻页时占了大部分补丁时间 -->
+              <el-dropdown trigger="click" :persistent="false" :disabled="!!deleting[scope.row.id]"
                            @command="(cmd) => moreCommand(cmd, scope.row)">
                 <el-button size="small" type="primary" link data-act="more" :disabled="!!deleting[scope.row.id]">更多<el-icon
                     class="el-icon--right"><arrow-down/></el-icon>
