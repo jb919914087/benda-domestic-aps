@@ -260,7 +260,8 @@ onMounted(() => {
           </el-switch>
         </template>
       </el-table-column>
-      <el-table-column label="操作">
+      <!-- 事项168 B-2 P2-3：3 个 small 按钮加间距约 168px，等分列宽约 146px 放不下而折行；给操作列固定宽度，单行排列 -->
+      <el-table-column label="操作" width="212">
         <template #default="scope" v-if="has(p.updatePartCategory)">
           <el-button size="small" @click="editDiagram(scope.row)">图解</el-button>
           <el-button size="small" @click="editPartCategory(scope.row)">编辑</el-button>

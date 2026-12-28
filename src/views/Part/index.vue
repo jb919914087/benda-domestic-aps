@@ -741,7 +741,9 @@ onBeforeUnmount(() => {
           </div>
         </template>
         <el-table-column type="selection" width="48" align="center"/>
-        <el-table-column label="配件" min-width="220">
+        <!-- 事项168 B-2 P2-1：最小列宽之和（原 1088px）大于 1280 宽下表格可用宽度（约 967px），单价列被压在右侧固定的“操作”列下面，
+             右对齐的长数字只露出几像素字符边缘。把最小列宽之和收到 948px，1280 宽下不再横向溢出；更窄时仍可横向滚动 -->
+        <el-table-column label="配件" min-width="160">
           <template #default="scope">
             <div class="aps-main-cell">
               <span class="aps-name" :title="scope.row.partName">{{ scope.row.partName }}</span>
@@ -749,7 +751,7 @@ onBeforeUnmount(() => {
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="适配" min-width="220">
+        <el-table-column label="适配" min-width="160">
           <template #default="scope">
             <div class="aps-main-cell">
               <span class="aps-fit1" :title="fitLine1(scope.row)">{{ fitLine1(scope.row) }}</span>
@@ -757,12 +759,12 @@ onBeforeUnmount(() => {
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="类型" min-width="90">
+        <el-table-column label="类型" min-width="80">
           <template #default="scope">
             <span class="aps-ellipsis">{{ partTypeMap[scope.row.partTypeId] ? partTypeMap[scope.row.partTypeId].name : "" }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="图解序号" prop="diagramNum" min-width="90" class-name="aps-num"></el-table-column>
+        <el-table-column label="图解序号" prop="diagramNum" min-width="80" class-name="aps-num"></el-table-column>
         <el-table-column label="ID" prop="id" width="80" class-name="aps-num aps-id"></el-table-column>
         <el-table-column label="单价" prop="purchasePriceCny" min-width="90" align="right"
                          class-name="aps-num"></el-table-column>

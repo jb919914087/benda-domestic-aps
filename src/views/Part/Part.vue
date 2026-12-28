@@ -612,6 +612,9 @@ export default {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 24px;
+  /* 事项168 B-2 P2-2：默认 stretch 会把同一排的表单项拉到最高那一项（多选“所属车款”）的高度，
+     el-form-item 的内容区垂直居中，于是“分类”的下拉框掉到标签下方。改为顶端对齐，标签与控件同一行 */
+  align-items: start;
 }
 
 @media (max-width: 640px) {
